@@ -256,6 +256,62 @@ try {
   await nav(); await sleep(1500);
   s = await js(`const reg = await navigator.serviceWorker.getRegistration(); const keys = await caches.keys(); return { active: !!(reg && reg.active), keys };`);
   check('service worker активний, кеш створено', s.active && s.keys.some(k => k.startsWith('atlet73-pro-')), JSON.stringify(s));
+
+  // =====================================================================
+  section('13. Який день сьогодні (картка циклу)');
+  await js(fresh + `state.history = []; state.nextDay = 'UA'; state.selectedDay = 'UA'; renderWorkout();`);
+  s = await js(`return { card: document.getElementById('cycle-card').textContent, next: [...document.querySelectorAll('.day-btn')].find(b => b.textContent.includes('наступне'))?.textContent.trim() }`);
+  check('свіжий старт: «Сьогодні: Верх A», позначка «▶ наступне»', s.card.includes('Сьогодні: Верх A') && s.next.startsWith('Верх A'), JSON.stringify(s));
+  s = await js(`state.history = [{ date: shiftDateStr(todayStr(), -1), day: 'UA' }]; state.nextDay = 'LA'; renderWorkout();
+    return { card: document.getElementById('cycle-card').textContent, done: document.querySelectorAll('.cycle-step.done').length, ua: [...document.querySelectorAll('.day-btn')][0].textContent }`);
+  check('після вчорашнього тренування — «Сьогодні відпочинок», Верх A ✓', s.card.includes('Сьогодні відпочинок') && s.card.includes('Завтра: Низ A') && s.done === 1 && s.ua.includes('✓'), JSON.stringify(s));
+  s = await js(`selectDay('UB'); return document.getElementById('wk-sub').textContent`);
+  check('вибір не того дня — попередження «не за циклом»', s.includes('Не за циклом') && s.includes('Низ A'), s);
+  s = await js(`selectDay('LA'); return document.getElementById('wk-sub').textContent`);
+  check('правильний день без попередження', !s.includes('Не за циклом'), s);
+  check('пояснення A/B розгортається', await js(`document.querySelector('#cycle-card a').click(); return document.getElementById('cycle-explain').classList.contains('open')`));
+
+  section('14. Калорії сходинками');
+  await js(fresh);
+  const plateau = `{ const t = todayStr(); state.weights = [{ date: shiftDateStr(t, -50), weight: 68 }];
+    for (let d = 14; d >= 0; d -= 2) state.weights.push({ date: shiftDateStr(t, -d), weight: 70.4 + (d % 4 ? 0.1 : 0) }); }`;
+  const gi = (n, val) => `for (let d = 0; d < ${n}; d++) { const k = shiftDateStr(todayStr(), -d); state.nutrition[k] = state.nutrition[k] || { meals: [], water: 0 }; state.nutrition[k].gi = '${val}'; }`;
+  s = await js(`${plateau} state.nutrition = {}; ${gi(3, 'ok')} return kcalAdvice()`);
+  check('мало відміток ЖКТ → просить відмічати', s && s.type === 'need-gi', JSON.stringify(s));
+  s = await js(`state.nutrition = {}; ${gi(9, 'ok')} state.nutrition[todayStr()].gi = 'bad'; return kcalAdvice().type`);
+  check('ЖКТ «Важкість» → калорії не піднімаємо', s === 'gi-bad', s);
+  s = await js(`state.nutrition = {}; ${gi(9, 'ok')} nutrDate = todayStr(); switchTab('nutrition');
+    return { a: kcalAdvice().type, banner: document.getElementById('kcal-advice-nutr').textContent.includes('Підняти до 2700') }`);
+  check('вага стоїть + ЖКТ «Легко» → кнопка «Підняти до 2700»', s.a === 'bump' && s.banner, JSON.stringify(s));
+  s = await js(`applyKcalBump(); return { kcal: state.goals.kcal, c: state.goals.c, f: state.goals.f, log: state.kcalLog.length, again: kcalAdvice() }`);
+  check('+150 ккал лише з вуглеводів, жири без змін', s.kcal === 2700 && s.c === 423 && s.f === 50 && s.log === 1, JSON.stringify(s));
+  check('наступна сходинка — не раніше ніж через 2 тижні', s.again === null);
+  check('підняття видно у звіті тренеру', await js(`return generateCoachReport().includes('2550 → 2700')`));
+  s = await js(`state.kcalLog = []; state.goals.kcal = 2550; snoozeKcal(); return kcalAdvice()`);
+  check('«Не зараз» ховає пораду на 3 дні', s === null);
+
+  section('15. Ускладнення при прогресії');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [{ w: 0, r: 15 }, { w: 0, r: 15 }, { w: 0, r: 15 }, { w: 0, r: 15 }]; state.overloadFlags[k] = true;
+    delete state.activeSession.UA; renderWorkout();
+    const card = document.querySelectorAll('.ex-card')[0];
+    return { banner: card.textContent.includes('Обери, як ускладнити'), first: nextIntensifier(ex, v).id, name: v.name };`);
+  check('банер з вибором ускладнення', s.banner, JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    applyIntensify(ex.id);
+    return { lvl: state.intensity[k], flag: !!state.overloadFlags[k], reps: state.lastSets[k].map(x => x.r).join(','), sess: state.activeSession.UA.ex[ex.id][0].r,
+      tag: document.querySelectorAll('.ex-card')[0].querySelector('.intens-tag')?.textContent, sum: null }`);
+  check('ускладнення: рівень 1, прапорець знято, повтори → низ діапазону', s.lvl === 1 && !s.flag && s.reps === '12,12,12,12' && s.sess === 12, JSON.stringify(s));
+  check('мітка ⚡ на картці вправи', (s.tag || '').includes('⚡'), s.tag);
+  s = await js(`const v = { name: 'Болгарські 1.5-повторення (вбивця квадрів)' }; return intensifierSteps(v).map(x => x.id).join(',')`);
+  check('кроки, що вже є в назві, пропускаються', !s.includes('half'), s);
+  s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.intensity[k] = 2; window.prompt = () => '18'; applyMoreWeight(ex.id);
+    return { w: state.lastSets[k].map(x => x.w).join(','), lvl: state.intensity[k], r: state.lastSets[k][0].r, lo: parseRepRange(v.targetReps).lo }`);
+  check('«Додати вагу»: нова вага, драбина з початку, повтори з низу', s.w.split(',').every(x => x === '18') && s.lvl === 0 && s.r === s.lo, JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; ${tickAll('UA')} ${setRpe(8.5)} finishWorkout(); return state.history[0].exSummary[0]`);
+  check('ускладнення записується в історію / звіт', s.includes('['), s);
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
