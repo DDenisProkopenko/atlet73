@@ -172,6 +172,12 @@
     }
 
     .loc-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .loc-card { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--border); }
+    .loc-card .loc-q { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 7px; }
+    .loc-card .loc-strip { margin-bottom: 0; }
+    .loc-card .loc-btn { padding: 10px 6px; font-size: 13px; }
+    .loc-card .loc-hint { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 7px; }
+    .loc-card .loc-hint b { color: var(--text); }
     .loc-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
       border-radius: 11px; padding: 8px 6px; font-size: 11.5px; font-weight: 800;
@@ -545,6 +551,7 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>🏠 / 🌳 Де тренуєшся сьогодні</b> — тепер видно одразу в картці «Сьогодні»: один дотик, і вправи підлаштуються (турнік і бруси або все вдома).<br>
             • <b>🔥 Розминка 4 хв</b> перед кожним тренуванням: окремо для верху й низу, таймер сам веде по кроках.<br>
             • <b>🔔 Нагадування:</b> вкладка «Атлет» → обери час → «Додати в календар». Календар нагадає про тренування, зважування, ЖКТ і недільний звіт, навіть коли додаток закритий.<br>
             • <b>Крок ваги — +2,5 кг у руку</b> (найменші млинці): 12,5 → 15, у гирьових вправах далі гиря 16. Повтори між кроками — як і раніше, +1 щоразу.<br>
@@ -625,10 +632,9 @@
         </div>
         <div class="mini-bar" style="height:6px;margin-top:11px"><div class="mini-fill" id="wk-progress-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div>
         <div id="cycle-card"></div>
-        <button class="link-btn" onclick="toggleDayPicker()">⚙️ Інший день, місце чи етап</button>
+        <div class="loc-card" id="loc-card"></div>
+        <button class="link-btn" onclick="toggleDayPicker()">⚙️ Інший день, етап, таймер</button>
         <div class="day-picker" id="day-picker">
-          <div class="picker-label">Де тренуєшся</div>
-          <div class="loc-strip" id="loc-strip"></div>
           <div class="picker-label">День</div>
           <div class="day-selector" id="day-selector"></div>
           <div class="picker-label">Етап програми — відкриваються по черзі: 3 тижні й 8 тренувань</div>
@@ -992,10 +998,10 @@
         <h3 class="card-title">⚙️ Режим, Сезон і Резервна копія</h3>
         <div class="form-grid mt-8">
           <div class="field">
-            <label>Режим локації за замовчуванням</label>
+            <label>Де тренуєшся зазвичай</label>
             <select id="set-season">
-              <option value="street">🌳 Вулиця + Дім (Турнік/Бруси)</option>
-              <option value="home">🏠 Суто дім (Батарея/Петля)</option>
+              <option value="street">🌳 Турнік і бруси + дім</option>
+              <option value="home">🏠 Тільки вдома</option>
             </select>
           </div>
           <div class="field">
@@ -1782,7 +1788,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 12;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.25-m';
+const APP_VERSION = '2026.12.25-n';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -2269,13 +2275,36 @@ function confirmDiscard(what) {
   return !n || confirm(`${what} скине ${n} вже відмічених підходів у поточному тренуванні.\n\nПродовжити?`);
 }
 
+// Де тренуємось сьогодні: видно одразу, з підказкою, що саме зміниться в цей день
+function renderLocCard(wk) {
+  const box = document.getElementById('loc-card');
+  if (!box) return;
+  const streetEx = wk.exercises.filter(ex => ex.streetVariants);
+  const wodStreet = wk.finisher && wk.finisher.isWod && wk.finisher.variants.some(v => v.home);
+  if (!streetEx.length && !wodStreet) {
+    box.innerHTML = '<div class="loc-hint" style="margin-top:0">🏠 Сьогодні все вдома — турнік і бруси не потрібні.</div>';
+    return;
+  }
+  const street = state.season === 'street';
+  const names = streetEx.map(ex => exTitleParts(getActiveVariant(ex)).title);
+  let hint;
+  if (!streetEx.length) hint = street ? '🌳 Зміниться лише WOD: «Cindy» з підтягуваннями на турніку.' : '🏠 WOD — домашній варіант, без турніка.';
+  else if (street) hint = `🌳 Спершу на майданчик: <b>${names.map(esc).join('</b> і <b>')}</b>. Решту вправ — удома з гантелями.`;
+  else hint = `🏠 Усе вдома: <b>${names.map(esc).join('</b> і <b>')}</b> — замість турніка й брусів.`;
+  box.innerHTML = `<div class="loc-q">Де тренуєшся сьогодні?</div>
+    <div class="loc-strip" id="loc-strip">
+      <button class="loc-btn ${!street ? 'active-home' : ''}" onclick="setLocationMode('home')">🏠 Вдома</button>
+      <button class="loc-btn ${street ? 'active-street' : ''}" onclick="setLocationMode('street')">🌳 Турнік і бруси</button>
+    </div>
+    <div class="loc-hint">${hint}</div>`;
+}
 function setLocationMode(mode) {
   if (state.season === mode) return;
   if (!confirmDiscard('Зміна локації')) return;
   state.season = mode;
   clearWorkoutSessions();
   saveState();
-  showToast(mode === 'street' ? '🌳 Увімкнено: Турнік + Бруси + Дім!' : '🏠 Увімкнено: Суто дім (Батарея + Петля)!', mode === 'street' ? '#10b981' : '#0284c7');
+  showToast(mode === 'street' ? '🌳 Сьогодні: турнік і бруси + дім' : '🏠 Сьогодні: тільки вдома', mode === 'street' ? '#10b981' : '#0284c7');
   renderWorkout();
 }
 
@@ -2638,11 +2667,6 @@ function renderPlanBanners() {
 
 function renderWorkout() {
   renderPlanBanners();
-  // Quick Location Switcher (Street Bars vs Home Only)
-  document.getElementById('loc-strip').innerHTML = `
-    <button class="loc-btn ${state.season === 'street' ? 'active-street' : ''}" onclick="setLocationMode('street')">🌳 Вулиця + Дім (Турнік/Бруси)</button>
-    <button class="loc-btn ${state.season === 'home' ? 'active-home' : ''}" onclick="setLocationMode('home')">🏠 Суто дім (Петля/Батарея)</button>
-  `;
 
   // Block selector
   const nextB = (state.blockId + 1) % BLOCKS.length, done = blockDone();
@@ -2683,6 +2707,7 @@ function renderWorkout() {
     document.getElementById('today-kicker').textContent = '🔋 День відновлення';
     document.getElementById('rest-day-panel').style.display = 'block';
     document.getElementById('active-workout-panel').style.display = 'none';
+    document.getElementById('loc-card').innerHTML = '';
     renderRestChecklist(); return;
   }
 
@@ -2693,6 +2718,7 @@ function renderWorkout() {
   const sess = ensureSession(state.selectedDay);
   renderSleepCard();
   renderWarmup();
+  renderLocCard(wk);
   document.getElementById('wk-title').textContent = wk.short;
   const plan = planForToday();
   let kicker;

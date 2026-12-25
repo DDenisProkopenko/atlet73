@@ -520,6 +520,19 @@ try {
   check('порожнє поле — без нагадування; Google-посилання з повтором', s.v0 === '18:00' && s.n === 3 && s.link.includes('recur=RRULE:FREQ=DAILY') && s.link.includes('dates=20261225T180000/20261225T181500'), JSON.stringify(s).slice(0, 300));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, reminders: undefined }), 12); return m.reminders`);
   check('міграція: нагадування за замовчуванням', s && s.train === '18:00' && s.report === '20:00', JSON.stringify(s));
+
+  section('25. Де тренуєшся сьогодні — на виду');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const c = document.getElementById('loc-card'); return { inPicker: !!c.closest('#day-picker'), btns: c.querySelectorAll('.loc-btn').length, hint: c.querySelector('.loc-hint').textContent, active: c.querySelector('.loc-btn.active-home')?.textContent }`);
+  check('Верх A: перемикач у картці «Сьогодні», не схований; вдома — петля', !s.inPicker && s.btns === 2 && s.active === '🏠 Вдома' && s.hint.includes('Усе вдома'), JSON.stringify(s));
+  s = await js(`setLocationMode('street'); const c = document.getElementById('loc-card'); return { season: state.season, hint: c.querySelector('.loc-hint').textContent, active: c.querySelector('.loc-btn.active-street')?.textContent, ex1: document.querySelector('.ex-card .ex-name').textContent }`);
+  check('один дотик → турнік і бруси: підказка й вправи змінились', s.season === 'street' && s.active === '🌳 Турнік і бруси' && s.hint.includes('Спершу на майданчик') && /Підтягування/.test(s.hint) && /Підтягування/.test(s.ex1), JSON.stringify(s));
+  s = await js(`selectDay('LA'); return { btns: document.querySelectorAll('#loc-card .loc-btn').length, txt: document.getElementById('loc-card').textContent }`);
+  check('Низ A: турнік не потрібен — без перемикача', s.btns === 0 && s.txt.includes('все вдома'), JSON.stringify(s));
+  s = await js(`selectDay('LB'); return document.getElementById('loc-card').textContent`);
+  check('Низ B: зміниться лише WOD', s.includes('лише WOD'), s);
+  s = await js(`selectDay('REST'); return document.getElementById('loc-card').innerHTML`);
+  check('день відпочинку — без перемикача', s === '', s);
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
