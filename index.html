@@ -420,6 +420,7 @@
     .cycle-explain { display: none; margin-top: 9px; font-size: 12px; line-height: 1.5; color: var(--text-2); background: rgba(7,9,14,0.5); border-radius: 10px; padding: 9px 10px; }
     .cycle-explain.open { display: block; }
     .day-btn .small.next { color: var(--green-2); opacity: 1; font-weight: 900; }
+    .day-btn.locked { opacity: 0.42; }
     .day-btn.active .small.next { color: #fff; }
     .intens-tag { display: inline-flex; font-size: 10.5px; font-weight: 800; padding: 3.5px 8.5px; border-radius: 8px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
     .block-btn.locked { opacity: .5; }
@@ -551,6 +552,7 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>🔒 Дні — строго по черзі:</b> вручну обрати інший день не можна, відкритий лише наступний за циклом (або відпочинок). Нічого не зіб'ється.<br>
             • <b>Один прогрес на вправу:</b> тяга гантелей, жими, увесь «Низ» — та сама історія й ті самі ваги, вдома ти чи після майданчика. Перемикання місця скидає лише ті вправи, що справді змінюються.<br>
             • <b>🏠 / 🌳 Де тренуєшся сьогодні</b> — тепер видно одразу в картці «Сьогодні»: один дотик, і вправи підлаштуються (турнік і бруси або все вдома).<br>
             • <b>🔥 Розминка 4 хв</b> перед кожним тренуванням: окремо для верху й низу, таймер сам веде по кроках.<br>
@@ -634,9 +636,9 @@
         <div class="mini-bar" style="height:6px;margin-top:11px"><div class="mini-fill" id="wk-progress-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div>
         <div id="cycle-card"></div>
         <div class="loc-card" id="loc-card"></div>
-        <button class="link-btn" onclick="toggleDayPicker()">⚙️ Інший день, етап, таймер</button>
+        <button class="link-btn" onclick="toggleDayPicker()">⚙️ Дні, етап, таймер</button>
         <div class="day-picker" id="day-picker">
-          <div class="picker-label">День</div>
+          <div class="picker-label">Дні йдуть по черзі 🔒 — відкритий лише наступний (або відпочинок)</div>
           <div class="day-selector" id="day-selector"></div>
           <div class="picker-label">Етап програми — відкриваються по черзі: 3 тижні й 8 тренувань</div>
           <div class="block-strip" id="block-strip"></div>
@@ -1789,7 +1791,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.25-o';
+const APP_VERSION = '2026.12.25-p';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -2427,6 +2429,12 @@ function ensureSession(dayCode) {
 }
 
 function selectDay(dayCode) { state.selectedDay = dayCode; saveState(); renderWorkout(); }
+// Дні — строго по черзі: відкритий наступний за циклом, відпочинок і вже розпочатий (щоб його завершити)
+function dayAllowed(code) { return code === 'REST' || code === state.nextDay || code === state.selectedDay || countDoneSets(code) > 0; }
+function pickDay(code) {
+  if (!dayAllowed(code)) { showToast(`🔒 Дні йдуть по черзі — зараз ${WORKOUTS[state.nextDay].short}`, '#f59e0b'); return; }
+  selectDay(code);
+}
 
 // Що за планом сьогодні: 'DONE' (вже тренувався), 'REST' (тренувався вчора) або код наступного тренування
 function planForToday() {
@@ -2739,8 +2747,8 @@ function renderWorkout() {
     if (d.code === state.nextDay) { small = '▶ наступне'; cls = 'next'; }
     else if (idx >= 0 && idx < nextIdx) small = '✓ ' + d.small;
     return `
-    <button class="day-btn ${state.selectedDay === d.code ? 'active' : ''} ${state.nextDay === d.code ? 'next-up' : ''}" onclick="selectDay('${d.code}')">
-      <span>${d.label}</span><span class="small ${cls}">${small}</span>
+    <button class="day-btn ${state.selectedDay === d.code ? 'active' : ''} ${state.nextDay === d.code ? 'next-up' : ''} ${dayAllowed(d.code) ? '' : 'locked'}" onclick="pickDay('${d.code}')">
+      <span>${dayAllowed(d.code) ? '' : '🔒 '}${d.label}</span><span class="small ${cls}">${small}</span>
     </button>`;
   }).join('');
   renderCycleCard();

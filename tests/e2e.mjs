@@ -555,6 +555,15 @@ try {
     return { row: m.lastSets.ua3_home_v2[0].r, gone: !('ua3_street_v2' in m.lastSets), log: m.exLog.ua3_home_v2.map(x => x.d).join(','), push: m.lastSets.ua2_home_v0 && m.lastSets.ua2_home_v0[0].r,
       pull: m.lastSets.ua1_street_v0[0].r, int: m.intensity.la3_home_v0, flag: m.overloadFlags.ua3_home_v2, vc: m.variantChoice.home_la1, schema: m.schema }`);
   check('міграція: розділена історія зведена (новіша перемагає), підтягування не чіпає', s.row === 14 && s.gone && s.log === '2026-12-01,2026-12-10' && s.push === 11 && s.pull === 8 && s.int === 1 && s.flag === true && s.vc === 1 && s.schema === 13, JSON.stringify(s));
+
+  section('27. Дні строго по черзі');
+  await js(fresh + `state.nextDay = 'UA'; selectDay('UA');`);
+  s = await js(`const btns = [...document.querySelectorAll('#day-selector .day-btn')]; const locked = btns.filter(b => b.classList.contains('locked')).map(b => b.textContent.trim().split(/\\s+/).slice(0, 3).join(' '));
+    btns[2].click(); const afterLocked = state.selectedDay; btns[4].click(); const afterRest = state.selectedDay;
+    document.querySelectorAll('#day-selector .day-btn')[0].click(); return { n: locked.length, afterLocked, afterRest, back: state.selectedDay }`);
+  check('3 тренувальні дні під 🔒; клік не перемикає; відпочинок і наступний — можна', s.n === 3 && s.afterLocked === 'UA' && s.afterRest === 'REST' && s.back === 'UA', JSON.stringify(s));
+  s = await js(`state.activeSession.LB = { ex: { lb1: [{ w: 12.5, r: 5, done: true }] } }; renderWorkout(); return dayAllowed('LB')`);
+  check('розпочатий день можна відкрити, щоб завершити', s === true);
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
