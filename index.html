@@ -416,6 +416,7 @@
     .day-btn .small.next { color: var(--green-2); opacity: 1; font-weight: 900; }
     .day-btn.active .small.next { color: #fff; }
     .intens-tag { display: inline-flex; font-size: 10.5px; font-weight: 800; padding: 3.5px 8.5px; border-radius: 8px; background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .block-btn.locked { opacity: .5; }
     .block-btn .wk { font-size: 9px; margin-top: 2px; color: #c4b5fd; font-weight: 900; }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
@@ -615,7 +616,7 @@
           <div class="loc-strip" id="loc-strip"></div>
           <div class="picker-label">День</div>
           <div class="day-selector" id="day-selector"></div>
-          <div class="picker-label">Етап програми (вправи міняються раз на 3 тижні)</div>
+          <div class="picker-label">Етап програми — відкриваються по черзі: 3 тижні й 8 тренувань</div>
           <div class="block-strip" id="block-strip"></div>
           <div class="picker-label">Таймер вручну</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -633,6 +634,7 @@
         <div class="rule"><div class="rule-ico">🔁</div><div><b>Повтори — щоразу +1.</b> У кожній вправі є діапазон, напр. 12–15. Починаєш з 12, наступного разу 13, потім 14, 15.</div></div>
         <div class="rule"><div class="rule-ico">🏋️</div><div><b>Вага — коли дійшов до верху.</b> Зробив 15 у всіх підходах → <b>+1,25 кг</b> у кожну руку, і повтори знову з 12. Старт <b>12,5 кг</b> → 13,75 → 15 (гиря 16 — після 15).</div></div>
         <div class="rule"><div class="rule-ico">➕</div><div><b>Підходи.</b> Перший тиждень кожного етапу — на 1 підхід менше (втягуємось), далі повністю. Кожен 4-й цикл — легкий тиждень.</div></div>
+        <div class="rule"><div class="rule-ico">🔒</div><div><b>Етапи — по черзі.</b> Етап = 3 тижні з одним набором вправ. Наступний відкривається, коли пройшов 3 тижні й зробив щонайменше 8 тренувань — тоді з'явиться кнопка «Перейти на Блок 2».</div></div>
         <div class="rule"><div class="rule-ico">✅</div><div><b>Рахувати нічого не треба.</b> У кожній вправі вже стоїть, скільки робити сьогодні. Зробив підхід — тисни ✓. Вийшло менше — зменш число кнопкою −.</div></div>
       </details>
 
@@ -1742,8 +1744,9 @@ const DEFAULT_PRS = [
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 10;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 1.25; // гантелі: старт, стеля, крок (кг на одну гантель)
-const APP_VERSION = '2026.12.25-h';
-const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
+const APP_VERSION = '2026.12.25-i';
+const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
+const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
 const LOW_SLEEP_H = 5;       // сон менше 5 год → −1 підхід у кожній вправі, без WOD
 const MEAL_FAT_LIMIT = 10;   // г жиру за 1 прийом (Стіл №5п)
@@ -2232,8 +2235,25 @@ function swapWod(dayCode) {
   saveState(); renderWorkout();
 }
 
+// Етапи відкриваються по черзі: наступний — лише коли поточний відпрацьовано (3 тижні + ${BLOCK_MIN_WORKOUTS} тренувань)
+function blockWorkouts() { return state.history.filter(h => h.date && h.date >= state.blockStart).length; }
+function blockDone() { return blockWeek() > BLOCK_WEEKS && blockWorkouts() >= BLOCK_MIN_WORKOUTS; }
+function blockLockText() {
+  const daysLeft = Math.max(0, BLOCK_WEEKS * 7 - daysBetween(state.blockStart, todayStr()));
+  const wLeft = Math.max(0, BLOCK_MIN_WORKOUTS - blockWorkouts());
+  const parts = [];
+  if (wLeft) parts.push(`ще ${wLeft} ${plural(wLeft, 'тренування', 'тренування', 'тренувань')}`);
+  if (daysLeft) parts.push(`ще ${daysLeft} ${plural(daysLeft, 'день', 'дні', 'днів')}`);
+  return parts.join(' і ');
+}
 function selectBlock(id) {
   if (state.blockId === id) return;
+  const next = (state.blockId + 1) % BLOCKS.length;
+  if (id !== next || !blockDone()) {
+    showToast(id === next ? `🔒 ${BLOCKS[id].short} відкриється, коли пройдеш ${BLOCKS[state.blockId].short}: ${blockLockText()}` : `🔒 Етапи йдуть по черзі: спершу ${BLOCKS[state.blockId].short}, потім ${BLOCKS[next].short}`, '#7c3aed');
+    return;
+  }
+  goNextBlock(); return;
   if (!confirmDiscard('Зміна блоку')) return;
   state.blockId = id;
   state.variantChoice = {}; // sync all exercises to new block's curated variations
@@ -2487,6 +2507,7 @@ function renderSleepCard() {
 }
 
 function goNextBlock() {
+  if (!blockDone()) { showToast(`🔒 Спершу пройди ${BLOCKS[state.blockId].short}: ${blockLockText()}`, '#7c3aed'); return; }
   if (!confirmDiscard('Перехід на новий блок')) return;
   const next = (state.blockId + 1) % BLOCKS.length;
   state.blockId = next;
@@ -2527,9 +2548,9 @@ function renderPlanBanners() {
     <div class="pb-actions"><button class="btn btn-xs btn-secondary" onclick="openStale('${stale.code}')">✅ Відкрити й завершити</button><button class="btn btn-xs btn-danger" onclick="discardStale('${stale.code}')">🗑 Скинути</button></div></div>`);
 
   const wkNo = blockWeek();
-  if (wkNo > BLOCK_WEEKS) {
+  if (blockDone()) {
     const next = BLOCKS[(state.blockId + 1) % BLOCKS.length];
-    out.push(`<div class="plan-banner pb-violet">🎯 <b>${BLOCKS[state.blockId].short}</b> пройдено (${BLOCK_WEEKS} тижні). Час змінити стимул: <b>${next.short} — ${next.name}</b>${state.blockId === BLOCKS.length - 1 ? ' (новий мезоцикл)' : ''}.
+    out.push(`<div class="plan-banner pb-violet">🎯 <b>${BLOCKS[state.blockId].short}</b> пройдено (${BLOCK_WEEKS} тижні, ${blockWorkouts()} тренувань). Час змінити стимул: <b>${next.short} — ${next.name}</b>${state.blockId === BLOCKS.length - 1 ? ' (новий мезоцикл)' : ''}.
       <div class="pb-actions"><button class="btn btn-xs btn-swap" onclick="goNextBlock()">Перейти на ${next.short}</button><button class="btn btn-xs btn-ghost" onclick="extendBlock()">Ще тиждень</button></div></div>`);
   }
 
@@ -2551,12 +2572,15 @@ function renderWorkout() {
   `;
 
   // Block selector
-  document.getElementById('block-strip').innerHTML = BLOCKS.map(b => `
-    <button class="block-btn ${state.blockId === b.id ? 'active' : ''}" onclick="selectBlock(${b.id})">
-      <div>${b.short}</div><div style="opacity:0.8;font-size:9.5px">${b.name}</div>
-      ${state.blockId === b.id ? `<div class="wk">Тиждень ${Math.min(blockWeek(), BLOCK_WEEKS)}/${BLOCK_WEEKS}${blockWeek() > BLOCK_WEEKS ? ' ✓' : ''}</div>` : ''}
-    </button>
-  `).join('');
+  const nextB = (state.blockId + 1) % BLOCKS.length, done = blockDone();
+  document.getElementById('block-strip').innerHTML = BLOCKS.map(b => {
+    const cur = state.blockId === b.id, open = cur || (b.id === nextB && done);
+    return `<button class="block-btn ${cur ? 'active' : ''} ${open ? '' : 'locked'}" onclick="selectBlock(${b.id})">
+      <div>${open ? '' : '🔒 '}${b.short}</div><div style="opacity:0.8;font-size:9.5px">${b.name}</div>
+      ${cur ? `<div class="wk">Тиждень ${Math.min(blockWeek(), BLOCK_WEEKS)}/${BLOCK_WEEKS} · ${Math.min(blockWorkouts(), BLOCK_MIN_WORKOUTS)}/${BLOCK_MIN_WORKOUTS} тр.${done ? ' ✓' : ''}</div>`
+        : b.id === nextB ? `<div class="wk">${done ? '✅ відкрито' : 'після ' + BLOCKS[state.blockId].short}</div>` : ''}
+    </button>`;
+  }).join('');
 
   const days = [
     { code: 'UA', label: 'Верх A', small: 'Сила' },

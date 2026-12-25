@@ -147,10 +147,10 @@ try {
 
   section('4. Захист від втрати даних');
   s = await js(`window.confirm = () => false; selectDay('LA'); ensureSession('LA'); toggleSetDone('la1', 0);
-    selectBlock(2); setLocationMode(state.season === 'home' ? 'street' : 'home'); return { b: state.blockId, n: countDoneSets() };`);
-  check('скасована зміна блоку/локації зберігає підходи', s.b === 0 && s.n === 1, JSON.stringify(s));
-  s = await js(`window.confirm = () => true; selectBlock(1); return { b: state.blockId, n: countDoneSets() }`);
-  check('підтверджена зміна блоку скидає', s.b === 1 && s.n === 0);
+    setLocationMode(state.season === 'home' ? 'street' : 'home'); return { b: state.blockId, n: countDoneSets(), season: state.season };`);
+  check('скасована зміна локації зберігає підходи', s.b === 0 && s.n === 1, JSON.stringify(s));
+  s = await js(`window.confirm = () => true; const before = state.season; setLocationMode(before === 'home' ? 'street' : 'home'); return { changed: state.season !== before, n: countDoneSets() }`);
+  check('підтверджена зміна локації скидає', s.changed && s.n === 0, JSON.stringify(s));
 
   // =====================================================================
   section('5. Тиждень блоку і перехід на наступний');
@@ -158,10 +158,18 @@ try {
   s = await js(`state.blockStart = shiftDateStr(todayStr(), -9); renderWorkout();
     return { w: blockWeek(), lbl: document.querySelector('.block-btn.active .wk').textContent, banner: document.getElementById('plan-banners').textContent.includes('пройдено') };`);
   check('тиждень рахується (9 днів → тиждень 2/3)', s.w === 2 && s.lbl.includes('2/3') && !s.banner, JSON.stringify(s));
-  s = await js(`state.blockStart = shiftDateStr(todayStr(), -22); renderWorkout(); return document.getElementById('plan-banners').textContent.includes('Блок 1 пройдено')`);
-  check('після 3 тижнів — плашка «перейти на наступний блок»', s);
-  s = await js(`extendBlock(); const w = blockWeek(); goNextBlock(); return { w, b: state.blockId, start: state.blockStart === todayStr(), wk: blockWeek() }`);
-  check('«Ще тиждень» зсуває старт; перехід → Блок 2, тиждень 1', s.w === 3 && s.b === 1 && s.start && s.wk === 1, JSON.stringify(s));
+  s = await js(`state.blockStart = shiftDateStr(todayStr(), -9); window.confirm = () => true; selectBlock(1); selectBlock(2);
+    return { b: state.blockId, lock: document.querySelectorAll('.block-btn.locked').length, toast: document.getElementById('toast')?.textContent || '' }`);
+  check('етап не відпрацьовано — інші етапи закриті 🔒', s.b === 0 && s.lock === 2, JSON.stringify(s));
+  s = await js(`state.blockStart = shiftDateStr(todayStr(), -22); renderWorkout(); return { banner: document.getElementById('plan-banners').textContent.includes('пройдено'), done: blockDone() }`);
+  check('3 тижні минуло, але тренувань мало — етап ще закритий', !s.banner && !s.done, JSON.stringify(s));
+  s = await js(`for (let i = 0; i < 8; i++) state.history.unshift({ date: shiftDateStr(todayStr(), -20 + i * 2), day: CYCLE_ORDER[i % 4], short: 'x', setsDone: 10, rpe: 8 });
+    renderWorkout(); return { banner: document.getElementById('plan-banners').textContent.includes('Блок 1 пройдено'), lock: document.querySelectorAll('.block-btn.locked').length, lbl: document.querySelector('.block-btn.active .wk').textContent }`);
+  check('3 тижні + 8 тренувань → плашка «перейти», Блок 2 відкрито', s.banner && s.lock === 1 && s.lbl.includes('8/8'), JSON.stringify(s));
+  s = await js(`extendBlock(); const w = blockWeek(); goNextBlock(); const b = state.blockId; state.blockStart = shiftDateStr(todayStr(), -22); return { w, b }`);
+  check('«Ще тиждень» зсуває старт і знову закриває перехід', s.w === 3 && s.b === 0, JSON.stringify(s));
+  s = await js(`selectBlock(2); const b2 = state.blockId; selectBlock(1); return { b2, b: state.blockId, start: state.blockStart === todayStr(), week: blockWeek() }`);
+  check('через етап перескочити не можна; наступний — можна (Блок 2, тиждень 1)', s.b2 === 0 && s.b === 1 && s.start && s.week === 1, JSON.stringify(s));
   s = await js(`state.blockId = 2; state.blockStart = shiftDateStr(todayStr(), -30); goNextBlock(); return state.blockId`);
   check('після Блоку 3 → знову Блок 1 (новий мезоцикл)', s === 0);
 
