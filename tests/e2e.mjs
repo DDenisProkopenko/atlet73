@@ -336,6 +336,25 @@ try {
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
   check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 8, JSON.stringify(s));
+
+  section('17. Техніка виконання');
+  s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
+    const missing = all.filter(v => !howtoFor(v)).map(v => v.name);
+    const bad = all.filter(v => { const h = howtoFor(v); return h && (!h.s || !Array.isArray(h.m) || h.m.length < 2 || !h.e || !h.q); }).map(v => v.name);
+    const used = new Set(all.map(v => v.name.replace(/\\s*\\(вдома\\)\\s*$/, '')));
+    return { n: all.length, missing, bad, unused: Object.keys(HOWTO).filter(k => !used.has(k)) }`);
+  check(`опис є для кожної з ${s.n} варіацій`, s.n >= 60 && s.missing.length === 0, s.missing.join(' | '));
+  check('кожен опис має старт, ≥2 кроки, помилки й запит для відео', s.bad.length === 0, s.bad.join(' | '));
+  check('немає описів для неіснуючих вправ (опечатки в назвах)', s.unused.length === 0, s.unused.join(' | '));
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const card = document.querySelectorAll('.ex-card')[0]; const tip = card.querySelector('.ex-tip'); const before = getComputedStyle(tip).display;
+    card.querySelector('.tip-toggle').click(); const a = tip.querySelector('.howto-video');
+    return { before, after: getComputedStyle(tip).display, btn: card.querySelector('.tip-toggle').textContent, steps: tip.querySelectorAll('.howto li').length,
+      breath: tip.textContent.includes('Дихання'), href: a && a.href, target: a && a.target }`);
+  check('кнопка 📖 відкриває техніку з кроками й диханням', s.btn === '📖' && s.before === 'none' && s.after === 'block' && s.steps >= 2 && s.breath, JSON.stringify(s));
+  check('відео — пошук YouTube у новій вкладці', (s.href || '').startsWith('https://www.youtube.com/results?search_query=') && s.target === '_blank', s.href);
+  s = await js(`const v = { name: 'Однорукі махи гирею (One-Arm KB Swing)' }; const d = document.createElement('div'); d.innerHTML = howtoHtml(v); return d.textContent`);
+  check('для махів — «вибухове» дихання', s.includes('різкий видих'), s.slice(0, 80));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
