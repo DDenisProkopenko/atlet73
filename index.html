@@ -246,6 +246,8 @@
     .set-row.done .set-num { color: var(--green-2); }
 
     .input-wrap { position: relative; display: flex; align-items: center; }
+    .w-btn { width: 100%; position: relative; background: rgba(7, 9, 14, 0.45); border: 1px dashed var(--border); color: var(--text); border-radius: 9px; padding: 8px 26px 8px 8px; font-size: 13.5px; font-weight: 800; font-family: inherit; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; }
+    .set-row.done .w-btn { border-style: solid; }
     .no-weight { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding: 8px 4px; border-radius: 9px; border: 1px dashed var(--border); }
     .coach-box { margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); font-size: 12px; line-height: 1.45; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
     .coach-box b { color: var(--text); }
@@ -478,6 +480,7 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>Вагу ставить тренер:</b> у полі «Вага» вже стоїть, з чим працювати (для двох гантелей — «2×12,5»). Нічого вписувати не треба; змінити — натисни на вагу.<br>
             • <b>🎯 Тренер у кожній вправі:</b> блакитний блок каже, скільки повторів робити сьогодні (минулий раз +1), яку вагу брати (по скільки кг у руці) або як підібрати петлю. Повтори вже вписані — зробив інакше, виправ число.<br>
             • <b>🏋️ Вага з 12,5 кг:</b> гантелі стартують з 12,5 кг у руці (де за планом легше — як є). Закрив усі підходи по верху — тренер запропонує +1,25 кг у кожну руку, і так до 15 кг.<br>
             • <b>📈 Динаміка вправ</b> на вкладці «Прогрес»: вага × повтори по кожній вправі за останні тренування.<br>
@@ -927,6 +930,7 @@
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
         </div>
         <button class="btn btn-sm btn-ghost mt-8" style="width:100%" onclick="openGuide()">📖 Відкрити гід «АТЛЕТ 73 PRO»</button>
+        <div class="card-sub" style="text-align:center;margin-top:10px">Версія додатка: <b id="app-version-lbl"></b></div>
       </div>
     </section>
 
@@ -1681,7 +1685,7 @@ const DEFAULT_PRS = [
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 9;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 1.25; // гантелі: старт, стеля, крок (кг на одну гантель)
-const APP_VERSION = '2026.12.25-f';
+const APP_VERSION = '2026.12.25-g';
 const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
 const LOW_SLEEP_H = 5;       // сон менше 5 год → −1 підхід у кожній вправі, без WOD
@@ -2032,10 +2036,10 @@ function coachHtml(ex, v) {
   let load;
   if (lk === 'band') load = '🟣 <b>Ваги немає — опір дає петля.</b> Натяг такий, щоб останні 2 повтори давались важко. Легко → більше натягу (далі від батареї або петля вдвоє), не виходить → менше.';
   else if (lk === 'body') load = '🧍 <b>Власна вага</b> — у поле нічого вписувати не треба.';
-  else if (/^2×/.test(eq)) load = `🏋️ <b>По ${fmtKg(p.w / 2)} кг у кожній руці</b> <span style="opacity:.7">(у полі — сума обох, ${fmtKg(p.w)} кг)</span>.`;
+  else if (/^2×/.test(eq)) load = `🏋️ <b>По ${fmtKg(p.w / 2)} кг у кожній руці.</b>`;
   else if (/^Гиря \d+ \+ Гантель \d+/i.test(eq)) { const m = eq.match(/Гиря (\d+) \+ Гантель (\d+)/i); load = `🏋️ <b>Гиря ${m[1]} кг в одній руці, гантель ${m[2]} кг — в іншій.</b>`; }
   else if (/^Гиря/i.test(eq) && !/гантел/i.test(eq)) load = `🏋️ <b>Гиря ${fmtKg(p.w)} кг.</b>`;
-  else load = `🏋️ <b>${esc(eq)}</b> <span style="opacity:.7">(у полі ${fmtKg(p.w)} кг)</span>.`;
+  else load = `🏋️ <b>${esc(eq)}</b> <span style="opacity:.7">(разом ${fmtKg(p.w)} кг)</span>.`;
   const list = p.reps.map(r => timed ? r + ' с' : r).join(' · ');
   let goal;
   if (p.reduced && p.mode !== 'first') goal = `🔋 <b>Полегшений день:</b> ${list} — як минулого разу, без відмови.`;
@@ -2048,7 +2052,7 @@ function coachHtml(ex, v) {
   else goal = `🎯 <b>Мета: ${list}</b> — на 1 повтор більше, ніж минулого разу.`;
   const wp = weightPlan(v);
   if (lk === 'weight' && wp.step && p.w < wp.cap && !timed) {
-    const capTxt = wp.impl === 'db2' ? `по ${fmtKg(wp.cap / 2)} кг` : `${fmtKg(wp.cap)} кг`;
+    const capTxt = wp.impl === 'db2' ? `${fmtKg(wp.cap / 2)} кг у руці` : `${fmtKg(wp.cap)} кг`;
     const stepTxt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку` : `+${fmtKg(wp.step)} кг`;
     load += ` <span style="opacity:.8">Вагу нарощуємо поступово до ${capTxt}: ${stepTxt}, коли закриєш усі підходи по ${rr.hi} — я підкажу.</span>`;
   }
@@ -2057,7 +2061,7 @@ function coachHtml(ex, v) {
   let warn = '';
   if (lk === 'weight' && p.last && !rr.fixed && !timed && !p.reduced && p.last.some(x => x.r < rr.lo) && p.mode !== 'reset')
     warn = `<div>⚠️ Минулого разу було менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.round(p.w * 0.85))} кг або набирати повтори з цією.</div>`;
-  return `<div class="coach-box"><div>${goal}</div><div>${load}</div>${warn}<div class="coach-rule">Зробив підхід → якщо вийшло інакше, виправ число → ✓</div></div>`;
+  return `<div class="coach-box"><div>${goal}</div><div>${load}</div>${warn}<div class="coach-rule">Вага й повтори вже стоять — просто зроби підхід і натисни ✓. Вийшло менше повторів — спершу виправ число. Вага не підходить — натисни на неї.</div></div>`;
 }
 
 function countDoneSets(onlyDay) {
@@ -2533,7 +2537,7 @@ function renderWorkout() {
           ${sets.map((s, si) => `
             <div class="set-row ${s.done ? 'done' : ''}">
               <div class="set-num">${si + 1}</div>
-              ${(loadKind(v) !== 'weight' && !(s.w > 0)) ? `<div class="no-weight">${loadKind(v) === 'band' ? '🟣 петля' : '🧍 тіло'}</div>` : `<div class="input-wrap"><input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${si}, 'w', this.value)" /><span class="input-unit">кг</span></div>`}
+              ${(loadKind(v) !== 'weight' && !(s.w > 0)) ? `<div class="no-weight">${loadKind(v) === 'band' ? '🟣 петля' : '🧍 тіло'}</div>` : `<button class="w-btn" onclick="editWeight('${ex.id}', ${si})" title="Вагу ставить тренер. Натисни, щоб змінити">${weightLabel(v, s.w)}</button>`}
               <div class="input-wrap"><input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${si}, 'r', this.value)" /><span class="input-unit">раз</span></div>
               <button class="set-check" onclick="toggleSetDone('${ex.id}', ${si})">${s.done ? '✓' : ''}</button>
             </div>
@@ -2588,6 +2592,22 @@ function renderWorkout() {
 }
 
 function toggleTip(exId) { document.getElementById('tip-' + exId).classList.toggle('open'); }
+function weightLabel(v, w) {
+  return weightPlan(v).impl === 'db2' ? `2×${fmtKg(w / 2)}<span class="input-unit">кг</span>` : `${fmtKg(w)}<span class="input-unit">кг</span>`;
+}
+// Змінити вагу підходу (і всіх наступних невідмічених). Для двох гантелей питаємо вагу ОДНІЄЇ гантелі.
+function editWeight(exId, setIdx) {
+  const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
+  const v = getActiveVariant(ex), arr = ensureSession(state.selectedDay).ex[exId], cur = arr[setIdx].w;
+  const db2 = weightPlan(v).impl === 'db2';
+  const val = prompt(db2 ? `Скільки кг у КОЖНІЙ руці?\n(тренер радить ${fmtKg(cur / 2)} кг)` : `Вага, кг\n(тренер радить ${fmtKg(cur)} кг)`, fmtKg(db2 ? cur / 2 : cur));
+  if (val === null) return;
+  const n = Number(String(val).replace(',', '.'));
+  if (!(n > 0) || n > 100) { showToast('Некоректна вага', '#ef4444'); return; }
+  const w = db2 ? n * 2 : n;
+  arr.forEach((st, i) => { if (i === setIdx || (i > setIdx && !st.done)) st.w = w; });
+  saveState(); renderWorkout();
+}
 function updateSet(exId, setIdx, field, val) { ensureSession(state.selectedDay).ex[exId][setIdx][field] = Number(val) || 0; saveState(); }
 function addExtraSet(exId) {
   const arr = ensureSession(state.selectedDay).ex[exId];
@@ -3400,15 +3420,37 @@ function renderAll() {
   if (tab === 'profile') renderProfile();
 }
 
+// Перевірка оновлення: телефон часто «заморожує» відкриту сторінку, тож при поверненні в додаток
+// дивимось, чи на сайті вже нова версія, і перезавантажуємось (дані в localStorage, таймери — від часу)
+let lastUpdateCheck = 0;
+function doReload() { location.reload(); }
+async function checkForUpdate(force) {
+  if (!location.protocol.startsWith('http') || !navigator.onLine) return false;
+  if (!force && Date.now() - lastUpdateCheck < 60000) return false;
+  lastUpdateCheck = Date.now();
+  try {
+    const res = await fetch('./index.html?u=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return false;
+    const m = /const APP_VERSION = '([^']+)'/.exec(await res.text());
+    if (!m || m[1] === APP_VERSION) return false;
+    if (sessionStorage.getItem('atlet73_reload_for') === m[1]) return false; // не зациклюємось
+    sessionStorage.setItem('atlet73_reload_for', m[1]);
+    saveState(); doReload(); return true;
+  } catch { return false; }
+}
+setTimeout(() => checkForUpdate(true), 4000);
+
 // Повернулись у додаток: дорахувати таймер, перевірити чи настав новий день
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
+  checkForUpdate();
   if (timerState.active) { requestWakeLock(); runTimerTick(); }
   const before = state.lastOpenDate;
   maybeNewDay();
   if (before !== state.lastOpenDate) { nutrDate = todayStr(); renderAll(); }
 });
 
+{ const el = document.getElementById('app-version-lbl'); if (el) el.textContent = APP_VERSION; }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
 }

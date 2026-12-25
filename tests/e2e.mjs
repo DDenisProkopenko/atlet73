@@ -361,9 +361,9 @@ try {
   s = await js(`const cards = document.querySelectorAll('.ex-card');
     const band = cards[0], dual = cards[4];
     return { bandCoach: band.querySelector('.coach-box')?.textContent || '', bandCell: band.querySelector('.no-weight')?.textContent, bandInputs: band.querySelectorAll('.set-row .input-wrap').length,
-      first: band.querySelector('.coach-box')?.textContent.includes('Перший раз'), dualCoach: dual.querySelector('.coach-box')?.textContent || '', dualInputs: dual.querySelectorAll('.set-row .input-wrap').length, dualRows: dual.querySelectorAll('.set-row').length }`);
+      first: band.querySelector('.coach-box')?.textContent.includes('Перший раз'), dualCoach: dual.querySelector('.coach-box')?.textContent || '', dualInputs: dual.querySelectorAll('.set-row .input-wrap').length, dualW: dual.querySelector('.w-btn')?.textContent, dualRows: dual.querySelectorAll('.set-row').length }`);
   check('вправа з петлею: «петля» замість 0 кг і порада, як підібрати натяг', (s.bandCell || '').includes('петля') && s.bandInputs === 4 && s.bandCoach.includes('натяг') && s.first, JSON.stringify(s));
-  check('гантелі 2×: «по N кг у кожній руці»', /По [\d,]+ кг у кожній руці/.test(s.dualCoach) && s.dualInputs === s.dualRows * 2, s.dualCoach);
+  check('гантелі 2×: «по N кг у кожній руці»', /По [\d,]+ кг у кожній руці/.test(s.dualCoach) && s.dualInputs === s.dualRows && s.dualW === '2×5кг', s.dualCoach);
   s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
     state.lastSets[k] = [{ w: 0, r: 13 }, { w: 0, r: 15 }, { w: 0, r: 12 }, { w: 0, r: 11 }]; delete state.activeSession.UA; renderWorkout();
     return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
@@ -412,6 +412,22 @@ try {
     return { log: state.exLog[k], html: document.getElementById('ex-dynamics').textContent }`);
   check('журнал вправи записується при завершенні', s.log && s.log.length === 1 && s.log[0].w[0] === 25 && s.log[0].r.length === 4, JSON.stringify(s.log));
   check('«Динаміка вправ» на вкладці «Прогрес»', s.html.includes('по 12,5 кг') && s.html.includes('12·12·12·12'), s.html.slice(0, 200));
+
+  section('20. Вагу ставить тренер, оновлення додатка');
+  await js(fresh + `state.season = 'home'; selectDay('UA'); state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; renderWorkout();`);
+  s = await js(`const c = document.querySelectorAll('.ex-card')[2]; const ex = WORKOUTS.UA.exercises[2]; const arr = state.activeSession.UA.ex[ex.id];
+    const before = c.querySelector('.w-btn').textContent, numInputs = c.querySelectorAll('.set-row input').length;
+    toggleSetDone(ex.id, 0); stopTimer(); window.prompt = () => '11,25'; editWeight(ex.id, 1);
+    return { before, numInputs, w: arr.map(x => x.w).join(','), lbl: document.querySelectorAll('.ex-card')[2].querySelectorAll('.w-btn')[1].textContent }`);
+  check('вага — кнопка «2×12,5», а не поле вводу (поля лише для повторів)', s.before === '2×12,5кг' && s.numInputs === 4, JSON.stringify(s));
+  check('зміна ваги: «у кожній руці» 11,25 → 22,5 для цього й наступних підходів', s.w === '25,22.5,22.5,22.5' && s.lbl === '2×11,25кг', JSON.stringify(s));
+  s = await js(`switchTab('profile'); return document.getElementById('app-version-lbl').textContent === APP_VERSION`);
+  check('версія показана на вкладці «Атлет»', s);
+  s = await js(`let reloaded = 0; doReload = () => { reloaded++; }; const of = window.fetch; sessionStorage.clear();
+    window.fetch = async () => new Response("const APP_VERSION = '" + APP_VERSION + "';"); const same = await checkForUpdate(true);
+    window.fetch = async () => new Response("const APP_VERSION = '9999.01.01-z';"); const diff = await checkForUpdate(true); const again = await checkForUpdate(true);
+    window.fetch = of; return { same, diff, again, reloaded }`);
+  check('нова версія на сайті → перезавантаження (один раз, без циклу)', !s.same && s.diff && !s.again && s.reloaded === 1, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
