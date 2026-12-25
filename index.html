@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="АТЛЕТ 73" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5722'/%3E%3Cstop offset='1' stop-color='%23ff9100'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2307090e'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ctext x='50' y='66' font-family='Arial' font-weight='900' font-size='48' fill='url(%23g)' text-anchor='middle'%3E73%3C/text%3E%3C/svg%3E" />
   <title>АТЛЕТ 73 PRO — Борець × Кросфітер</title>
   <style>
@@ -369,7 +370,7 @@
     .nav-btn.active svg { transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 8px rgba(255,87,34,0.45)); }
     .nav-btn.active::before { content: ''; position: absolute; top: 0; width: 30px; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
-    .toast { position: fixed; top: calc(78px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-14px); background: var(--green); color: #042116; font-weight: 800; font-size: 12.5px; padding: 9px 16px; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: all 0.24s; z-index: 99; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+    .toast { position: fixed; top: calc(78px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-14px); background: var(--green); color: #042116; font-weight: 800; font-size: 12.5px; padding: 9px 16px; border-radius: 999px; box-shadow: 0 12px 30px rgba(0,0,0,0.55); opacity: 0; pointer-events: none; transition: all 0.24s; z-index: 99; white-space: normal; text-align: center; line-height: 1.35; width: max-content; max-width: 92vw; }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     .report-box { width: 100%; min-height: 170px; background: rgba(7,9,14,0.9); color: #cbd5e1; border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; margin-top: 9px; display: none; }
@@ -377,6 +378,13 @@
 
     .history-item { padding: 11px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px; font-size: 12px; }
     .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .warn-red { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #fca5a5; }
+    .backup-banner { display: none; margin-bottom: 12px; padding: 11px 12px; border-radius: 14px; background: rgba(56,189,248,0.1); border: 1px solid rgba(56,189,248,0.35); font-size: 12px; font-weight: 700; color: #bae6fd; line-height: 1.4; }
+    .backup-banner.show { display: block; }
+    .meal-item.fat-warn { border-color: rgba(239,68,68,0.45); }
+    .weight-log { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+    .weight-log-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .rpe-hint { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -435,19 +443,34 @@
         <button class="btn btn-xs btn-secondary" onclick="closeGuide()">✕</button>
       </div>
 
+      <div class="guide-step" id="guide-whats-new" style="border-color:rgba(56,189,248,0.4);background:rgba(56,189,248,0.08)">
+        <div class="guide-num" style="background:linear-gradient(135deg,#0284c7,#38bdf8)">🆕</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
+          <div class="card-sub">
+            • Вага й повторення <b>підставляються з минулого разу</b> під кожну варіацію.<br>
+            • Сигнал <b>🔥 прогресії</b> тепер чесний: тільки коли закрив <b>верх</b> діапазону в усіх підходах при RPE ≤ 8.5.<br>
+            • Таймер не збивається, коли телефон блокується, і не дає екрану згаснути.<br>
+            • Зміна блоку / локації / варіації <b>питає підтвердження</b>, якщо є відмічені підходи.<br>
+            • Попередження, якщо в одній порції <b>більше 10 г жиру</b>.<br>
+            • Нагадування раз на тиждень зберегти <b>резервну копію</b> даних.
+          </div>
+        </div>
+      </div>
+
       <div class="guide-step">
         <div class="guide-num">1</div>
         <div>
-          <div style="font-weight:800;font-size:13.5px">Варіації вправ (кнопка 🔄) та 3 Блоки</div>
-          <div class="card-sub">Щоб не робити одне й те саме: на кожній вправі є <b>3 просунуті варіації</b> (кнопка <b>🔄</b>), а зверху — перемикач <b>Блок 1 / 2 / 3</b> (Механіка+Петля → Розтяг+LLP → Myo-Reps). Додаток пам'ятає робочу вагу під кожну варіацію окремо!</div>
+          <div style="font-weight:800;font-size:13.5px">Тренування: відкрив → відмітив → завершив</div>
+          <div class="card-sub">Додаток сам відкриває тренування <b>за циклом</b> (Верх A → Низ A → Верх B → Низ B, через день; зелена крапка = наступне). Вага й повтори вже підставлені з минулого разу — зробив підхід, поправ цифри, якщо треба, і тисни <b>✓</b>. Автоматично стартує таймер відпочинку.</div>
         </div>
       </div>
 
       <div class="guide-step">
         <div class="guide-num">2</div>
         <div>
-          <div style="font-weight:800;font-size:13.5px">Сигнал прогресії + Myo-Reps під 6 год сну</div>
-          <div class="card-sub">Високий SFR: робиш підходи до 0–1 RIR. Кнопка <b>15с Myo</b> запускає паузу між міні-сетами. Коли закрив верх повторень — картка сама підсвітиться <b>🔥 Час ускладнити</b>.</div>
+          <div style="font-weight:800;font-size:13.5px">Варіації (🔄), 3 Блоки та сигнал прогресії</div>
+          <div class="card-sub">На кожній вправі є <b>3 варіації</b> (кнопка <b>🔄</b>), зверху — <b>Блок 1 / 2 / 3</b>. Наприкінці вкажи <b>RPE</b> (наскільки важко було) — якщо в усіх підходах ти закрив <b>верх діапазону</b> при RPE ≤ 8.5, картка засвітиться <b>🔥 Готовий до прогресії</b>. Кнопка <b>15с Myo</b> — пауза між міні-сетами Myo-Reps.</div>
         </div>
       </div>
 
@@ -455,7 +478,7 @@
         <div class="guide-num">3</div>
         <div>
           <div style="font-weight:800;font-size:13.5px">Харчування за 10 секунд (ЖКТ + Sportetra)</div>
-          <div class="card-sub">Вкладка <b>Харчування</b> → кнопка <b>«📋 Повторити вчора»</b>, швидка кнопка <b>Sportetra Ізолят</b>, збереження своїх страв назавжди й вечірня відмітка <b>ЖКТ</b>.</div>
+          <div class="card-sub">Вкладка <b>Харчування</b>: <b>«📋 Повторити вчора»</b> додає вчорашні страви, швидка кнопка <b>Sportetra Ізолят</b>, свої страви зберігаються назавжди. Слідкуй за <b>залишком жирів</b> на день і ввечері відміть <b>ЖКТ</b>.</div>
         </div>
       </div>
 
@@ -463,7 +486,15 @@
         <div class="guide-num">4</div>
         <div>
           <div style="font-weight:800;font-size:13.5px">Вага вранці (Пн, Ср, Сб) + Недільний звіт</div>
-          <div class="card-sub">Вкладка <b>Прогрес</b> → ранкова вага кнопками <b>−0.1/+0.1</b> (графік рахує 7-денну середню і прогноз до 73 кг). У неділю ввечері → <b>Атлет → Скопіювати звіт</b> і кидай мені в чат!</div>
+          <div class="card-sub">Вкладка <b>Прогрес</b> → ранкова вага кнопками <b>−0.1/+0.1</b> (можна й заднім числом). Графік показує <b>7-денну середню</b>, темп за 3 тижні і прогноз до цілі. У неділю ввечері → <b>Атлет → Скопіювати звіт</b> і кидай тренеру в чат.</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">5</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Дані живуть тільки на телефоні</div>
+          <div class="card-sub">Раз на тиждень тисни <b>Атлет → ⬇️ Експорт</b> і зберігай файл (Файли / Telegram «Збережене»). На новому телефоні — <b>⬆️ Імпорт</b>, і все повернеться.</div>
         </div>
       </div>
 
@@ -472,6 +503,13 @@
   </div>
 
   <main class="container">
+    <div class="backup-banner" id="backup-banner">
+      💾 <span id="backup-banner-text">Давно не було резервної копії.</span> Дані зберігаються тільки на цьому телефоні — збережи файл, щоб нічого не втратити.
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn btn-xs btn-secondary" style="flex:1" onclick="exportBackup()">⬇️ Зберегти копію</button>
+        <button class="btn btn-xs btn-ghost" onclick="snoozeBackup()">Пізніше</button>
+      </div>
+    </div>
 
     <!-- ==================== TAB 1: WORKOUT ==================== -->
     <section id="tab-workout" class="tab-view active">
@@ -540,8 +578,9 @@
           <h3 class="card-title">🏁 Зафіксувати тренування</h3>
           <div class="form-grid mt-8">
             <div class="field">
-              <label>Складність RPE: <b id="rpe-val" style="color:var(--accent-2)">8.5</b>/10</label>
-              <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="document.getElementById('rpe-val').textContent=this.value" />
+              <label>Складність RPE: <b id="rpe-val" style="color:var(--accent-2)">—</b>/10</label>
+              <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="onRpeInput(this)" />
+              <div class="rpe-hint" id="rpe-hint">Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова</div>
             </div>
             <div class="field">
               <label>Сон минулої ночі (год)</label>
@@ -631,9 +670,7 @@
             <div class="mini-bar"><div class="mini-fill" id="m-carb-bar" style="width:0%;background:var(--sky)"></div></div>
           </div>
         </div>
-        <div id="fat-guard-alert" class="overload-banner" style="display:none;background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fca5a5">
-          ⚠️ Обережно (підшлункова): жири перевищили денний ліміт! Добір калорій сьогодні — лише легкими вуглеводами й Sportetra Ізолятом.
-        </div>
+        <div id="fat-guard-alert" class="overload-banner warn-red" style="display:none"></div>
       </div>
 
       <!-- GI COMFORT -->
@@ -667,9 +704,10 @@
         <div class="form-grid mt-8" style="grid-template-columns:repeat(4,1fr)">
           <div class="field"><label>Ккал</label><input type="number" id="cm-kcal" placeholder="450" /></div>
           <div class="field"><label>Білок</label><input type="number" id="cm-p" placeholder="32" /></div>
-          <div class="field"><label>Жири</label><input type="number" id="cm-f" placeholder="12" /></div>
+          <div class="field"><label>Жири</label><input type="number" id="cm-f" placeholder="6" oninput="checkCustomFat()" /></div>
           <div class="field"><label>Вугл.</label><input type="number" id="cm-c" placeholder="52" /></div>
         </div>
+        <div id="cm-fat-warn" class="overload-banner warn-red" style="display:none">⚠️ Більше 10 г жиру за один прийом — для підшлункової краще розділити порцію або замінити жирний компонент.</div>
         <label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer">
           <input type="checkbox" id="cm-save-fav" checked style="width:16px;height:16px;accent-color:var(--accent)" />
           ⭐ Зберегти в «Мої страви» назавжди
@@ -693,7 +731,7 @@
         <div class="flex-between">
           <div>
             <h2 class="card-title">⚖️ Шлях до 73.0 кг</h2>
-            <div class="card-sub">Старт: 68.0 кг • Ціль: <span id="prog-target-lbl">73.0</span> кг</div>
+            <div class="card-sub">Старт: <span id="prog-start-lbl">68.0</span> кг • Ціль: <span id="prog-target-lbl">73.0</span> кг</div>
           </div>
           <div style="text-align:right">
             <div style="font-size:24px;font-weight:900;color:var(--green-2);font-variant-numeric:tabular-nums" id="prog-current-w">68.0 кг</div>
@@ -713,11 +751,11 @@
           </div>
           <div class="trend-pill">
             <div class="trend-v" style="color:var(--green-2)" id="tr-pace">—</div>
-            <div class="trend-l">Темп / тиж</div>
+            <div class="trend-l">Темп / тиж (3 тиж)</div>
           </div>
           <div class="trend-pill">
             <div class="trend-v" style="color:#fbbf24" id="tr-eta">—</div>
-            <div class="trend-l">Прогноз 73 кг</div>
+            <div class="trend-l">Прогноз <span id="tr-eta-target">73</span> кг</div>
           </div>
         </div>
         <div id="stall-alert" class="overload-banner" style="display:none"></div>
@@ -729,6 +767,10 @@
       <div class="card">
         <h3 class="card-title">⚖️ Записати ранкову вагу (+20 XP)</h3>
         <div class="card-sub" style="margin-bottom:10px">3 рази/тиждень натщесерце — трекер сам рахує середню й темп</div>
+        <div class="field" style="margin-bottom:8px">
+          <label>Дата зважування (якщо забув — можна заднім числом)</label>
+          <input type="date" id="in-weight-date" />
+        </div>
         <div style="display:flex;gap:8px;align-items:center">
           <button class="btn btn-secondary" style="width:52px;padding:11px 0" onclick="stepWeight(-0.1)">−0.1</button>
           <div class="input-wrap" style="flex:1">
@@ -738,6 +780,7 @@
           <button class="btn btn-secondary" style="width:52px;padding:11px 0" onclick="stepWeight(0.1)">+0.1</button>
         </div>
         <button class="btn btn-primary mt-8" onclick="saveWeightLog()">💾 Зберегти вагу (+20 XP)</button>
+        <div class="weight-log" id="weight-log"></div>
       </div>
 
       <!-- 14-DAY HEATMAP -->
@@ -816,12 +859,17 @@
               <option value="LB">Низ B (Гиря+WOD #2)</option>
             </select>
           </div>
-          <div class="field"><label>Ціль калорій (ккал)</label><input type="number" id="set-kcal" /></div>
-          <div class="field"><label>Ціль білка (г)</label><input type="number" id="set-prot" /></div>
+          <div class="field"><label>Ціль калорій (ккал)</label><input type="number" id="set-kcal" oninput="previewCarbs()" /></div>
+          <div class="field"><label>Ціль білка (г)</label><input type="number" id="set-prot" oninput="previewCarbs()" /></div>
+          <div class="field"><label>Ліміт жирів (г/день)</label><input type="number" id="set-fat" oninput="previewCarbs()" /></div>
+          <div class="field"><label>Вуглеводи (рахуються самі)</label><input type="text" id="set-carb" readonly style="opacity:0.7" /></div>
+          <div class="field"><label>Стартова вага (кг)</label><input type="number" step="0.1" id="set-start-w" /></div>
+          <div class="field"><label>Цільова вага (кг)</label><input type="number" step="0.1" id="set-target-w" /></div>
         </div>
         <button class="btn btn-secondary mt-8" style="width:100%" onclick="saveSettings()">Зберегти налаштування</button>
 
-        <div style="display:flex;gap:8px;margin-top:10px">
+        <div class="muted" style="margin-top:12px" id="backup-status">Резервна копія ще не робилась.</div>
+        <div style="display:flex;gap:8px;margin-top:6px">
           <button class="btn btn-sm btn-secondary" style="flex:1" onclick="exportBackup()">⬇️ Експорт JSON</button>
           <button class="btn btn-sm btn-secondary" style="flex:1" onclick="document.getElementById('import-file').click()">⬆️ Імпорт JSON</button>
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
@@ -1147,56 +1195,116 @@ const DEFAULT_PRS = [
 ];
 
 // ======================== STATE MANAGEMENT ========================
-const STORE_KEY = 'atlet73_state_pro_v5';
+const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
+const SCHEMA = 6;
+const APP_VERSION = '2026.12.25-b';
+const MEAL_FAT_LIMIT = 10;   // г жиру за 1 прийом (Стіл №5п)
+const MEAL_XP_PER_DAY = 6;   // XP за додавання їжі — максимум 6 разів на день
 
 function fmtDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function todayStr() { return fmtDate(new Date()); }
+function shiftDateStr(str, delta) { const d = new Date(str + 'T00:00:00'); d.setDate(d.getDate() + delta); return fmtDate(d); }
+function dayNum(str) { const [y, m, d] = str.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+function daysBetween(a, b) { return dayNum(b) - dayNum(a); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// '12–15' → {lo:12, hi:15}; '20' / '45 сек' / '10+10/сет' → фіксована ціль {lo=hi}
+function parseRepRange(t) {
+  const s = String(t || '');
+  const m = s.match(/(\d+)\s*[–—-]\s*(\d+)/);
+  if (m) return { lo: +m[1], hi: +m[2], fixed: false };
+  const n = s.match(/\d+/);
+  const v = n ? +n[0] : 10;
+  return { lo: v, hi: v, fixed: true };
+}
 
 function defaultState() {
   return {
-    xp: 0, streak: 0, lastActiveDate: null,
+    schema: SCHEMA,
+    xp: 0, streak: 0, lastActiveDate: null, lastOpenDate: null,
     blockId: 0, season: 'street',
     nextDay: 'UA', selectedDay: 'UA',
-    variantChoice: {}, // exId -> 0|1|2, wod_LA -> 0|1|2
-    overloadFlags: {}, // exId_vX -> true
+    variantChoice: {},   // season_exId -> 0|1|2, wod_LA -> 0|1|2
+    overloadFlags: {},   // exId_mode_vX -> true
+    overloadStreak: {},  // для фіксованих цілей: скільки тренувань поспіль закрито
     goals: { kcal: 2550, p: 140, f: 50, c: 385, startWeight: 68.0, targetWeight: 73.0 },
     activeSession: {},
     lastPerformed: {},
+    lastSets: {},        // exId_mode_vX -> [{w, r}] — підставляється наступного разу
     history: [],
     nutrition: {},
     customMeals: [],
-    weights: [{ date: todayStr(), weight: 68.0 }],
+    weights: [],
     prs: JSON.parse(JSON.stringify(DEFAULT_PRS)),
     prUpdates: 0,
-    restDaysDone: []
+    restDaysDone: [],
+    lastBackup: null, backupSnoozeUntil: null, seenVersion: null
   };
+}
+
+// fromSchema — версія схеми ДО злиття з defaultState (інакше вона завжди = SCHEMA)
+function migrateState(m, fromSchema) {
+  const def = defaultState();
+  m.schema = fromSchema || 0;
+  if (!WORKOUTS[m.nextDay]) m.nextDay = 'UA';
+  if (m.selectedDay !== 'REST' && !WORKOUTS[m.selectedDay]) m.selectedDay = m.nextDay;
+  m.goals = Object.assign({}, def.goals, m.goals || {});
+  if (m.goals.f >= 70) { m.goals.kcal = 2550; m.goals.p = 140; m.goals.f = 50; m.goals.c = 385; }
+  if (m.season === 'winter') m.season = 'home';
+  if (m.season === 'spring') m.season = 'street';
+  if (m.season !== 'home' && m.season !== 'street') m.season = 'street';
+  ['history', 'customMeals', 'restDaysDone', 'weights'].forEach(k => { if (!Array.isArray(m[k])) m[k] = []; });
+  if (!Array.isArray(m.prs) || !m.prs.length) m.prs = def.prs;
+  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition'].forEach(k => {
+    if (!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {};
+  });
+  if (!(m.blockId >= 0 && m.blockId < BLOCKS.length)) m.blockId = 0;
+  m.weights = m.weights
+    .filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && Number(w.weight) > 0)
+    .map(w => ({ date: w.date, weight: Number(w.weight) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if ((m.schema || 0) < 6) {
+    // старе правило прогресії вмикало сигнал від дефолтних значень — скидаємо хибні прапорці
+    m.overloadFlags = {};
+    m.schema = 6;
+  }
+  // прибрати старі чек-листи днів відновлення (> 14 днів)
+  const t = todayStr();
+  Object.keys(m.activeSession).forEach(k => {
+    if (k.startsWith('REST_') && daysBetween(k.slice(5), t) > 14) delete m.activeSession[k];
+  });
+  return m;
 }
 
 let state = loadState();
 let selectedMealCat = 'Сніданок';
 let nutrDate = todayStr();
+let rpeTouched = false;
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('atlet73_state_v3');
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    const merged = Object.assign(defaultState(), parsed);
-    if (!WORKOUTS[merged.nextDay]) merged.nextDay = 'UA';
-    if (merged.selectedDay !== 'REST' && !WORKOUTS[merged.selectedDay]) merged.selectedDay = 'UA';
-    if (merged.goals && merged.goals.f >= 70) {
-      merged.goals.kcal = 2550; merged.goals.p = 140; merged.goals.f = 50; merged.goals.c = 385;
-    }
-    if (merged.season === 'winter') merged.season = 'home';
-    if (merged.season === 'spring') merged.season = 'street';
-    return merged;
+    return migrateState(Object.assign(defaultState(), parsed), parsed.schema);
   } catch { return defaultState(); }
 }
 
-function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
-function latestWeight(s = state) { return (s.weights && s.weights.length) ? (Number(s.weights[s.weights.length - 1].weight) || 68.0) : 68.0; }
+function saveState() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch { showToast('⚠️ Не вдалося зберегти дані — зроби експорт!', '#ef4444'); }
+}
+function sortedWeights(s = state) { return (s.weights || []).slice().sort((a, b) => a.date.localeCompare(b.date)); }
+function latestWeight(s = state) {
+  const ws = sortedWeights(s);
+  return ws.length ? Number(ws[ws.length - 1].weight) : Number(s.goals.startWeight) || 68.0;
+}
+function displayStreak() {
+  if (!state.lastActiveDate) return 0;
+  return daysBetween(state.lastActiveDate, todayStr()) > 1 ? 0 : state.streak;
+}
 
 function touchActivity() {
   const t = todayStr();
@@ -1215,17 +1323,49 @@ function showToast(msg, bg = '#10b981') {
   el.classList.add('show'); clearTimeout(window._toastT);
   window._toastT = setTimeout(() => el.classList.remove('show'), 2300);
 }
+// Один спільний AudioContext: iOS дозволяє звук лише після дотику, тому «будимо» його на першому тапі
+let audioCtx = null;
+function getAudio() {
+  try {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  } catch { return null; }
+}
+['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => getAudio(), { passive: true, capture: true }));
+
 function beep(freq = 880, dur = 0.13) {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator(), gain = ctx.createGain();
-    osc.frequency.value = freq; osc.type = 'sine'; gain.gain.value = 0.14;
-    osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + dur);
+    const ctx = getAudio();
+    if (ctx) {
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.frequency.value = freq; osc.type = 'sine';
+      gain.gain.setValueAtTime(0.16, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(t0); osc.stop(t0 + dur + 0.02);
+    }
   } catch {}
   if (navigator.vibrate) navigator.vibrate(55);
 }
+
+// Не даємо екрану згаснути, поки йде таймер
+let wakeLock = null;
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    }
+  } catch {}
+}
+function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch {} wakeLock = null; }
+
 function openGuide() { document.getElementById('guide-modal').classList.add('open'); }
-function closeGuide() { document.getElementById('guide-modal').classList.remove('open'); }
+function closeGuide() {
+  document.getElementById('guide-modal').classList.remove('open');
+  if (state.seenVersion !== APP_VERSION) { state.seenVersion = APP_VERSION; saveState(); }
+}
 
 // ======================== HEADER & NAV ========================
 function getRankInfo(xp) {
@@ -1236,7 +1376,7 @@ function getRankInfo(xp) {
 function renderHeader() {
   const r = getRankInfo(state.xp);
   document.getElementById('hdr-rank').textContent = `Рівень ${r.level} • ${r.title}`;
-  document.getElementById('hdr-streak').textContent = state.streak;
+  document.getElementById('hdr-streak').textContent = displayStreak();
   document.getElementById('hdr-weight').textContent = latestWeight().toFixed(1);
   document.getElementById('hdr-xp-fill').style.width = r.pct + '%';
   document.getElementById('hdr-xp-text').textContent = `${state.xp} / ${r.nextXp} XP`;
@@ -1249,6 +1389,7 @@ function switchTab(tab) {
   if (tab === 'nutrition') renderNutrition();
   if (tab === 'progress') renderProgress();
   if (tab === 'profile') renderProfile();
+  window.scrollTo(0, 0);
 }
 
 // ======================== WORKOUT LOGIC ========================
@@ -1263,10 +1404,42 @@ function getActiveVariant(ex) {
   return { vIdx, mode: state.season, poolLen: pool.length, ...pool[vIdx] };
 }
 
+function varKey(ex, v) { return `${ex.id}_${v.mode}_v${v.vIdx}`; }
+
+// Сети для варіації: беремо вагу/повтори з минулого разу, інакше — дефолт (низ діапазону)
+function buildSets(ex, v) {
+  const last = state.lastSets[varKey(ex, v)];
+  if (last && last.length) {
+    const arr = last.map(s => ({ w: s.w, r: s.r, done: false }));
+    while (arr.length < ex.sets) arr.push({ w: arr[arr.length - 1].w, r: arr[arr.length - 1].r, done: false });
+    return arr;
+  }
+  const lo = parseRepRange(v.targetReps).lo;
+  return Array.from({ length: ex.sets }, () => ({ w: v.defaultWeight, r: lo, done: false }));
+}
+
+function countDoneSets(onlyDay) {
+  let n = 0;
+  Object.keys(state.activeSession).forEach(k => {
+    if (k.startsWith('REST_') || (onlyDay && k !== onlyDay)) return;
+    const s = state.activeSession[k];
+    if (s && s.ex) Object.values(s.ex).forEach(arr => (arr || []).forEach(x => { if (x.done) n++; }));
+  });
+  return n;
+}
+function clearWorkoutSessions() {
+  Object.keys(state.activeSession).forEach(k => { if (!k.startsWith('REST_')) delete state.activeSession[k]; });
+}
+function confirmDiscard(what) {
+  const n = countDoneSets();
+  return !n || confirm(`${what} скине ${n} вже відмічених підходів у поточному тренуванні.\n\nПродовжити?`);
+}
+
 function setLocationMode(mode) {
   if (state.season === mode) return;
+  if (!confirmDiscard('Зміна локації')) return;
   state.season = mode;
-  state.activeSession = {};
+  clearWorkoutSessions();
   saveState();
   showToast(mode === 'street' ? '🌳 Увімкнено: Турнік + Бруси + Дім!' : '🏠 Увімкнено: Суто дім (Батарея + Петля)!', mode === 'street' ? '#10b981' : '#0284c7');
   renderWorkout();
@@ -1276,15 +1449,16 @@ function swapVariant(exId) {
   const wk = WORKOUTS[state.selectedDay];
   const ex = wk.exercises.find(e => e.id === exId);
   if (!ex) return;
+  const sess = ensureSession(state.selectedDay);
+  const doneHere = (sess.ex[exId] || []).filter(s => s.done).length;
+  if (doneHere && !confirm(`У цій вправі вже відмічено ${doneHere} підх. Змінити варіацію і скинути їх?`)) return;
   const pool = getVariantsPool(ex);
   const vKey = state.season + '_' + exId;
   const cur = state.variantChoice[vKey] !== undefined ? state.variantChoice[vKey] : (state.blockId % pool.length);
   const next = (cur + 1) % pool.length;
   state.variantChoice[vKey] = next;
-  const sess = ensureSession(state.selectedDay);
-  const v = pool[next];
-  const repNum = parseInt(v.targetReps) || 10;
-  sess.ex[exId] = Array.from({ length: ex.sets }, () => ({ w: v.defaultWeight, r: repNum, done: false }));
+  const v = getActiveVariant(ex);
+  sess.ex[exId] = buildSets(ex, v);
   saveState();
   showToast(`🔄 Варіація ${next + 1}/${pool.length}: ${v.name.slice(0, 32)}...`, '#7c3aed');
   renderWorkout();
@@ -1300,9 +1474,11 @@ function swapWod(dayCode) {
 }
 
 function selectBlock(id) {
+  if (state.blockId === id) return;
+  if (!confirmDiscard('Зміна блоку')) return;
   state.blockId = id;
   state.variantChoice = {}; // sync all exercises to new block's curated variations
-  state.activeSession = {};
+  clearWorkoutSessions();
   saveState();
   showToast(`🎯 Активовано ${BLOCKS[id].short}: ${BLOCKS[id].name}`, '#7c3aed');
   renderWorkout();
@@ -1312,19 +1488,37 @@ function ensureSession(dayCode) {
   if (!state.activeSession[dayCode]) {
     const wk = WORKOUTS[dayCode];
     const exState = {};
-    if (wk) {
-      wk.exercises.forEach(ex => {
-        const v = getActiveVariant(ex);
-        const repNum = parseInt(v.targetReps) || 10;
-        exState[ex.id] = Array.from({ length: ex.sets }, () => ({ w: v.defaultWeight, r: repNum, done: false }));
-      });
-    }
+    if (wk) wk.exercises.forEach(ex => { exState[ex.id] = buildSets(ex, getActiveVariant(ex)); });
     state.activeSession[dayCode] = { ex: exState };
   }
-  return state.activeSession[dayCode];
+  const sess = state.activeSession[dayCode];
+  const wk = WORKOUTS[dayCode];
+  if (wk) wk.exercises.forEach(ex => { if (!Array.isArray(sess.ex[ex.id]) || !sess.ex[ex.id].length) sess.ex[ex.id] = buildSets(ex, getActiveVariant(ex)); });
+  return sess;
 }
 
 function selectDay(dayCode) { state.selectedDay = dayCode; saveState(); renderWorkout(); }
+
+// Що за планом сьогодні: 'DONE' (вже тренувався), 'REST' (тренувався вчора) або код наступного тренування
+function planForToday() {
+  const t = todayStr();
+  const last = state.history[0];
+  if (last && last.date === t) return 'DONE';
+  if (last && last.date === shiftDateStr(t, -1)) return 'REST';
+  return state.nextDay;
+}
+
+// Новий день → автоматично відкрити те, що за планом (якщо нічого не відмічено)
+function maybeNewDay() {
+  const t = todayStr();
+  if (state.lastOpenDate === t) return;
+  state.lastOpenDate = t;
+  if (!countDoneSets()) {
+    const p = planForToday();
+    state.selectedDay = p === 'DONE' ? state.nextDay : p;
+  }
+  saveState();
+}
 
 function renderWorkout() {
   // Quick Location Switcher (Street Bars vs Home Only)
@@ -1373,7 +1567,14 @@ function renderWorkout() {
   const wk = WORKOUTS[state.selectedDay];
   const sess = ensureSession(state.selectedDay);
   document.getElementById('wk-title').textContent = wk.title;
-  document.getElementById('wk-sub').textContent = wk.sub + (state.nextDay === wk.code ? ' • ⚡ Сьогодні за циклом' : '');
+  const plan = planForToday();
+  let planNote = '';
+  if (state.nextDay === wk.code) {
+    if (plan === 'DONE') planNote = ' • ✅ Сьогодні вже відпрацьовано — це наступне (через день)';
+    else if (plan === 'REST') planNote = ' • 💤 За планом сьогодні відпочинок — це наступне';
+    else planNote = ' • ⚡ Сьогодні за циклом';
+  }
+  document.getElementById('wk-sub').textContent = wk.sub + planNote;
 
   let totalSets = 0, doneSets = 0;
   wk.exercises.forEach(ex => { (sess.ex[ex.id] || []).forEach(s => { totalSets++; if (s.done) doneSets++; }); });
@@ -1384,9 +1585,10 @@ function renderWorkout() {
     const v = getActiveVariant(ex);
     const sets = sess.ex[ex.id];
     const allDone = sets.every(s => s.done);
-    const vKey = `${ex.id}_${v.mode}_v${v.vIdx}`;
+    const vKey = varKey(ex, v);
     const prev = state.lastPerformed[vKey];
     const overloadReady = state.overloadFlags[vKey];
+    const rr = parseRepRange(v.targetReps);
     return `
       <div class="ex-card ${allDone ? 'all-done' : ''} ${overloadReady ? 'overload-ready' : ''}">
         <div class="ex-top">
@@ -1395,7 +1597,7 @@ function renderWorkout() {
             <div class="ex-meta">
               <span class="tag accent">${sets.length} × ${v.targetReps}</span>
               <span class="tag">${v.equip}</span>
-              ${prev ? `<span class="prev-ref">Минулий раз: ${prev}</span>` : ''}
+              ${prev ? `<span class="prev-ref">Минулий раз: ${esc(prev)}</span>` : ''}
             </div>
           </div>
           <div class="ex-actions">
@@ -1403,7 +1605,7 @@ function renderWorkout() {
             <button class="tip-toggle" onclick="toggleTip('${ex.id}')">💡</button>
           </div>
         </div>
-        ${overloadReady ? `<div class="overload-banner">🔥 Готовий до прогресії! Додай петлю, паузу 2с, +1.5-повт або Myo-Reps!</div>` : ''}
+        ${overloadReady ? `<div class="overload-banner">🔥 Готовий до прогресії! Ти закрив ціль (${esc(v.targetReps)}${rr.fixed ? ', 2 тренування поспіль' : ''}) в усіх підходах — додай вагу, тугішу петлю, паузу 2с, 1.5-повт або Myo-Reps.</div>` : ''}
         <div class="ex-tip" id="tip-${ex.id}">${v.tip}</div>
         <div class="sets-header"><span>Сет</span><span>Вага</span><span>Повт.</span><span>Ок</span></div>
         <div class="sets-table">
@@ -1437,7 +1639,7 @@ function renderWorkout() {
       <div class="wod-card">
         <div class="flex-between">
           <div style="font-size:15px;font-weight:900;color:#ff9466">🔥 ${wod.title}</div>
-          <button class="btn-swap" onclick="swapWod('${wk.code}')">🔄 WOD ${wIdx + 1}/3</button>
+          <button class="btn-swap" onclick="swapWod('${wk.code}')">🔄 WOD ${wIdx + 1}/${fin.variants.length}</button>
         </div>
         <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${wod.desc}</div>
         <div style="margin-top:11px">${timerBtn}</div>
@@ -1468,10 +1670,21 @@ function toggleSetDone(exId, setIdx) {
   const s = ensureSession(state.selectedDay).ex[exId][setIdx];
   s.done = !s.done;
   if (s.done) {
-    beep(740, 0.08); addXP(10, '💪 Підхід зараховано! +10 XP');
-    startRestTimer(state.blockId === 2 ? 75 : 90);
+    beep(740, 0.08);
+    if (!s.xp) { s.xp = true; addXP(10, '💪 Підхід зараховано! +10 XP'); }
+    else { touchActivity(); saveState(); showToast('💪 Підхід зараховано!'); }
+    // не перебиваємо WOD-таймер (EMOM/AMRAP/Табата)
+    if (!timerState.active || timerState.mode === 'REST') startRestTimer(state.blockId === 2 ? 75 : 90);
   } else { saveState(); }
   renderWorkout();
+}
+
+function onRpeInput(el) {
+  rpeTouched = true;
+  const v = Number(el.value);
+  document.getElementById('rpe-val').textContent = v;
+  const hints = { 6: 'Дуже легко (4+ повт у запасі)', 6.5: 'Легко', 7: 'Легко (3 повт у запасі)', 7.5: 'Помірно', 8: '2 повтори в запасі', 8.5: '1–2 повтори в запасі', 9: '1 повтор у запасі', 9.5: 'Майже відмова', 10: 'Відмова — більше ані разу' };
+  document.getElementById('rpe-hint').textContent = hints[v] || '';
 }
 
 function renderRestChecklist() {
@@ -1494,53 +1707,83 @@ function completeRestDay() {
 function finishWorkout() {
   const day = state.selectedDay;
   const wk = WORKOUTS[day];
+  if (!wk) return;
   const sess = ensureSession(day);
+
+  const setsDone = wk.exercises.reduce((n, ex) => n + sess.ex[ex.id].filter(s => s.done).length, 0);
+  if (setsDone === 0) { showToast('Відміть хоча б 1 підхід перед завершенням!', '#ef4444'); return; }
+  if (!rpeTouched) {
+    showToast('Вкажи RPE — від нього залежить сигнал прогресії', '#f59e0b');
+    document.getElementById('wk-rpe').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const t = todayStr();
+  const dup = state.history.some(h => h.date === t && h.day === day);
+  if (dup && !confirm(`${wk.short} вже записано сьогодні. Записати ще раз окремим тренуванням?`)) return;
+
   const rpe = Number(document.getElementById('wk-rpe').value) || 8.5;
-  const sleep = Number(document.getElementById('wk-sleep').value) || 6;
-  let setsDone = 0, totalVol = 0;
-  const exSummary = [];
+  const sleepRaw = Number(document.getElementById('wk-sleep').value);
+  const sleep = sleepRaw > 0 && sleepRaw <= 14 ? sleepRaw : null;
+  let totalVol = 0;
+  const exSummary = [], readyNow = [];
 
   wk.exercises.forEach(ex => {
     const v = getActiveVariant(ex);
-    const vKey = `${ex.id}_${v.mode}_v${v.vIdx}`;
+    const vKey = varKey(ex, v);
     const doneList = sess.ex[ex.id].filter(s => s.done);
-    setsDone += doneList.length;
     doneList.forEach(s => { totalVol += (s.w || 0) * (s.r || 0); });
-    if (doneList.length) {
-      const top = doneList[doneList.length - 1];
-      state.lastPerformed[vKey] = `${top.w ? top.w + ' кг × ' : ''}${top.r} (${doneList.length} сет.)`;
-      exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}`);
-      // Auto-Overload check: hit upper rep cap across done sets with manageable RPE
-      const hitCap = doneList.length >= ex.sets && doneList.every(s => s.r >= ex.capReps) && rpe <= 8.5;
-      state.overloadFlags[vKey] = hitCap;
-    }
-  });
+    if (!doneList.length) return;
+    const top = doneList[doneList.length - 1];
+    state.lastPerformed[vKey] = `${top.w ? top.w + ' кг × ' : ''}${top.r} (${doneList.length} сет.)`;
+    state.lastSets[vKey] = doneList.map(s => ({ w: s.w, r: s.r }));
+    exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}`);
 
-  if (setsDone === 0) { showToast('Відміть хоча б 1 підхід перед завершенням!', '#ef4444'); return; }
+    // Подвійна прогресія: у всіх запланованих підходах закрито ВЕРХ діапазону при RPE ≤ 8.5.
+    // Для фіксованої цілі (напр. «20», «45 сек») — треба закрити 2 тренування поспіль.
+    const rr = parseRepRange(v.targetReps);
+    const full = doneList.length >= ex.sets && doneList.every(s => s.r >= rr.hi) && rpe <= 8.5;
+    let ready = full;
+    if (rr.fixed) {
+      const streak = full ? (state.overloadStreak[vKey] || 0) + 1 : 0;
+      state.overloadStreak[vKey] = streak;
+      ready = streak >= 2;
+    }
+    state.overloadFlags[vKey] = ready;
+    if (ready) readyNow.push(v.name.split('(')[0].trim());
+  });
 
   const wodScore = document.getElementById('wk-wod-score').value.trim();
   const note = document.getElementById('wk-note').value.trim();
 
   state.history.unshift({
-    date: todayStr(), day, short: wk.short, title: wk.title, block: BLOCKS[state.blockId].short,
-    setsDone, totalVolume: Math.round(totalVol), wodScore, rpe, sleep, note, exSummary
+    date: t, day, short: wk.short, title: wk.title, block: BLOCKS[state.blockId].short,
+    location: state.season, setsDone, totalVolume: Math.round(totalVol), wodScore, rpe, sleep, note, exSummary,
+    progressionReady: readyNow
   });
 
   const order = ['UA', 'LA', 'UB', 'LB'];
   state.nextDay = order[(order.indexOf(day) + 1) % order.length];
+  delete state.activeSession[day];        // наступного разу сети зберуться з lastSets
+  state.selectedDay = state.nextDay;
 
-  wk.exercises.forEach(ex => { sess.ex[ex.id].forEach(s => { s.done = false; }); });
   document.getElementById('wk-wod-score').value = '';
   document.getElementById('wk-note').value = '';
+  rpeTouched = false;
+  document.getElementById('rpe-val').textContent = '—';
+  document.getElementById('rpe-hint').textContent = 'Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова';
   stopTimer();
 
   beep(1046, 0.25);
-  addXP(100, `🏆 ${wk.short} закрито! +100 XP! Далі: ${WORKOUTS[state.nextDay].short}`);
+  const msg = `🏆 ${wk.short} закрито!${dup ? '' : ' +100 XP!'} Далі: ${WORKOUTS[state.nextDay].short} (через день)`;
+  if (dup) { touchActivity(); saveState(); showToast(msg); } else addXP(100, msg);
+  if (readyNow.length) setTimeout(() => showToast(`🔥 Час прогресувати: ${readyNow.length} вправ(и)!`, '#f59e0b'), 2500);
   renderWorkout();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 // ======================== TIMER ENGINE ========================
-let timerState = { active: false, paused: false, mode: '', label: 'ВІДПОЧИНОК', secsLeft: 0, totalSecs: 0, round: 1, maxRounds: 0, tabataWork: 20, tabataRest: 10, phase: 'work', amrapRounds: 0, interval: null };
+// Таймер рахує від моменту закінчення (endAt), тому не відстає, коли екран блокується чи вкладка у фоні
+let timerState = { active: false, paused: false, mode: '', label: 'ВІДПОЧИНОК', secsLeft: 0, totalSecs: 0, endAt: 0, remainMs: 0, round: 1, maxRounds: 0, tabataWork: 20, tabataRest: 10, phase: 'work', amrapRounds: 0, interval: null };
 function fmtTime(s) { return `${String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')}:${String(Math.max(0,s)%60).padStart(2,'0')}`; }
 
 function updateTimerUI() {
@@ -1567,35 +1810,57 @@ function updateTimerUI() {
   }
 }
 function runTimerTick() {
-  if (timerState.paused) return;
-  timerState.secsLeft--;
-  if (timerState.secsLeft <= 3 && timerState.secsLeft > 0) beep(660, 0.08);
-  if (timerState.mode === 'EMOM' && timerState.secsLeft > 0 && timerState.secsLeft % 60 === 0) beep(1040, 0.24);
-  if (timerState.secsLeft <= 0) {
-    if (timerState.mode === 'TABATA') {
-      if (timerState.phase === 'work') { timerState.phase = 'rest'; timerState.secsLeft = timerState.tabataRest; beep(520, 0.2); }
-      else {
-        if (timerState.round >= timerState.maxRounds) { beep(1100, 0.35); showToast('🔥 Табата завершена!'); stopTimer(); return; }
-        timerState.round++; timerState.phase = 'work'; timerState.secsLeft = timerState.tabataWork; beep(980, 0.2);
-      }
+  if (!timerState.active || timerState.paused) return;
+  const quiet = document.visibilityState !== 'visible';
+  let left = Math.ceil((timerState.endAt - Date.now()) / 1000);
+
+  // Табата: перемикаємо фази (навіть кілька поспіль, якщо телефон «спав»)
+  while (timerState.mode === 'TABATA' && left <= 0) {
+    if (timerState.phase === 'work') {
+      timerState.phase = 'rest'; timerState.endAt += timerState.tabataRest * 1000; if (!quiet) beep(520, 0.2);
     } else {
-      beep(1100, 0.35);
-      if (timerState.mode === 'AMRAP') { document.getElementById('wk-wod-score').value = `${timerState.amrapRounds} раундів`; showToast(`🔥 AMRAP стоп: ${timerState.amrapRounds} раундів!`); }
-      else if (timerState.mode === 'EMOM') { document.getElementById('wk-wod-score').value = `EMOM ${timerState.maxRounds} хв`; showToast('🔥 EMOM завершено!'); }
-      else { showToast(timerState.totalSecs === 15 ? '⚡ Міні-сет Myo-Reps — ПОГНАЛИ!' : '⏱ Час вийшов — наступний підхід!', '#ff5722'); }
-      stopTimer(); return;
+      if (timerState.round >= timerState.maxRounds) { beep(1100, 0.35); showToast('🔥 Табата завершена!'); stopTimer(); return; }
+      timerState.round++; timerState.phase = 'work'; timerState.endAt += timerState.tabataWork * 1000; if (!quiet) beep(980, 0.2);
     }
+    left = Math.ceil((timerState.endAt - Date.now()) / 1000);
+  }
+
+  if (left !== timerState.secsLeft) {
+    if (left <= 3 && left > 0) beep(660, 0.08);
+    if (timerState.mode === 'EMOM' && left > 0 && left % 60 === 0) beep(1040, 0.24);
+    timerState.secsLeft = left;
+  }
+
+  if (left <= 0) {
+    timerState.secsLeft = 0;
+    beep(1100, 0.35);
+    if (timerState.mode === 'AMRAP') { document.getElementById('wk-wod-score').value = `${timerState.amrapRounds} раундів`; showToast(`🔥 AMRAP стоп: ${timerState.amrapRounds} раундів!`); }
+    else if (timerState.mode === 'EMOM') { document.getElementById('wk-wod-score').value = `EMOM ${timerState.maxRounds} хв`; showToast('🔥 EMOM завершено!'); }
+    else { showToast(timerState.totalSecs === 15 ? '⚡ Міні-сет Myo-Reps — ПОГНАЛИ!' : '⏱ Час вийшов — наступний підхід!', '#ff5722'); }
+    stopTimer(); return;
   }
   updateTimerUI();
 }
-function startTimerCore() { clearInterval(timerState.interval); timerState.active = true; timerState.paused = false; updateTimerUI(); timerState.interval = setInterval(runTimerTick, 1000); }
-function startRestTimer(secs, label = 'ВІДПОЧИНОК') { timerState = { ...timerState, mode: 'REST', label, secsLeft: secs, totalSecs: secs }; startTimerCore(); }
-function startEmom(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'EMOM', secsLeft: mins * 60, totalSecs: mins * 60, maxRounds: mins }; startTimerCore(); }
-function startAmrap(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'AMRAP', secsLeft: mins * 60, totalSecs: mins * 60, amrapRounds: 0 }; startTimerCore(); }
-function startTabata(rounds, work, rest) { beep(960, 0.2); timerState = { ...timerState, mode: 'TABATA', round: 1, maxRounds: rounds, tabataWork: work, tabataRest: rest, phase: 'work', secsLeft: work }; startTimerCore(); }
+function startTimerCore(secs) {
+  clearInterval(timerState.interval);
+  timerState.active = true; timerState.paused = false;
+  timerState.secsLeft = secs; timerState.endAt = Date.now() + secs * 1000;
+  updateTimerUI();
+  timerState.interval = setInterval(runTimerTick, 250);
+  requestWakeLock();
+}
+function startRestTimer(secs, label = 'ВІДПОЧИНОК') { timerState = { ...timerState, mode: 'REST', label, totalSecs: secs }; startTimerCore(secs); }
+function startEmom(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'EMOM', totalSecs: mins * 60, maxRounds: mins }; startTimerCore(mins * 60); }
+function startAmrap(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'AMRAP', totalSecs: mins * 60, amrapRounds: 0 }; startTimerCore(mins * 60); }
+function startTabata(rounds, work, rest) { beep(960, 0.2); timerState = { ...timerState, mode: 'TABATA', round: 1, maxRounds: rounds, tabataWork: work, tabataRest: rest, phase: 'work', totalSecs: rounds * (work + rest) }; startTimerCore(work); }
 function addAmrapRound() { timerState.amrapRounds++; beep(840, 0.08); updateTimerUI(); }
-function toggleTimerPause() { timerState.paused = !timerState.paused; updateTimerUI(); }
-function stopTimer() { clearInterval(timerState.interval); timerState.active = false; updateTimerUI(); }
+function toggleTimerPause() {
+  if (!timerState.active) return;
+  if (!timerState.paused) { timerState.remainMs = Math.max(0, timerState.endAt - Date.now()); timerState.paused = true; }
+  else { timerState.endAt = Date.now() + timerState.remainMs; timerState.paused = false; }
+  updateTimerUI();
+}
+function stopTimer() { clearInterval(timerState.interval); timerState.active = false; timerState.paused = false; releaseWakeLock(); updateTimerUI(); }
 
 // ======================== NUTRITION TAB ========================
 function getDayNutr(dateKey = nutrDate) {
@@ -1622,9 +1887,10 @@ function copyYesterdayMeals() {
     showToast('За вчора ще немає записаних страв!', '#f59e0b'); return;
   }
   const cur = getDayNutr();
-  cur.meals = prev.meals.map(m => ({ ...m }));
+  if (cur.meals.length && !confirm(`За ${nutrDate === todayStr() ? 'сьогодні' : nutrDate} вже записано ${cur.meals.length} страв.\nДОДАТИ до них ще ${prev.meals.length} вчорашніх?`)) return;
+  cur.meals.push(...prev.meals.map(m => ({ ...m })));
   touchActivity(); checkNutritionBonus(); renderNutrition();
-  showToast(`📋 Скопійовано ${cur.meals.length} страв із ${prevKey}!`);
+  showToast(`📋 Додано ${prev.meals.length} страв із ${prevKey}!`);
 }
 
 function renderNutrition() {
@@ -1645,10 +1911,22 @@ function renderNutrition() {
   document.getElementById('m-prot-bar').style.width = Math.min(100, Math.round((s.p / g.p) * 100)) + '%';
   document.getElementById('m-fat-bar').style.width = Math.min(100, Math.round((s.f / g.f) * 100)) + '%';
   document.getElementById('m-carb-bar').style.width = Math.min(100, Math.round((s.c / g.c) * 100)) + '%';
-  const fatOver = s.f > g.f + 5;
+  const fatLeft = Math.round((g.f - s.f) * 10) / 10;
+  const fatOver = s.f > g.f;
+  const fatNear = !fatOver && s.f >= g.f * 0.8;
+  const heavyMeals = n.meals.filter(m => (m.f || 0) > MEAL_FAT_LIMIT).length;
   document.getElementById('m-fat').style.color = fatOver ? '#f87171' : '#fbbf24';
   document.getElementById('m-fat-bar').style.background = fatOver ? '#ef4444' : 'var(--gold)';
-  document.getElementById('fat-guard-alert').style.display = fatOver ? 'block' : 'none';
+  document.getElementById('m-fat-lbl').textContent = fatOver ? 'Жири — ліміт!' : `Жири • ще ${fatLeft} г`;
+  const fatAlert = document.getElementById('fat-guard-alert');
+  let fatMsg = '';
+  if (fatOver) fatMsg = `⚠️ Обережно (підшлункова): жири ${Math.round(s.f)} г — більше денного ліміту ${g.f} г! Добір калорій сьогодні — лише легкими вуглеводами й Sportetra Ізолятом.`;
+  else if (fatNear) fatMsg = `🟡 До ліміту жирів лишилось ${fatLeft} г — далі обирай страви з мінімумом жиру (рис, картопля, банан, Ізолят).`;
+  if (heavyMeals) fatMsg += `${fatMsg ? '<br>' : ''}⚠️ ${heavyMeals} прийом(и) мали більше ${MEAL_FAT_LIMIT} г жиру за раз — для підшлункової краще ділити такі порції.`;
+  fatAlert.innerHTML = fatMsg;
+  fatAlert.style.display = fatMsg ? 'block' : 'none';
+  fatAlert.style.color = fatOver || heavyMeals ? '' : '#fde68a';
+  fatAlert.classList.toggle('warn-red', fatOver || heavyMeals > 0);
   document.getElementById('water-val').textContent = n.water.toFixed(2);
   document.getElementById('water-fill').style.width = Math.min(100, Math.round((n.water / 3.0) * 100)) + '%';
 
@@ -1673,7 +1951,7 @@ function renderNutrition() {
     const favs = state.customMeals || [];
     document.getElementById('meal-templates').innerHTML = favs.length ? favs.map((m, idx) => `
       <div class="meal-item">
-        <div><div class="meal-name">${m.name}</div><div class="meal-macros"><b>${m.kcal} ккал</b> • Б ${m.p}г • Ж ${m.f}г • В ${m.c}г</div></div>
+        <div><div class="meal-name">${esc(m.name)}</div><div class="meal-macros"><b>${m.kcal} ккал</b> • Б ${m.p}г • Ж ${m.f}г${m.f > MEAL_FAT_LIMIT ? ' ⚠️' : ''} • В ${m.c}г</div></div>
         <div style="display:flex;gap:5px">
           <button class="btn btn-xs btn-danger" onclick="deleteFavMeal(${idx})">🗑</button>
           <button class="meal-add-btn" onclick="addFavMeal(${idx})">+</button>
@@ -1693,8 +1971,8 @@ function renderNutrition() {
   document.getElementById('today-meals-count').textContent = `${n.meals.length} прийомів`;
   const logEl = document.getElementById('today-meals-list');
   logEl.innerHTML = n.meals.length ? n.meals.map((m, idx) => `
-    <div class="meal-item">
-      <div><div class="meal-name">${m.name}</div><div class="meal-macros">${m.kcal} ккал • Б ${m.p} / Ж ${m.f} / В ${m.c}</div></div>
+    <div class="meal-item ${(m.f || 0) > MEAL_FAT_LIMIT ? 'fat-warn' : ''}">
+      <div><div class="meal-name">${esc(m.name)}</div><div class="meal-macros">${m.kcal} ккал • Б ${m.p} / Ж ${m.f}${(m.f || 0) > MEAL_FAT_LIMIT ? ` <b style="color:#f87171">⚠️ >${MEAL_FAT_LIMIT}г жиру за раз</b>` : ''} / В ${m.c}</div></div>
       <button class="btn btn-xs btn-danger" onclick="removeMeal(${idx})">✕</button>
     </div>
   `).join('') : `<div class="muted">Поки порожньо. Тисни «+» вище або «📋 Повторити вчорашній раціон»!</div>`;
@@ -1706,37 +1984,51 @@ function checkNutritionBonus() {
     n.bonusAwarded = true; beep(960, 0.2); addXP(50, '🥩 Денну норму закрито! +50 XP!');
   } else saveState();
 }
+// Спільне додавання страви: XP максимум 6 разів на день + попередження про жир у порції
+function pushMeal(meal, msg) {
+  const n = getDayNutr();
+  n.meals.push({ name: meal.name, kcal: meal.kcal, p: meal.p, f: meal.f, c: meal.c });
+  touchActivity();
+  if ((n.mealXp || 0) < MEAL_XP_PER_DAY) { n.mealXp = (n.mealXp || 0) + 1; addXP(10, msg + ' +10 XP'); }
+  else { saveState(); showToast(msg); }
+  checkNutritionBonus();
+  if ((meal.f || 0) > MEAL_FAT_LIMIT) setTimeout(() => showToast(`⚠️ ${meal.f} г жиру за раз — це більше ${MEAL_FAT_LIMIT} г для підшлункової`, '#ef4444'), 1200);
+  renderNutrition();
+}
 function quickAddIsolate() {
-  getDayNutr().meals.push({ name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 });
-  touchActivity(); beep(820, 0.08); addXP(10, '⚡ +26г білка (Sportetra Ізолят)!');
-  checkNutritionBonus(); renderNutrition();
+  beep(820, 0.08);
+  pushMeal({ name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 }, '⚡ +26г білка (Sportetra Ізолят)!');
 }
 function addTemplateMeal(cat, idx) {
   const item = MEAL_TEMPLATES.filter(m => m.cat === cat)[idx];
-  getDayNutr().meals.push({ ...item }); touchActivity(); addXP(10, `+${item.kcal} ккал додано!`);
-  checkNutritionBonus(); renderNutrition();
+  if (item) pushMeal(item, `+${item.kcal} ккал додано!`);
 }
 function addFavMeal(idx) {
   const item = state.customMeals[idx];
-  getDayNutr().meals.push({ ...item }); touchActivity(); addXP(10, `+${item.kcal} ккал додано!`);
-  checkNutritionBonus(); renderNutrition();
+  if (item) pushMeal(item, `+${item.kcal} ккал додано!`);
 }
-function deleteFavMeal(idx) { state.customMeals.splice(idx, 1); saveState(); renderNutrition(); }
+function checkCustomFat() {
+  const f = Number(document.getElementById('cm-f').value) || 0;
+  document.getElementById('cm-fat-warn').style.display = f > MEAL_FAT_LIMIT ? 'block' : 'none';
+}
+function deleteFavMeal(idx) {
+  const m = state.customMeals[idx];
+  if (!m || !confirm(`Видалити «${m.name}» з «Моїх страв»?`)) return;
+  state.customMeals.splice(idx, 1); saveState(); renderNutrition();
+}
 function addCustomMeal() {
   const name = document.getElementById('cm-name').value.trim() || 'Моя страва';
-  const kcal = Number(document.getElementById('cm-kcal').value) || 0;
-  const p = Number(document.getElementById('cm-p').value) || 0;
-  const f = Number(document.getElementById('cm-f').value) || 0;
-  const c = Number(document.getElementById('cm-c').value) || 0;
+  const num = id => Math.max(0, Number(document.getElementById(id).value) || 0);
+  const kcal = num('cm-kcal'), p = num('cm-p'), f = num('cm-f'), c = num('cm-c');
   if (kcal <= 0) { showToast('Вкажи калорії!', '#ef4444'); return; }
   const meal = { name, kcal, p, f, c };
-  getDayNutr().meals.push({ ...meal });
   if (document.getElementById('cm-save-fav').checked) {
-    if (!state.customMeals) state.customMeals = [];
-    if (!state.customMeals.some(x => x.name === name)) state.customMeals.push(meal);
+    const i = state.customMeals.findIndex(x => x.name === name);
+    if (i >= 0) state.customMeals[i] = meal; else state.customMeals.push(meal);
   }
   ['cm-name','cm-kcal','cm-p','cm-f','cm-c'].forEach(id => document.getElementById(id).value = '');
-  addXP(10, `+${kcal} ккал додано!`); checkNutritionBonus(); renderNutrition();
+  checkCustomFat();
+  pushMeal(meal, `+${kcal} ккал додано!`);
 }
 function removeMeal(idx) { getDayNutr().meals.splice(idx, 1); saveState(); renderNutrition(); }
 function addWater(liters) {
@@ -1745,8 +2037,9 @@ function addWater(liters) {
 }
 function toggleSupp(key) {
   const n = getDayNutr(); n[key] = !n[key];
-  if (n[key]) addXP(10, key === 'mag' ? '🌙 Магній гліцинат для сну! +10 XP' : '☀️ Вітаміни D3+C! +10 XP');
-  else saveState(); renderNutrition();
+  if (n[key] && !n[key + 'Xp']) { n[key + 'Xp'] = true; addXP(10, key === 'mag' ? '🌙 Магній гліцинат для сну! +10 XP' : '☀️ Вітаміни D3+C! +10 XP'); }
+  else saveState();
+  renderNutrition();
 }
 function setGI(status) {
   getDayNutr().gi = status; saveState();
@@ -1755,63 +2048,110 @@ function setGI(status) {
 }
 
 // ======================== PROGRESS TAB ========================
+// Нахил лінійної регресії (кг/тиждень) — стійкий до одиничних «стрибків» води
+function slopePerWeek(entries) {
+  if (entries.length < 2) return null;
+  const pts = entries.map(e => ({ x: dayNum(e.date), y: Number(e.weight) }));
+  const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length, my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+  let num = 0, den = 0;
+  pts.forEach(p => { num += (p.x - mx) * (p.y - my); den += (p.x - mx) ** 2; });
+  return den ? (num / den) * 7 : null;
+}
+function avgWeight(entries) { return entries.reduce((a, e) => a + Number(e.weight), 0) / entries.length; }
+
 function computeWeightStats() {
-  const ws = state.weights || [];
-  if (!ws.length) return { avg7: 68.0, pace: null, eta: null, stall: false };
-  const last7 = ws.slice(-7);
-  const avg7 = last7.reduce((a, b) => a + Number(b.weight), 0) / last7.length;
-  if (ws.length < 2) return { avg7, pace: null, eta: null, stall: false };
+  const ws = sortedWeights();
+  const target = state.goals.targetWeight;
+  if (!ws.length) return { avg7: Number(state.goals.startWeight), pace: null, eta: null, stall: false, n: 0 };
+  const lastD = dayNum(ws[ws.length - 1].date);
+  const within = days => ws.filter(w => lastD - dayNum(w.date) <= days - 1);
+  const span = arr => arr.length ? lastD - dayNum(arr[0].date) : 0;
 
-  const first = ws[0], last = ws[ws.length - 1];
-  const days = Math.max(1, (new Date(last.date + 'T00:00:00') - new Date(first.date + 'T00:00:00')) / 86400000);
-  if (days < 5) return { avg7, pace: null, eta: null, stall: false };
+  const avg7 = avgWeight(within(7));                    // реальні 7 календарних днів
+  const w21 = within(21);
+  let pace = null;
+  if (w21.length >= 3 && span(w21) >= 7) pace = slopePerWeek(w21);      // темп за останні 3 тижні
+  else if (ws.length >= 2 && span(ws) >= 7) pace = slopePerWeek(ws);
 
-  const pace = ((Number(last.weight) - Number(first.weight)) / days) * 7;
-  const rem = state.goals.targetWeight - avg7;
-  const eta = pace > 0.08 ? Math.ceil(rem / pace) : null;
-  const stall = days >= 14 && pace < 0.15;
-  return { avg7, pace, eta, stall };
+  const w14 = within(14);
+  const slope14 = w14.length >= 4 && span(w14) >= 10 ? slopePerWeek(w14) : null;
+  const stall = slope14 !== null && slope14 < 0.1 && avg7 < target;    // за 2 тижні майже без руху
+
+  const rem = target - avg7;
+  const eta = pace !== null && pace > 0.05 && rem > 0 ? Math.ceil(rem / pace) : null;
+  const daysSinceLast = daysBetween(ws[ws.length - 1].date, todayStr());
+  return { avg7, pace, eta, stall, n: ws.length, daysSinceLast };
 }
 
 function renderProgress() {
-  const curW = latestWeight(), startW = state.goals.startWeight, targetW = state.goals.targetWeight;
+  const curW = latestWeight(), startW = Number(state.goals.startWeight), targetW = Number(state.goals.targetWeight);
   const delta = curW - startW;
-  const pct = Math.max(0, Math.min(100, Math.round(((curW - startW) / (targetW - startW)) * 100)));
+  const range = targetW - startW;
+  const pct = range > 0 ? Math.max(0, Math.min(100, Math.round(((curW - startW) / range) * 100))) : 0;
 
+  document.getElementById('prog-start-lbl').textContent = startW.toFixed(1);
+  document.getElementById('tr-eta-target').textContent = targetW % 1 ? targetW.toFixed(1) : targetW;
   document.getElementById('prog-target-lbl').textContent = targetW.toFixed(1);
   document.getElementById('prog-current-w').textContent = curW.toFixed(1) + ' кг';
   document.getElementById('prog-delta-lbl').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} кг (${pct}%)`;
   document.getElementById('mass-progress-fill').style.width = pct + '%';
   const wInput = document.getElementById('in-weight');
   if (!wInput.value) wInput.value = curW.toFixed(1);
+  const dInput = document.getElementById('in-weight-date');
+  dInput.max = todayStr();
+  if (!dInput.value) dInput.value = todayStr();
 
   const st = computeWeightStats();
-  document.getElementById('tr-avg7').textContent = st.avg7.toFixed(1) + ' кг';
+  document.getElementById('tr-avg7').textContent = st.n ? st.avg7.toFixed(1) + ' кг' : '—';
   document.getElementById('tr-pace').textContent = st.pace !== null ? `${st.pace >= 0 ? '+' : ''}${st.pace.toFixed(2)} кг` : 'збір даних';
-  document.getElementById('tr-eta').textContent = st.eta ? `~${st.eta} тиж` : (curW >= targetW ? '👑 Є!' : '—');
+  document.getElementById('tr-eta').textContent = curW >= targetW ? '👑 Є!' : (st.eta ? `~${st.eta} тиж` : '—');
   const stallEl = document.getElementById('stall-alert');
-  if (st.stall) {
-    stallEl.style.display = 'block';
-    stallEl.textContent = '📈 Вага стоїть 14+ днів — якщо ЖКТ почувається добре, час підняти ціль на +150 ккал!';
-  } else stallEl.style.display = 'none';
+  let stallMsg = '';
+  if (st.stall) stallMsg = '📈 За останні 2 тижні вага майже не росте — якщо ЖКТ почувається добре, час додати +150 ккал (тільки з легких вуглеводів, жири не підвищуємо).';
+  else if (st.n && st.daysSinceLast >= 5) stallMsg = `⚖️ Останнє зважування було ${st.daysSinceLast} дн. тому — зважся завтра вранці натщесерце.`;
+  else if (!st.n) stallMsg = '⚖️ Зроби перше зважування вранці натщесерце — з нього почнеться графік.';
+  stallEl.textContent = stallMsg;
+  stallEl.style.display = stallMsg ? 'block' : 'none';
 
   renderWeightChart(); renderHeatmap();
 
+  const recent = sortedWeights().slice(-6).reverse();
+  document.getElementById('weight-log').innerHTML = recent.map(w => `
+    <div class="weight-log-row"><span>${w.date}${w.date === todayStr() ? ' (сьогодні)' : ''}</span>
+      <span style="display:flex;align-items:center;gap:8px"><b>${Number(w.weight).toFixed(1)} кг</b>
+      <button class="btn btn-xs btn-danger" style="padding:3px 7px" onclick="deleteWeight('${w.date}')">✕</button></span></div>
+  `).join('');
+
   document.getElementById('pr-list').innerHTML = state.prs.map((pr, idx) => `
     <div class="meal-item">
-      <div style="flex:1"><div class="meal-name">${pr.name}</div><div class="meal-macros">Рекорд: <b style="color:#fbbf24">${pr.val}</b></div></div>
+      <div style="flex:1"><div class="meal-name">${esc(pr.name)}</div><div class="meal-macros">Рекорд: <b style="color:#fbbf24">${esc(pr.val)}</b></div></div>
       <button class="btn btn-xs btn-secondary" onclick="editPR(${idx})">✏️ Оновити</button>
     </div>
   `).join('');
 
   document.getElementById('hist-total-cnt').textContent = `${state.history.length} тренувань`;
-  document.getElementById('workout-history-list').innerHTML = state.history.length ? state.history.slice(0, 15).map(h => `
+  document.getElementById('workout-history-list').innerHTML = state.history.length ? state.history.slice(0, 15).map((h, i) => `
     <div class="history-item">
-      <div class="flex-between"><b>${h.short || h.day} • ${h.date} ${h.block ? `(${h.block})` : ''}</b><span class="tag green">RPE ${h.rpe}</span></div>
-      <div class="muted mt-8">Підходів: ${h.setsDone}${h.sleep ? ` • Сон: ${h.sleep}г` : ''}${h.wodScore ? ` • ${h.wodScore}` : ''}</div>
-      ${h.note ? `<div style="margin-top:5px;color:#cbd5e1">💬 ${h.note}</div>` : ''}
+      <div class="flex-between"><b>${esc(h.short || h.day)} • ${esc(h.date)} ${h.block ? `(${esc(h.block)})` : ''}</b>
+        <span style="display:flex;gap:5px;align-items:center"><span class="tag green">RPE ${esc(h.rpe)}</span>
+        <button class="btn btn-xs btn-danger" style="padding:3px 7px" onclick="deleteHistory(${i})">✕</button></span></div>
+      <div class="muted mt-8">Підходів: ${esc(h.setsDone)}${h.sleep ? ` • Сон: ${esc(h.sleep)}г` : ''}${h.wodScore ? ` • ${esc(h.wodScore)}` : ''}</div>
+      ${h.exSummary && h.exSummary.length ? `<div class="muted" style="margin-top:4px;font-size:11px">${h.exSummary.map(esc).join(' • ')}</div>` : ''}
+      ${h.note ? `<div style="margin-top:5px;color:#cbd5e1">💬 ${esc(h.note)}</div>` : ''}
     </div>
   `).join('') : `<div class="muted">Тут з'явиться історія після 1-го завершеного тренування!</div>`;
+}
+
+function deleteWeight(date) {
+  if (!confirm(`Видалити запис ваги за ${date}?`)) return;
+  state.weights = state.weights.filter(w => w.date !== date);
+  saveState(); renderHeader(); renderProgress();
+}
+function deleteHistory(i) {
+  const h = state.history[i];
+  if (!h || !confirm(`Видалити тренування ${h.short || h.day} за ${h.date} з історії?\n(XP не повертається, цикл не змінюється)`)) return;
+  state.history.splice(i, 1);
+  saveState(); renderProgress();
 }
 
 function renderHeatmap() {
@@ -1832,7 +2172,14 @@ function renderHeatmap() {
 
 function renderWeightChart() {
   const box = document.getElementById('weight-chart');
-  const data = state.weights.slice(-14), target = state.goals.targetWeight;
+  const all = sortedWeights();
+  const data = all.slice(-14), target = state.goals.targetWeight;
+  if (!data.length) {
+    box.innerHTML = `<div style="height:100%;display:flex;align-items:center;justify-content:center;text-align:center" class="muted">Графік з'явиться після першого зважування</div>`;
+    return;
+  }
+  // 7-денна ковзна середня для кожної точки
+  const avgPts = data.map(d => { const dn = dayNum(d.date); return avgWeight(all.filter(w => dayNum(w.date) <= dn && dn - dayNum(w.date) <= 6)); });
   const vals = data.map(d => Number(d.weight));
   const minW = Math.min(...vals, state.goals.startWeight - 0.5) - 0.5;
   const maxW = Math.max(...vals, target + 0.5) + 0.5;
@@ -1856,6 +2203,8 @@ function renderWeightChart() {
     <text x="4" y="${H - padB}" fill="#7f8ea6" font-size="9">${minW.toFixed(0)}</text>
     ${areaPoints ? `<polygon points="${areaPoints}" fill="url(#areaGrad)" />` : ''}
     ${data.length > 1 ? `<polyline fill="none" stroke="#ff5722" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="${points}" />` : ''}
+    ${data.length > 2 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" points="${avgPts.map((v, i) => `${xOf(i).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ')}" />
+      <text x="${W - padR}" y="${padT - 6}" fill="#38bdf8" font-size="8.5" font-weight="800" text-anchor="end">- - середня 7 дн</text>` : ''}
     ${dots}</svg>`;
 }
 
@@ -1864,19 +2213,30 @@ function stepWeight(delta) {
   inp.value = (Math.round(((Number(inp.value) || latestWeight()) + delta) * 10) / 10).toFixed(1);
 }
 function saveWeightLog() {
-  const w = Number(document.getElementById('in-weight').value);
+  const w = Math.round(Number(document.getElementById('in-weight').value) * 10) / 10;
   if (!w || w < 40 || w > 150) { showToast('Введи коректну вагу!', '#ef4444'); return; }
-  const entry = { date: todayStr(), weight: w };
-  const idx = state.weights.findIndex(x => x.date === entry.date);
+  const t = todayStr();
+  let date = document.getElementById('in-weight-date').value || t;
+  if (date > t) { showToast('Дата не може бути в майбутньому!', '#ef4444'); return; }
+  const idx = state.weights.findIndex(x => x.date === date);
+  const entry = { date, weight: w };
   if (idx >= 0) state.weights[idx] = entry; else state.weights.push(entry);
-  beep(880, 0.14); addXP(20, `⚖️ Вагу ${w.toFixed(1)} кг збережено! +20 XP`); renderProgress();
+  state.weights.sort((a, b) => a.date.localeCompare(b.date));
+  beep(880, 0.14);
+  // XP лише за перший запис за сьогодні (виправлення / минулі дати — без XP)
+  if (idx < 0 && date === t) addXP(20, `⚖️ Вагу ${w.toFixed(1)} кг збережено! +20 XP`);
+  else { saveState(); renderHeader(); showToast(`⚖️ ${date}: ${w.toFixed(1)} кг ${idx >= 0 ? 'оновлено' : 'збережено'}`); }
+  document.getElementById('in-weight-date').value = t;
+  renderProgress();
 }
 function editPR(idx) {
-  const val = prompt(`Новий рекорд:\n${state.prs[idx].name}`, state.prs[idx].val);
-  if (val !== null && val.trim() !== '') {
-    state.prs[idx].val = val.trim(); state.prUpdates = (state.prUpdates || 0) + 1;
-    beep(1020, 0.2); addXP(30, '🏅 Новий PR! +30 XP'); renderProgress();
-  }
+  const pr = state.prs[idx];
+  const val = prompt(`Новий рекорд:\n${pr.name}`, pr.val);
+  if (val === null) return;
+  const v = val.trim();
+  if (!v || v === pr.val) { showToast('Рекорд не змінився', '#f59e0b'); return; }
+  pr.val = v; state.prUpdates = (state.prUpdates || 0) + 1;
+  beep(1020, 0.2); addXP(30, '🏅 Новий PR! +30 XP'); renderProgress();
 }
 
 // ======================== PROFILE & COACH REPORT ========================
@@ -1886,14 +2246,15 @@ function renderProfile() {
   document.getElementById('prof-xp-total').textContent = `${state.xp} XP`;
 
   const wks = state.history.length;
-  const massPct = Math.max(0, Math.min(100, Math.round(((latestWeight() - state.goals.startWeight) / (state.goals.targetWeight - state.goals.startWeight)) * 100)));
+  const mRange = state.goals.targetWeight - state.goals.startWeight;
+  const massPct = mRange > 0 ? Math.max(0, Math.min(100, Math.round(((latestWeight() - state.goals.startWeight) / mRange) * 100))) : 0;
   const nutriDays = Object.values(state.nutrition).filter(n => sumDay(n).kcal >= state.goals.kcal - 250).length;
   const stats = [
     { name: '💪 Сила та Механіка (2×15 + Петля)', val: Math.min(100, 30 + wks * 6 + state.prUpdates * 5), color: '#ff5722' },
     { name: '⚡ Вибух і Кондиція (Гиря 16 + WOD)', val: Math.min(100, 26 + wks * 5), color: '#f59e0b' },
     { name: '📈 Прогрес маси (68 → 73 кг)', val: Math.min(100, 12 + Math.round(massPct * 0.88)), color: '#10b981' },
     { name: '🥩 Щадне харчування №5п (2550 ккал)', val: Math.min(100, 15 + nutriDays * 9), color: '#38bdf8' },
-    { name: '🔥 Дисципліна (Режим)', val: Math.min(100, 18 + state.streak * 7), color: '#a78bfa' }
+    { name: '🔥 Дисципліна (Режим)', val: Math.min(100, 18 + displayStreak() * 7), color: '#a78bfa' }
   ];
   document.getElementById('rpg-stats').innerHTML = stats.map(st => `
     <div class="stat-row"><div class="stat-head"><span>${st.name}</span><span style="color:${st.color}">${st.val}/100</span></div>
@@ -1911,13 +2272,29 @@ function renderProfile() {
   document.getElementById('set-next-day').value = state.nextDay;
   document.getElementById('set-kcal').value = state.goals.kcal;
   document.getElementById('set-prot').value = state.goals.p;
+  document.getElementById('set-fat').value = state.goals.f;
+  document.getElementById('set-start-w').value = state.goals.startWeight;
+  document.getElementById('set-target-w').value = state.goals.targetWeight;
+  previewCarbs();
+  document.getElementById('backup-status').textContent = state.lastBackup
+    ? `Остання резервна копія: ${state.lastBackup} (${daysBetween(state.lastBackup, todayStr())} дн. тому)`
+    : 'Резервна копія ще не робилась — дані є тільки на цьому телефоні.';
+}
+
+function calcCarbs(kcal, p, f) { return Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4)); }
+function previewCarbs() {
+  const kcal = Number(document.getElementById('set-kcal').value) || 0;
+  const p = Number(document.getElementById('set-prot').value) || 0;
+  const f = Number(document.getElementById('set-fat').value) || 0;
+  document.getElementById('set-carb').value = `${calcCarbs(kcal, p, f)} г`;
 }
 
 function generateCoachReport() {
-  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 7);
-  const cutoffStr = fmtDate(cutoff);
+  const cutoffStr = shiftDateStr(todayStr(), -6); // рівно 7 днів, включно з сьогодні
   const recentWks = state.history.filter(h => h.date >= cutoffStr);
-  const recentNutrKeys = Object.keys(state.nutrition).filter(d => d >= cutoffStr);
+  const recentNutrKeys = Object.keys(state.nutrition).filter(d => d >= cutoffStr && (state.nutrition[d].meals || []).length);
+  const heavyMeals = recentNutrKeys.reduce((a, k) => a + state.nutrition[k].meals.filter(m => (m.f || 0) > MEAL_FAT_LIMIT).length, 0);
+  const fatOverDays = recentNutrKeys.filter(k => sumDay(state.nutrition[k]).f > state.goals.f).length;
   let avgKcal = 0, avgP = 0, avgF = 0;
   const gi = { ok: 0, mid: 0, bad: 0 };
   if (recentNutrKeys.length) {
@@ -1933,15 +2310,17 @@ function generateCoachReport() {
   const curW = latestWeight(), st = computeWeightStats(), r = getRankInfo(state.xp);
   let txt = `📊 ЗВІТ АТЛЕТА 73 PRO (${todayStr()})\n`;
   txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} | Локація: ${state.season === 'street' ? 'Вулиця+Дім (Турнік/Бруси)' : 'Суто дім'}\n`;
-  txt += `Ранг: Рівень ${r.level} (${r.title}) | Серія: ${state.streak} дн.\n`;
+  txt += `Ранг: Рівень ${r.level} (${r.title}) | Серія: ${displayStreak()} дн.\n`;
   txt += `⚖️ Вага: ${curW.toFixed(1)} кг (середня 7д: ${st.avg7.toFixed(1)} кг${st.pace !== null ? `, темп ${st.pace >= 0 ? '+' : ''}${st.pace.toFixed(2)} кг/тиж` : ''}) → ціль ${state.goals.targetWeight} кг\n`;
-  txt += `🥩 Харчування (${recentNutrKeys.length} дн.): середнє ${avgKcal} ккал | Б ${avgP}г | Ж ${avgF}г (ліміт ${state.goals.f}г)\n`;
+  txt += `🥩 Харчування (${recentNutrKeys.length} дн. із записами): середнє ${avgKcal} ккал | Б ${avgP}г | Ж ${avgF}г (ліміт ${state.goals.f}г)\n`;
+  if (fatOverDays || heavyMeals) txt += `⚠️ Жири: днів понад ліміт — ${fatOverDays}; прийомів >${MEAL_FAT_LIMIT}г жиру за раз — ${heavyMeals}\n`;
   txt += `🩺 ЖКТ: Легко ${gi.ok} | Норм ${gi.mid} | Важкість ${gi.bad}\n\n`;
   txt += `🏋️ ТРЕНУВАННЯ ЗА 7 ДНІВ (${recentWks.length}):\n`;
   if (!recentWks.length) txt += `• Поки без завершених тренувань.\n`;
   else recentWks.forEach(w => {
     txt += `• ${w.date} — ${w.short || w.day} | Сетів: ${w.setsDone} | RPE: ${w.rpe} | Сон: ${w.sleep || '-'}г${w.wodScore ? ` | ${w.wodScore}` : ''}\n`;
     if (w.exSummary && w.exSummary.length) txt += `  ${w.exSummary.join('; ')}\n`;
+    if (w.progressionReady && w.progressionReady.length) txt += `  🔥 Готові до прогресії: ${w.progressionReady.join('; ')}\n`;
     if (w.note) txt += `  Нотатка: ${w.note}\n`;
   });
   txt += `\nНаступне за циклом: ${WORKOUTS[state.nextDay].short}. Чекаю розбір і корекцію, тренере!`;
@@ -1958,33 +2337,114 @@ function copyCoachReport() {
 }
 
 function saveSettings() {
-  state.season = document.getElementById('set-season').value;
+  const season = document.getElementById('set-season').value;
+  const def = defaultState().goals;
+  const num = (id, fb, min, max) => { const v = Number(document.getElementById(id).value); return v >= min && v <= max ? v : fb; };
+  const kcal = num('set-kcal', def.kcal, 1200, 6000);
+  const p = num('set-prot', def.p, 40, 400);
+  const f = num('set-fat', def.f, 10, 200);
+  const startW = num('set-start-w', def.startWeight, 40, 150);
+  const targetW = num('set-target-w', def.targetWeight, 40, 150);
+  if (season !== state.season) {
+    if (!confirmDiscard('Зміна локації')) return;
+    state.season = season;
+    clearWorkoutSessions();
+  }
   state.nextDay = document.getElementById('set-next-day').value;
-  state.goals.kcal = Number(document.getElementById('set-kcal').value) || 2600;
-  state.goals.p = Number(document.getElementById('set-prot').value) || 135;
-  state.activeSession = {};
-  saveState(); renderHeader(); showToast('⚙️ Налаштування оновлено!');
+  state.goals = { ...state.goals, kcal, p, f, c: calcCarbs(kcal, p, f), startWeight: startW, targetWeight: targetW };
+  saveState(); renderHeader(); renderProfile(); showToast('⚙️ Налаштування оновлено!');
 }
-function exportBackup() {
+
+async function exportBackup() {
+  const json = JSON.stringify(state, null, 2);
+  const fileName = `atlet73-pro-backup-${todayStr()}.json`;
+  const markDone = () => {
+    state.lastBackup = todayStr(); saveState(); renderBackupBanner();
+    if (document.getElementById('tab-profile').classList.contains('active')) renderProfile();
+  };
+  // На телефоні — системне меню «Поділитися» (Файли, Telegram «Збережене», Drive…)
+  try {
+    const file = new File([json], fileName, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      await navigator.share({ files: [file], title: 'АТЛЕТ 73 — резервна копія' });
+      markDone(); showToast('💾 Резервну копію збережено!'); return;
+    }
+  } catch (err) { if (err && err.name === 'AbortError') return; }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-  a.download = `atlet73-pro-backup-${todayStr()}.json`; a.click(); showToast('⬇️ Бекап збережено!');
+  a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+  a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  markDone(); showToast('⬇️ Бекап збережено!');
 }
 function importBackup(e) {
-  const f = e.target.files[0]; if (!f) return;
+  const input = e.target, f = input.files[0];
+  input.value = ''; // щоб можна було обрати той самий файл ще раз
+  if (!f) return;
   const r = new FileReader();
   r.onload = () => {
-    try { state = Object.assign(defaultState(), JSON.parse(r.result)); saveState(); renderHeader(); renderProfile(); showToast('⬆️ Дані відновлено!'); }
-    catch { showToast('Помилка формату!', '#ef4444'); }
+    try {
+      const parsed = JSON.parse(r.result);
+      if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.history) || typeof parsed.nutrition !== 'object') throw new Error('bad');
+      const msg = `Відновити дані з файлу?\nТренувань: ${parsed.history.length}, записів ваги: ${(parsed.weights || []).length}.\n\nПоточні дані на цьому телефоні буде ЗАМІНЕНО.`;
+      if (!confirm(msg)) return;
+      state = migrateState(Object.assign(defaultState(), parsed), parsed.schema);
+      saveState(); renderAll(); showToast('⬆️ Дані відновлено!');
+    } catch { showToast('Це не файл резервної копії АТЛЕТ 73!', '#ef4444'); }
   };
   r.readAsText(f);
 }
 
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+function hasMeaningfulData() {
+  return state.history.length > 0 || state.weights.length > 1 || Object.keys(state.nutrition).some(k => (state.nutrition[k].meals || []).length);
 }
+function renderBackupBanner() {
+  const el = document.getElementById('backup-banner');
+  const t = todayStr();
+  const due = hasMeaningfulData()
+    && (!state.lastBackup || daysBetween(state.lastBackup, t) >= 7)
+    && !(state.backupSnoozeUntil && state.backupSnoozeUntil > t);
+  el.classList.toggle('show', !!due);
+  if (due) document.getElementById('backup-banner-text').textContent = state.lastBackup
+    ? `Остання копія — ${daysBetween(state.lastBackup, t)} дн. тому.` : 'Резервної копії ще не було.';
+}
+function snoozeBackup() { state.backupSnoozeUntil = shiftDateStr(todayStr(), 3); saveState(); renderBackupBanner(); }
+
+function renderAll() {
+  renderHeader(); renderBackupBanner();
+  const active = document.querySelector('.tab-view.active');
+  const tab = active ? active.id.replace('tab-', '') : 'workout';
+  if (tab === 'workout') renderWorkout();
+  if (tab === 'nutrition') renderNutrition();
+  if (tab === 'progress') renderProgress();
+  if (tab === 'profile') renderProfile();
+}
+
+// Повернулись у додаток: дорахувати таймер, перевірити чи настав новий день
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (timerState.active) { requestWakeLock(); runTimerTick(); }
+  const before = state.lastOpenDate;
+  maybeNewDay();
+  if (before !== state.lastOpenDate) { nutrDate = todayStr(); renderAll(); }
+});
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
+// Просимо браузер не видаляти дані автоматично (особливо важливо для Safari)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+maybeNewDay();
 renderHeader();
+renderBackupBanner();
 renderWorkout();
+if (state.seenVersion !== APP_VERSION) {
+  // новий користувач — повний гід; старий — гід з блоком «Що нового»
+  document.getElementById('guide-whats-new').style.display = hasMeaningfulData() ? '' : 'none';
+  openGuide();
+} else {
+  document.getElementById('guide-whats-new').style.display = 'none';
+}
 </script>
 </body>
 </html>
