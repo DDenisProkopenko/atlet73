@@ -1,0 +1,267 @@
+// АТЛЕТ 73 — наскрізні тести у справжньому (headless) Chrome.
+// Без залежностей: потрібні лише Node 22+ і встановлений Chrome/Chromium.
+//   node tests/e2e.mjs                 (Chrome шукається автоматично)
+//   CHROME_PATH=/usr/bin/google-chrome node tests/e2e.mjs
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CANDIDATES = [
+  process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'
+].filter(Boolean);
+const CHROME = CANDIDATES.find(p => fs.existsSync(p));
+if (!CHROME) { console.error('Chrome не знайдено. Вкажи CHROME_PATH.'); process.exit(2); }
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png' };
+
+// ---------- static server ----------
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  const f = path.join(ROOT, p);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' });
+  fs.createReadStream(f).pipe(res);
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`;
+
+// ---------- Chrome ----------
+const DBG = 9300 + Math.floor(Math.random() * 500);
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'atlet73-e2e-'));
+const args = ['--headless=new', `--remote-debugging-port=${DBG}`, `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--window-size=420,900', 'about:blank'];
+if (process.platform === 'linux') args.unshift('--no-sandbox', '--disable-dev-shm-usage');
+const chrome = spawn(CHROME, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+chrome.stdout.on('data', () => {}); chrome.stderr.on('data', () => {});
+let target;
+for (let i = 0; i < 120 && !target; i++) {
+  await sleep(250);
+  try { target = (await (await fetch(`http://127.0.0.1:${DBG}/json`)).json()).find(t => t.type === 'page'); } catch {}
+}
+if (!target) { console.error('Не вдалося підключитись до Chrome'); chrome.kill(); process.exit(2); }
+
+const ws = new WebSocket(target.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const pending = new Map(); const errors = [];
+ws.onmessage = ev => {
+  const m = JSON.parse(ev.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push('console.error: ' + m.params.args.map(a => a.value || a.description).join(' '));
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const js = async (expr) => {
+  const r = await send('Runtime.evaluate', { expression: `(async()=>{${expr}})()`, awaitPromise: true, returnByValue: true });
+  if (r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || JSON.stringify(r.result.exceptionDetails));
+  return r.result.result.value;
+};
+const nav = async () => { await send('Page.navigate', { url: BASE }); await sleep(1200); };
+await send('Runtime.enable'); await send('Page.enable');
+
+let pass = 0, fail = 0;
+const check = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓', name); } else { fail++; console.log('  ✗', name, extra); } };
+const section = t => console.log('\n' + t);
+// чистий старт з новим станом
+const fresh = `window.confirm = () => true; localStorage.clear(); state = defaultState(); state.seenVersion = APP_VERSION; state.lastOpenDate = todayStr(); saveState(); closeGuide(); switchTab('workout');`;
+const tickAll = day => `{ const s = ensureSession('${day}'); WORKOUTS['${day}'].exercises.forEach(ex => s.ex[ex.id].forEach((st, i) => { if (!st.done) toggleSetDone(ex.id, i); })); }`;
+const setRpe = v => `{ const el = document.getElementById('wk-rpe'); el.value = ${v}; onRpeInput(el); }`;
+
+try {
+  await nav();
+  const Y = await js(`return shiftDateStr(todayStr(), -1)`);
+
+  // =====================================================================
+  section('1. Міграція даних старої версії');
+  await js(`
+    const old = {
+      xp: 420, streak: 3, lastActiveDate: '${Y}', blockId: 0, season: 'winter', nextDay: 'LA', selectedDay: 'UA',
+      variantChoice: {}, overloadFlags: { 'ua1_home_v0': true },
+      goals: { kcal: 2550, p: 140, f: 50, c: 385, startWeight: 68, targetWeight: 73 },
+      activeSession: { UA: { ex: { ua1: [{ w: 0, r: 12, done: true }] } }, 'REST_2025-01-01': { r1: true } },
+      lastPerformed: {},
+      history: [
+        { date: '${Y}', day: 'LB', short: 'Низ B', setsDone: 18, rpe: 8.5, sleep: 5.5, note: '<b>x</b> & y', exSummary: ['a<b>'] },
+        { date: shiftDateStr('${Y}', -2), day: 'UB', short: 'Верх B', setsDone: 16, rpe: 8, sleep: 6 },
+        { date: shiftDateStr('${Y}', -10), day: 'LB', short: 'Низ B', setsDone: 16, rpe: 8, sleep: 7 }
+      ],
+      nutrition: { '${Y}': { meals: [{ name: 'Рис <script>', kcal: 500, p: 30, f: 6, c: 80 }], water: 1, gi: 'ok' } },
+      customMeals: [{ name: 'Моя <i>страва</i>', kcal: 300, p: 20, f: 12, c: 30 }],
+      weights: [{ date: '2026-12-01', weight: 68.0 }], prs: [], prUpdates: 0, restDaysDone: []
+    };
+    localStorage.clear(); localStorage.setItem('atlet73_state_pro_v5', JSON.stringify(old));`);
+  await nav();
+  let s = await js(`return { season: state.season, flags: Object.keys(state.overloadFlags).length, schema: state.schema, xp: state.xp,
+    rest: Object.keys(state.activeSession), prs: state.prs.length, guide: document.getElementById('guide-modal').classList.contains('open'),
+    blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
+  check('season winter → home', s.season === 'home');
+  check('хибні прапорці прогресії скинуто', s.flags === 0);
+  check('schema = 7, XP збережено', s.schema === 7 && s.xp === 420);
+  check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
+  check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
+  check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
+  check('cyclesDone порахано з історії (2 × Низ B)', s.cycles === 2, s.cycles);
+  check('сон перенесено з історії', s.sleepY === 5.5);
+
+  section('2. Вкладки рендеряться, текст користувача екранується');
+  for (const t of ['nutrition', 'progress', 'profile', 'workout']) await js(`switchTab('${t}')`);
+  await js(`nutrDate = '${Y}'; switchTab('nutrition'); selectedMealCat='⭐ Мої'; renderNutrition();`);
+  s = await js(`return { tags: document.querySelectorAll('#today-meals-list script, #meal-templates i').length, lit: document.getElementById('today-meals-list').textContent.includes('Рис <script>') }`);
+  check('немає вставлених тегів, назва показана як текст', s.tags === 0 && s.lit);
+  await js(`switchTab('progress')`);
+  check('нотатка в історії як текст', await js(`return document.getElementById('workout-history-list').textContent.includes('<b>x</b> & y')`));
+
+  // =====================================================================
+  section('3. Тренування: XP, прогресія, автопідстановка');
+  await js(fresh + `selectDay('UA');`);
+  s = await js(`
+    const sess = ensureSession('UA'); const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex);
+    const x0 = state.xp; toggleSetDone(ex.id, 0); toggleSetDone(ex.id, 0); toggleSetDone(ex.id, 0);
+    return { xp: state.xp - x0, timer: timerState.active && timerState.mode, reps: sess.ex[ex.id][0].r, target: v.targetReps, started: sess.startedOn === todayStr() };`);
+  check('повторне натискання підходу — XP один раз', s.xp === 10, s.xp);
+  check('таймер відпочинку стартує сам', s.timer === 'REST');
+  check('дефолт = низ діапазону; дата старту сесії записана', s.reps === parseInt(s.target) && s.started);
+  check('без RPE завершити не можна', await js(`const h = state.history.length; finishWorkout(); return state.history.length === h;`));
+  s = await js(`${tickAll('UA')} ${setRpe(8.5)} finishWorkout();
+    return { flags: Object.values(state.overloadFlags).filter(Boolean).length, next: state.nextDay, sel: state.selectedDay, last: Object.keys(state.lastSets).length, gone: !state.activeSession.UA };`);
+  check('дефолтні значення НЕ вмикають прогресію', s.flags === 0);
+  check('цикл → LA, сети збережено, сесію очищено', s.next === 'LA' && s.sel === 'LA' && s.last === 5 && s.gone);
+  s = await js(`
+    const ex = WORKOUTS.UA.exercises[2]; const k = varKey(ex, getActiveVariant(ex));
+    state.lastSets[k] = [{ w: 20, r: 11 }, { w: 20, r: 11 }, { w: 20, r: 10 }, { w: 20, r: 10 }];
+    delete state.activeSession.UA; return ensureSession('UA').ex[ex.id].map(x => x.w + 'x' + x.r).join(',');`);
+  check('вага/повтори підставлені з минулого разу', s === '20x11,20x11,20x10,20x10', s);
+  s = await js(`selectDay('UA'); const sess = ensureSession('UA');
+    WORKOUTS.UA.exercises.forEach(ex => { const hi = parseRepRange(getActiveVariant(ex).targetReps).hi; sess.ex[ex.id].forEach((st, i) => { st.r = hi; if (!st.done) toggleSetDone(ex.id, i); }); });
+    ${setRpe(8)} finishWorkout();
+    return { ready: state.history[0].progressionReady.length, ranged: WORKOUTS.UA.exercises.filter(ex => !parseRepRange(getActiveVariant(ex).targetReps).fixed).length };`);
+  check('верх діапазону → прогресія (діапазонні + фіксована 2-й раз)', s.ready === s.ranged + 1, JSON.stringify(s));
+
+  section('4. Захист від втрати даних');
+  s = await js(`window.confirm = () => false; selectDay('LA'); ensureSession('LA'); toggleSetDone('la1', 0);
+    selectBlock(2); setLocationMode(state.season === 'home' ? 'street' : 'home'); return { b: state.blockId, n: countDoneSets() };`);
+  check('скасована зміна блоку/локації зберігає підходи', s.b === 0 && s.n === 1, JSON.stringify(s));
+  s = await js(`window.confirm = () => true; selectBlock(1); return { b: state.blockId, n: countDoneSets() }`);
+  check('підтверджена зміна блоку скидає', s.b === 1 && s.n === 0);
+
+  // =====================================================================
+  section('5. Тиждень блоку і перехід на наступний');
+  await js(fresh);
+  s = await js(`state.blockStart = shiftDateStr(todayStr(), -9); renderWorkout();
+    return { w: blockWeek(), lbl: document.querySelector('.block-btn.active .wk').textContent, banner: document.getElementById('plan-banners').textContent.includes('пройдено') };`);
+  check('тиждень рахується (9 днів → тиждень 2/3)', s.w === 2 && s.lbl.includes('2/3') && !s.banner, JSON.stringify(s));
+  s = await js(`state.blockStart = shiftDateStr(todayStr(), -22); renderWorkout(); return document.getElementById('plan-banners').textContent.includes('Блок 1 пройдено')`);
+  check('після 3 тижнів — плашка «перейти на наступний блок»', s);
+  s = await js(`extendBlock(); const w = blockWeek(); goNextBlock(); return { w, b: state.blockId, start: state.blockStart === todayStr(), wk: blockWeek() }`);
+  check('«Ще тиждень» зсуває старт; перехід → Блок 2, тиждень 1', s.w === 3 && s.b === 1 && s.start && s.wk === 1, JSON.stringify(s));
+  s = await js(`state.blockId = 2; state.blockStart = shiftDateStr(todayStr(), -30); goNextBlock(); return state.blockId`);
+  check('після Блоку 3 → знову Блок 1 (новий мезоцикл)', s === 0);
+
+  section('6. Розвантажувальний цикл (кожен 4-й)');
+  await js(fresh);
+  s = await js(`state.cyclesDone = 2; return isDeload()`);
+  check('цикл 3 — звичайний', s === false);
+  s = await js(`state.cyclesDone = 3; clearWorkoutSessions(); selectDay('UA'); const sess = ensureSession('UA');
+    return { d: isDeload(), sets: WORKOUTS.UA.exercises.map(ex => sess.ex[ex.id].length).join(','), banner: document.getElementById('plan-banners').textContent.includes('Розвантажувальний') }`);
+  check('цикл 4 — deload: 4→3, 3→2 підходів + плашка', s.d && s.sets === '3,3,3,3,2' && s.banner, JSON.stringify(s));
+  s = await js(`selectDay('LB'); const sess = ensureSession('LB'); return sess.ex.lb1.length`);
+  check('5 підходів → 4 (−30%)', s === 4);
+  s = await js(`selectDay('UA'); const ex = WORKOUTS.UA.exercises[0]; const k = varKey(ex, getActiveVariant(ex));
+    state.lastSets[k] = [{ w: 0, r: 12 }, { w: 0, r: 12 }, { w: 0, r: 12 }, { w: 0, r: 12 }]; state.overloadFlags[k] = true;
+    ${tickAll('UA')} ${setRpe(7)} finishWorkout();
+    return { kept: state.lastSets[k].length, flag: state.overloadFlags[k], h: state.history[0].deload }`);
+  check('deload-тренування не переписує робочі сети і прапорці', s.kept === 4 && s.flag === true && s.h === true, JSON.stringify(s));
+  s = await js(`skipDeload(); selectDay('LA'); const sess = ensureSession('LA'); return { d: isDeload(), n: sess.ex.la1.length, banner: document.getElementById('plan-banners').textContent.includes('пропущено') }`);
+  check('«без розвантаження» → повний обсяг + можна повернути', !s.d && s.n === 4 && s.banner, JSON.stringify(s));
+  s = await js(`state.cyclesDone = 0; state.deloadSkipCycle = null; forceDeload(); const a = isDeload(); cancelForcedDeload(); return { a, b: isDeload() }`);
+  check('ручне вмикання/вимикання deload', s.a === true && s.b === false);
+  s = await js(`state.cyclesDone = 5; state.nextDay = 'LB'; clearWorkoutSessions(); selectDay('LB'); ${tickAll('LB')} ${setRpe(8)} finishWorkout(); return state.cyclesDone`);
+  check('завершення Низ B закриває цикл', s === 6);
+
+  section('7. Сон: < 5 год → −1 підхід і без WOD');
+  await js(fresh + `selectDay('LA');`);
+  s = await js(`stepSleep(0.5); const first = todaySleep(); stepSleep(-0.5); stepSleep(-0.5); stepSleep(-0.5); return { first, now: todaySleep(), low: isLowSleep() }`);
+  check('перший тап ставить 6 год, далі крок 0.5', s.first === 6 && s.now === 4.5 && s.low, JSON.stringify(s));
+  s = await js(`const sess = ensureSession('LA'); renderWorkout();
+    return { sets: WORKOUTS.LA.exercises.map(ex => sess.ex[ex.id].length).join(','), wodHidden: document.getElementById('finisher-container').textContent.includes('WOD сьогодні пропускаємо'), note: document.getElementById('sleep-note').textContent.includes('−1 підхід') }`);
+  check('−1 підхід у кожній вправі (min 2)', s.sets === '3,3,3,2,2', s.sets);
+  check('WOD сховано, пояснення показано', s.wodHidden && s.note);
+  check('«все одно показати WOD»', await js(`showWodAnyway(); return document.getElementById('finisher-container').textContent.includes('EMOM')`));
+  s = await js(`ignoreLowSleep(); const sess = ensureSession('LA'); return { low: isLowSleep(), n: sess.ex.la1.length }`);
+  check('«почуваюсь норм» → повний обсяг', !s.low && s.n === 4, JSON.stringify(s));
+  s = await js(`state.lowSleepIgnoreDate = null; state.cyclesDone = 3; clearWorkoutSessions(); const sess = ensureSession('LA'); return WORKOUTS.LA.exercises.map(ex => sess.ex[ex.id].length).join(',')`);
+  check('deload + мало сну → не менше 2 підходів', s === '2,2,2,2,2', s);
+  s = await js(`state.cyclesDone = 0; ${tickAll('LA')} ${setRpe(8)} finishWorkout(); const h = state.history[0]; return { sleep: h.sleep, low: h.lowSleep, rep: generateCoachReport().includes('мало сну') }`);
+  check('сон і позначка «мало сну» у історії та звіті', s.sleep === 4.5 && s.low && s.rep, JSON.stringify(s));
+
+  section('8. Незавершене тренування з минулого дня');
+  await js(fresh);
+  s = await js(`selectDay('UB'); const sess = ensureSession('UB'); toggleSetDone('ub1', 0); toggleSetDone('ub1', 1);
+    sess.startedOn = shiftDateStr(todayStr(), -1); state.lastOpenDate = '2000-01-01'; maybeNewDay(); renderWorkout();
+    return { banner: document.getElementById('plan-banners').textContent.includes('Незавершене тренування'), sel: state.selectedDay }`);
+  check('плашка з’являється, день не перемикається', s.banner && s.sel === 'UB', JSON.stringify(s));
+  s = await js(`${setRpe(8.5)} finishWorkout(); return { date: state.history[0].date, y: shiftDateStr(todayStr(), -1), banner: document.getElementById('plan-banners').textContent.includes('Незавершене') }`);
+  check('завершення записує тренування тією датою', s.date === s.y && !s.banner, JSON.stringify(s));
+  s = await js(`selectDay('LB'); const sess = ensureSession('LB'); toggleSetDone('lb1', 0); sess.startedOn = shiftDateStr(todayStr(), -2);
+    renderWorkout(); discardStale('LB'); return { gone: countDoneSets('LB') === 0, banner: document.getElementById('plan-banners').textContent.includes('Незавершене') }`);
+  check('«Скинути» видаляє незавершене', s.gone && !s.banner);
+
+  // =====================================================================
+  section('9. Таймер');
+  check('відпочинок завершується вчасно', await js(`startRestTimer(2); await new Promise(r => setTimeout(r, 2600)); return timerState.active === false`));
+  s = await js(`startTabata(8, 20, 10); timerState.endAt -= 65000; runTimerTick(); const r = { round: timerState.round, phase: timerState.phase }; stopTimer(); return r;`);
+  check('Табата наздоганяє після «сну» екрана', s.round === 3 && s.phase === 'work', JSON.stringify(s));
+  check('пауза зупиняє час', await js(`startAmrap(8); toggleTimerPause(); const a = timerState.secsLeft; await new Promise(r => setTimeout(r, 1300)); runTimerTick(); const b = timerState.secsLeft; stopTimer(); return a === b;`));
+  check('підхід не вбиває WOD-таймер', await js(`selectDay('LA'); ensureSession('LA'); startEmom(8); toggleSetDone('la1', 1); const m = timerState.mode; stopTimer(); return m === 'EMOM';`));
+
+  section('10. Харчування');
+  await js(fresh);
+  s = await js(`nutrDate = todayStr(); switchTab('nutrition');
+    state.nutrition[shiftDateStr(todayStr(), -1)] = { meals: [{ name: 'A', kcal: 400, p: 30, f: 5, c: 50 }, { name: 'B', kcal: 300, p: 20, f: 4, c: 40 }], water: 0 };
+    getDayNutr().meals = [{ name: 'T', kcal: 200, p: 10, f: 2, c: 30 }]; copyYesterdayMeals(); return getDayNutr().meals.map(m => m.name).join(',');`);
+  check('«Повторити вчора» додає, а не замінює', s === 'T,A,B', s);
+  s = await js(`document.getElementById('cm-name').value = 'Жирне'; document.getElementById('cm-kcal').value = 500; document.getElementById('cm-f').value = 18;
+    checkCustomFat(); const w = document.getElementById('cm-fat-warn').style.display; addCustomMeal();
+    return { w, alert: document.getElementById('fat-guard-alert').style.display, flagged: document.querySelectorAll('#today-meals-list .fat-warn').length };`);
+  check('попередження >10 г жиру в порції', s.w === 'block' && s.alert === 'block' && s.flagged === 1, JSON.stringify(s));
+  s = await js(`getDayNutr().mealXp = 0; const x = state.xp; for (let i = 0; i < 10; i++) quickAddIsolate(); return state.xp - x;`);
+  check('XP за їжу — максимум 6 разів на день', s === 60 || s === 110, s);
+
+  section('11. Вага');
+  s = await js(`const t = todayStr(); state.weights = [];
+    for (let d = 28; d >= 0; d -= 2) state.weights.push({ date: shiftDateStr(t, -d), weight: Math.round((68 + (28 - d) * 0.05) * 10) / 10 });
+    const st = computeWeightStats(); switchTab('progress'); return { pace: st.pace, stall: st.stall, eta: st.eta, chart: !!document.querySelector('#weight-chart polyline') };`);
+  check('темп ≈ +0.35 кг/тиж, без хибного застою', Math.abs(s.pace - 0.35) < 0.03 && !s.stall && s.eta > 0 && s.chart, JSON.stringify(s));
+  s = await js(`const t = todayStr(); state.weights = [{ date: shiftDateStr(t, -60), weight: 68 }];
+    for (let d = 14; d >= 0; d -= 2) state.weights.push({ date: shiftDateStr(t, -d), weight: 70.5 + (d % 4 ? 0.1 : 0) }); return computeWeightStats().stall;`);
+  check('застій після довгого росту виявляється', s === true);
+
+  section('12. Налаштування, бекап, план дня, service worker');
+  s = await js(`switchTab('profile'); document.getElementById('set-kcal').value = 2700; document.getElementById('set-fat').value = 50; document.getElementById('set-prot').value = 140; saveSettings(); return state.goals.c`);
+  check('вуглеводи рахуються самі', s === 423, s);
+  s = await js(`state.history = [{ date: shiftDateStr(todayStr(), -1), day: 'UA' }]; state.weights = [{ date: shiftDateStr(todayStr(), -3), weight: 68.5 }, { date: todayStr(), weight: 68.7 }]; state.lastBackup = null; renderBackupBanner();
+    const a = document.getElementById('backup-banner').classList.contains('show'); await exportBackup(); return { a, b: document.getElementById('backup-banner').classList.contains('show') };`);
+  check('нагадування про бекап зникає після експорту', s.a && !s.b, JSON.stringify(s));
+  s = await js(`state.activeSession = {}; state.nextDay = 'LA'; state.lastOpenDate = '2000-01-01'; maybeNewDay(); const r1 = state.selectedDay;
+    state.history = [{ date: shiftDateStr(todayStr(), -2), day: 'UA' }]; state.lastOpenDate = '2000-01-01'; maybeNewDay(); return { r1, r2: state.selectedDay };`);
+  check('після тренування → відпочинок, далі → наступне', s.r1 === 'REST' && s.r2 === 'LA', JSON.stringify(s));
+  await nav(); await sleep(1500);
+  s = await js(`const reg = await navigator.serviceWorker.getRegistration(); const keys = await caches.keys(); return { active: !!(reg && reg.active), keys };`);
+  check('service worker активний, кеш створено', s.active && s.keys.some(k => k.startsWith('atlet73-pro-')), JSON.stringify(s));
+} catch (e) {
+  fail++; console.log('  ✗ ВИНЯТОК:', e.message);
+}
+
+console.log(`\nJS-помилки на сторінці: ${errors.length ? '\n  ' + errors.join('\n  ') : 'немає'}`);
+console.log(`РЕЗУЛЬТАТ: ${pass} пройшло, ${fail} впало`);
+ws.close(); chrome.kill(); server.close();
+try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+process.exit(fail || errors.length ? 1 : 0);

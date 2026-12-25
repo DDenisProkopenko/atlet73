@@ -1,0 +1,11 @@
+{
+  "name": "atlet73",
+  "private": true,
+  "description": "АТЛЕТ 73 — PWA-трекер тренувань і харчування",
+  "scripts": {
+    "test": "node tests/e2e.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

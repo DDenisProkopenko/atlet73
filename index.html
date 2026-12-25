@@ -385,6 +385,14 @@
     .weight-log { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
     .weight-log-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .rpe-hint { font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+    .plan-banner { margin-bottom: 10px; padding: 11px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; line-height: 1.42; border: 1px solid; }
+    .plan-banner .pb-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .plan-banner .pb-actions .btn { flex: 1; }
+    .pb-amber { background: rgba(245,158,11,0.12); border-color: rgba(245,158,11,0.4); color: #fde68a; }
+    .pb-violet { background: rgba(167,139,250,0.13); border-color: rgba(167,139,250,0.45); color: #ede9fe; }
+    .pb-sky { background: rgba(56,189,248,0.1); border-color: rgba(56,189,248,0.4); color: #bae6fd; }
+    .pb-red { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: #fecaca; }
+    .block-btn .wk { font-size: 9px; margin-top: 2px; color: #c4b5fd; font-weight: 900; }
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
     .muted { color: var(--muted); font-size: 12px; }
@@ -448,12 +456,11 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
-            • Вага й повторення <b>підставляються з минулого разу</b> під кожну варіацію.<br>
-            • Сигнал <b>🔥 прогресії</b> тепер чесний: тільки коли закрив <b>верх</b> діапазону в усіх підходах при RPE ≤ 8.5.<br>
-            • Таймер не збивається, коли телефон блокується, і не дає екрану згаснути.<br>
-            • Зміна блоку / локації / варіації <b>питає підтвердження</b>, якщо є відмічені підходи.<br>
-            • Попередження, якщо в одній порції <b>більше 10 г жиру</b>.<br>
-            • Нагадування раз на тиждень зберегти <b>резервну копію</b> даних.
+            • <b>Тиждень блоку</b> (1/3, 2/3, 3/3) — після 3 тижнів додаток запропонує наступний блок.<br>
+            • <b>Розвантаження</b> кожен 4-й цикл: −30% підходів і RPE ~7 автоматично (можна пропустити).<br>
+            • <b>Сон</b> вказуєш на початку тренування: менше 5 год → −1 підхід у кожній вправі і без WOD.<br>
+            • <b>Незавершене тренування</b> з учора — плашка «Завершити тією датою / Скинути».<br>
+            • Полегшені тренування не збивають робочі ваги та сигнал прогресії.
           </div>
         </div>
       </div>
@@ -462,7 +469,7 @@
         <div class="guide-num">1</div>
         <div>
           <div style="font-weight:800;font-size:13.5px">Тренування: відкрив → відмітив → завершив</div>
-          <div class="card-sub">Додаток сам відкриває тренування <b>за циклом</b> (Верх A → Низ A → Верх B → Низ B, через день; зелена крапка = наступне). Вага й повтори вже підставлені з минулого разу — зробив підхід, поправ цифри, якщо треба, і тисни <b>✓</b>. Автоматично стартує таймер відпочинку.</div>
+          <div class="card-sub">Додаток сам відкриває тренування <b>за циклом</b> (Верх A → Низ A → Верх B → Низ B, через день; зелена крапка = наступне). Спершу вкажи <b>сон</b> (менше 5 год → −1 підхід і без WOD). Вага й повтори вже підставлені з минулого разу — зробив підхід, поправ цифри, якщо треба, і тисни <b>✓</b>. Автоматично стартує таймер відпочинку.</div>
         </div>
       </div>
 
@@ -470,7 +477,7 @@
         <div class="guide-num">2</div>
         <div>
           <div style="font-weight:800;font-size:13.5px">Варіації (🔄), 3 Блоки та сигнал прогресії</div>
-          <div class="card-sub">На кожній вправі є <b>3 варіації</b> (кнопка <b>🔄</b>), зверху — <b>Блок 1 / 2 / 3</b>. Наприкінці вкажи <b>RPE</b> (наскільки важко було) — якщо в усіх підходах ти закрив <b>верх діапазону</b> при RPE ≤ 8.5, картка засвітиться <b>🔥 Готовий до прогресії</b>. Кнопка <b>15с Myo</b> — пауза між міні-сетами Myo-Reps.</div>
+          <div class="card-sub">На кожній вправі є <b>3 варіації</b> (кнопка <b>🔄</b>), зверху — <b>Блок 1 / 2 / 3</b> з лічильником тижнів (після 3 тижнів — пропозиція наступного блоку). Кожен <b>4-й цикл</b> — розвантажувальний (−30% підходів). Наприкінці вкажи <b>RPE</b> (наскільки важко було) — якщо в усіх підходах ти закрив <b>верх діапазону</b> при RPE ≤ 8.5, картка засвітиться <b>🔥 Готовий до прогресії</b>. Кнопка <b>15с Myo</b> — пауза між міні-сетами Myo-Reps.</div>
         </div>
       </div>
 
@@ -513,6 +520,9 @@
 
     <!-- ==================== TAB 1: WORKOUT ==================== -->
     <section id="tab-workout" class="tab-view active">
+      <!-- PLAN BANNERS: незавершене тренування, кінець блоку, deload -->
+      <div id="plan-banners"></div>
+
       <!-- QUICK LOCATION SWITCHER (OUTDOOR BARS VS HOME) -->
       <div class="loc-strip" id="loc-strip"></div>
 
@@ -554,6 +564,19 @@
 
       <!-- ACTIVE WORKOUT CONTENT -->
       <div id="active-workout-panel">
+        <!-- SLEEP CHECK-IN (правило плану: < 5 год → −1 підхід і без WOD) -->
+        <div class="card" id="sleep-card" style="padding:10px 13px">
+          <div class="flex-between">
+            <span style="font-size:12.5px;font-weight:800">😴 Сон минулої ночі:</span>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-xs btn-secondary" style="width:34px" onclick="stepSleep(-0.5)">−</button>
+              <b id="sleep-val" style="min-width:74px;text-align:center;font-variant-numeric:tabular-nums">не вказано</b>
+              <button class="btn btn-xs btn-secondary" style="width:34px" onclick="stepSleep(0.5)">+</button>
+            </div>
+          </div>
+          <div id="sleep-note" class="muted" style="margin-top:6px;line-height:1.4"></div>
+        </div>
+
         <!-- REST & MYO-REPS TIMER BAR -->
         <div class="card" style="padding:10px 13px">
           <div class="flex-between" style="flex-wrap:wrap;gap:6px">
@@ -576,16 +599,10 @@
         <!-- FINISH WORKOUT -->
         <div class="card">
           <h3 class="card-title">🏁 Зафіксувати тренування</h3>
-          <div class="form-grid mt-8">
-            <div class="field">
-              <label>Складність RPE: <b id="rpe-val" style="color:var(--accent-2)">—</b>/10</label>
-              <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="onRpeInput(this)" />
-              <div class="rpe-hint" id="rpe-hint">Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова</div>
-            </div>
-            <div class="field">
-              <label>Сон минулої ночі (год)</label>
-              <input type="number" step="0.5" id="wk-sleep" value="6" placeholder="6.0" />
-            </div>
+          <div class="field mt-8">
+            <label>Складність RPE: <b id="rpe-val" style="color:var(--accent-2)">—</b>/10</label>
+            <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="onRpeInput(this)" />
+            <div class="rpe-hint" id="rpe-hint">Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова</div>
           </div>
           <div class="field mt-8">
             <label>Результат WOD / фінішера</label>
@@ -1196,8 +1213,11 @@ const DEFAULT_PRS = [
 
 // ======================== STATE MANAGEMENT ========================
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
-const SCHEMA = 6;
-const APP_VERSION = '2026.12.25-b';
+const SCHEMA = 7;
+const APP_VERSION = '2026.12.25-c';
+const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
+const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
+const LOW_SLEEP_H = 5;       // сон менше 5 год → −1 підхід у кожній вправі, без WOD
 const MEAL_FAT_LIMIT = 10;   // г жиру за 1 прийом (Стіл №5п)
 const MEAL_XP_PER_DAY = 6;   // XP за додавання їжі — максимум 6 разів на день
 
@@ -1240,7 +1260,14 @@ function defaultState() {
     prs: JSON.parse(JSON.stringify(DEFAULT_PRS)),
     prUpdates: 0,
     restDaysDone: [],
-    lastBackup: null, backupSnoozeUntil: null, seenVersion: null
+    lastBackup: null, backupSnoozeUntil: null, seenVersion: null,
+    blockStart: todayStr(),   // дата старту поточного блоку → «Тиждень N з 3»
+    cyclesDone: 0,            // скільки повних циклів (до Низ B включно) завершено
+    deloadSkipCycle: null,    // номер циклу, в якому deload пропустили
+    deloadForceCycle: null,   // номер циклу, в якому deload увімкнули вручну
+    sleepLog: {},             // дата -> години сну
+    lowSleepIgnoreDate: null, // «все одно повний обсяг» на цю дату
+    wodAnywayDate: null       // «все одно показати WOD» на цю дату
   };
 }
 
@@ -1257,7 +1284,7 @@ function migrateState(m, fromSchema) {
   if (m.season !== 'home' && m.season !== 'street') m.season = 'street';
   ['history', 'customMeals', 'restDaysDone', 'weights'].forEach(k => { if (!Array.isArray(m[k])) m[k] = []; });
   if (!Array.isArray(m.prs) || !m.prs.length) m.prs = def.prs;
-  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition'].forEach(k => {
+  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition', 'sleepLog'].forEach(k => {
     if (!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {};
   });
   if (!(m.blockId >= 0 && m.blockId < BLOCKS.length)) m.blockId = 0;
@@ -1270,6 +1297,18 @@ function migrateState(m, fromSchema) {
     m.overloadFlags = {};
     m.schema = 6;
   }
+  if (m.schema < 7) {
+    // нові поля: старт блоку (з першого тренування), кількість завершених циклів, сон з історії
+    const dates = m.history.map(h => h.date).filter(Boolean).sort();
+    m.blockStart = dates[0] || todayStr();
+    m.cyclesDone = new Set(m.history.filter(h => h.day === 'LB').map(h => h.date)).size;
+    m.history.forEach(h => { if (h.sleep && h.date && m.sleepLog[h.date] == null) m.sleepLog[h.date] = Number(h.sleep); });
+    m.schema = 7;
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
+  if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
+  // журнал сну — тримаємо 60 днів
+  Object.keys(m.sleepLog).forEach(d => { if (daysBetween(d, todayStr()) > 60) delete m.sleepLog[d]; });
   // прибрати старі чек-листи днів відновлення (> 14 днів)
   const t = todayStr();
   Object.keys(m.activeSession).forEach(k => {
@@ -1458,7 +1497,8 @@ function swapVariant(exId) {
   const next = (cur + 1) % pool.length;
   state.variantChoice[vKey] = next;
   const v = getActiveVariant(ex);
-  sess.ex[exId] = buildSets(ex, v);
+  const fresh = buildSets(ex, v);
+  sess.ex[exId] = volumeMode() ? fresh.slice(0, plannedSets(ex)) : fresh;
   saveState();
   showToast(`🔄 Варіація ${next + 1}/${pool.length}: ${v.name.slice(0, 32)}...`, '#7c3aed');
   renderWorkout();
@@ -1493,7 +1533,9 @@ function ensureSession(dayCode) {
   }
   const sess = state.activeSession[dayCode];
   const wk = WORKOUTS[dayCode];
-  if (wk) wk.exercises.forEach(ex => { if (!Array.isArray(sess.ex[ex.id]) || !sess.ex[ex.id].length) sess.ex[ex.id] = buildSets(ex, getActiveVariant(ex)); });
+  if (wk) wk.exercises.forEach(ex => { if (!Array.isArray(sess.ex[ex.id]) || !sess.ex[ex.id].length) { sess.ex[ex.id] = buildSets(ex, getActiveVariant(ex)); sess.volMode = null; } });
+  // режим обсягу (deload / поганий сон) застосовуємо тільки до свіжої сесії сьогоднішнього дня
+  if (!sess.startedOn || sess.startedOn === todayStr()) applyVolume(dayCode);
   return sess;
 }
 
@@ -1520,7 +1562,123 @@ function maybeNewDay() {
   saveState();
 }
 
+// ======================== ПЕРІОДИЗАЦІЯ: тижні блоку, deload, сон ========================
+function blockWeek() { return Math.floor(Math.max(0, daysBetween(state.blockStart, todayStr())) / 7) + 1; }
+function currentCycleNo() { return (state.cyclesDone || 0) + 1; }
+function isNaturalDeload() { return currentCycleNo() % DELOAD_EVERY === 0; }
+function isDeload() {
+  const c = state.cyclesDone || 0;
+  if (state.deloadForceCycle === c) return true;
+  return isNaturalDeload() && state.deloadSkipCycle !== c;
+}
+function todaySleep() { const v = state.sleepLog[todayStr()]; return v == null ? null : Number(v); }
+function isLowSleep() { const s = todaySleep(); return s !== null && s < LOW_SLEEP_H && state.lowSleepIgnoreDate !== todayStr(); }
+function volumeMode() { return (isDeload() ? 'D' : '') + (isLowSleep() ? 'S' : ''); }
+
+// Скільки підходів планується з урахуванням deload (−30%) і поганого сну (−1)
+function plannedSets(ex) {
+  let n = ex.sets;
+  if (isDeload()) n = Math.round(n * 0.7);
+  if (isLowSleep()) n -= 1;
+  return Math.max(2, Math.min(ex.sets, n));
+}
+
+// Підганяє кількість сетів у сесії під режим (зайві — лише невідмічені з кінця)
+function applyVolume(dayCode) {
+  const wk = WORKOUTS[dayCode], sess = state.activeSession[dayCode];
+  if (!wk || !sess) return;
+  const mode = volumeMode();
+  if (sess.volMode === mode) return;
+  wk.exercises.forEach(ex => {
+    const arr = sess.ex[ex.id]; if (!arr) return;
+    const target = plannedSets(ex);
+    while (arr.length > target && !arr[arr.length - 1].done) arr.pop();
+    while (arr.length < target) { const l = arr[arr.length - 1] || { w: 0, r: 10 }; arr.push({ w: l.w, r: l.r, done: false }); }
+  });
+  sess.volMode = mode;
+}
+
+function stepSleep(delta) {
+  const t = todayStr();
+  const cur = todaySleep();
+  const next = cur === null ? 6 : Math.max(0, Math.min(14, cur + delta));
+  const wasLow = isLowSleep();
+  state.sleepLog[t] = next;
+  saveState();
+  if (isLowSleep() && !wasLow) showToast(`😴 ${next} год — сьогодні −1 підхід у кожній вправі і без WOD`, '#f59e0b');
+  renderWorkout();
+}
+function ignoreLowSleep() { state.lowSleepIgnoreDate = todayStr(); saveState(); renderWorkout(); }
+function showWodAnyway() { state.wodAnywayDate = todayStr(); saveState(); renderWorkout(); }
+
+function renderSleepCard() {
+  const s = todaySleep();
+  document.getElementById('sleep-val').textContent = s === null ? 'не вказано' : `${s} год`;
+  const note = document.getElementById('sleep-note');
+  if (s === null) note.innerHTML = 'Вкажи, скільки спав — якщо менше 5 год, додаток сам прибере 1 підхід у кожній вправі й WOD (за планом).';
+  else if (isLowSleep()) note.innerHTML = `<span style="color:#fde68a">⚠️ Менше ${LOW_SLEEP_H} год: вагу не знижуємо, але <b>−1 підхід</b> у кожній вправі і <b>без WOD</b>.</span> <a href="#" onclick="ignoreLowSleep();return false" style="color:var(--sky)">Почуваюсь норм — повний обсяг</a>`;
+  else if (s < LOW_SLEEP_H) note.innerHTML = 'Мало сну, але обрано повний обсяг. Слухай тіло — якщо важко, зупинись раніше.';
+  else note.innerHTML = s >= 7 ? '💪 Добре відновився — можна працювати на повну.' : 'Норм. Повний обсяг за планом.';
+}
+
+function goNextBlock() {
+  if (!confirmDiscard('Перехід на новий блок')) return;
+  const next = (state.blockId + 1) % BLOCKS.length;
+  state.blockId = next;
+  state.blockStart = todayStr();
+  state.variantChoice = {};
+  clearWorkoutSessions();
+  saveState();
+  showToast(`🎯 ${BLOCKS[next].short}: ${BLOCKS[next].name} — тиждень 1`, '#7c3aed');
+  renderWorkout();
+}
+function extendBlock() { state.blockStart = shiftDateStr(state.blockStart, 7); saveState(); showToast('Залишаємось у блоці ще на тиждень'); renderWorkout(); }
+function skipDeload() { state.deloadSkipCycle = state.cyclesDone; state.deloadForceCycle = null; saveState(); renderWorkout(); }
+function forceDeload() { state.deloadForceCycle = state.cyclesDone; saveState(); showToast('🧘 Розвантажувальний цикл увімкнено', '#7c3aed'); renderWorkout(); }
+function cancelForcedDeload() { state.deloadForceCycle = null; if (isNaturalDeload()) state.deloadSkipCycle = state.cyclesDone; saveState(); renderWorkout(); }
+
+// Незавершене тренування з минулого дня (є відмічені підходи, але «Завершити» не натиснули)
+function findStaleSession() {
+  const t = todayStr();
+  for (const code of Object.keys(WORKOUTS)) {
+    const s = state.activeSession[code];
+    if (!s || !s.ex || !s.startedOn || s.startedOn >= t) continue;
+    const n = Object.values(s.ex).reduce((a, arr) => a + arr.filter(x => x.done).length, 0);
+    if (n) return { code, date: s.startedOn, n };
+  }
+  return null;
+}
+function openStale(code) { selectDay(code); setTimeout(() => document.getElementById('wk-rpe').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); }
+function discardStale(code) {
+  if (!confirm(`Скинути незавершене тренування ${WORKOUTS[code].short}? Відмічені підходи буде видалено.`)) return;
+  delete state.activeSession[code];
+  saveState(); renderWorkout();
+}
+
+function renderPlanBanners() {
+  const out = [];
+  const stale = findStaleSession();
+  if (stale) out.push(`<div class="plan-banner pb-amber">⏸ Незавершене тренування <b>${WORKOUTS[stale.code].short}</b> від ${stale.date} (${stale.n} підх.). Заверши його (запишеться тією датою) або скинь.
+    <div class="pb-actions"><button class="btn btn-xs btn-secondary" onclick="openStale('${stale.code}')">✅ Відкрити й завершити</button><button class="btn btn-xs btn-danger" onclick="discardStale('${stale.code}')">🗑 Скинути</button></div></div>`);
+
+  const wkNo = blockWeek();
+  if (wkNo > BLOCK_WEEKS) {
+    const next = BLOCKS[(state.blockId + 1) % BLOCKS.length];
+    out.push(`<div class="plan-banner pb-violet">🎯 <b>${BLOCKS[state.blockId].short}</b> пройдено (${BLOCK_WEEKS} тижні). Час змінити стимул: <b>${next.short} — ${next.name}</b>${state.blockId === BLOCKS.length - 1 ? ' (новий мезоцикл)' : ''}.
+      <div class="pb-actions"><button class="btn btn-xs btn-swap" onclick="goNextBlock()">Перейти на ${next.short}</button><button class="btn btn-xs btn-ghost" onclick="extendBlock()">Ще тиждень</button></div></div>`);
+  }
+
+  if (isDeload()) {
+    out.push(`<div class="plan-banner pb-sky">🧘 <b>Розвантажувальний цикл</b> (${state.deloadForceCycle === state.cyclesDone ? 'увімкнено вручну' : `кожен ${DELOAD_EVERY}-й цикл`}): −30% підходів, RPE ~7, техніка й швидкість. ЦНС відновлюється — наступний цикл буде сильнішим.
+      <div class="pb-actions"><button class="btn btn-xs btn-ghost" onclick="${state.deloadForceCycle === state.cyclesDone ? 'cancelForcedDeload()' : 'skipDeload()'}">Почуваюсь свіжим — без розвантаження</button></div></div>`);
+  } else if (isNaturalDeload() && state.deloadSkipCycle === state.cyclesDone) {
+    out.push(`<div class="plan-banner pb-sky" style="padding:8px 12px">Розвантаження в цьому циклі пропущено. <a href="#" onclick="forceDeload();return false" style="color:var(--sky)">Повернути</a></div>`);
+  }
+  document.getElementById('plan-banners').innerHTML = out.join('');
+}
+
 function renderWorkout() {
+  renderPlanBanners();
   // Quick Location Switcher (Street Bars vs Home Only)
   document.getElementById('loc-strip').innerHTML = `
     <button class="loc-btn ${state.season === 'street' ? 'active-street' : ''}" onclick="setLocationMode('street')">🌳 Вулиця + Дім (Турнік/Бруси)</button>
@@ -1531,6 +1689,7 @@ function renderWorkout() {
   document.getElementById('block-strip').innerHTML = BLOCKS.map(b => `
     <button class="block-btn ${state.blockId === b.id ? 'active' : ''}" onclick="selectBlock(${b.id})">
       <div>${b.short}</div><div style="opacity:0.8;font-size:9.5px">${b.name}</div>
+      ${state.blockId === b.id ? `<div class="wk">Тиждень ${Math.min(blockWeek(), BLOCK_WEEKS)}/${BLOCK_WEEKS}${blockWeek() > BLOCK_WEEKS ? ' ✓' : ''}</div>` : ''}
     </button>
   `).join('');
 
@@ -1560,13 +1719,16 @@ function renderWorkout() {
   }
 
   blockCueEl.style.display = 'block';
-  blockCueEl.textContent = BLOCKS[state.blockId].cue + (state.season === 'street' ? ' • 🌳 Турнік і бруси активні' : ' • 🏠 Режим суто вдома');
+  blockCueEl.textContent = (isDeload() ? '🧘 Розвантаження: −30% підходів, RPE ~7, без відмови. ' : BLOCKS[state.blockId].cue)
+    + (isLowSleep() ? ' • 😴 Мало сну: −1 підхід, без WOD' : '')
+    + (state.season === 'street' ? ' • 🌳 Турнік і бруси активні' : ' • 🏠 Режим суто вдома');
   document.getElementById('rest-day-panel').style.display = 'none';
   document.getElementById('active-workout-panel').style.display = 'block';
 
   const wk = WORKOUTS[state.selectedDay];
   const sess = ensureSession(state.selectedDay);
-  document.getElementById('wk-title').textContent = wk.title;
+  renderSleepCard();
+  document.getElementById('wk-title').textContent = wk.title + ` • Цикл ${currentCycleNo()}`;
   const plan = planForToday();
   let planNote = '';
   if (state.nextDay === wk.code) {
@@ -1628,7 +1790,14 @@ function renderWorkout() {
   // Finisher (WOD or Wrestler Specialization)
   const fin = wk.finisher;
   const finEl = document.getElementById('finisher-container');
-  if (fin.isWod) {
+  if (fin.isWod && isLowSleep() && state.wodAnywayDate !== todayStr()) {
+    finEl.innerHTML = `
+      <div class="spec-card" style="border-color:rgba(245,158,11,0.4)">
+        <div style="font-size:15px;font-weight:900;color:#fde68a">😴 WOD сьогодні пропускаємо</div>
+        <div style="font-size:13px;line-height:1.52;margin-top:8px;color:var(--text-2)">Сон менше ${LOW_SLEEP_H} год — за планом прибираємо кардіо-навантаження. Замість WOD: 2 хв дихання лежачи (4с вдих носом → 6с видих) і раніше спати.</div>
+        <button class="btn btn-xs btn-ghost mt-8" onclick="showWodAnyway()">Все одно показати WOD</button>
+      </div>`;
+  } else if (fin.isWod) {
     const wIdx = state.variantChoice['wod_' + wk.code] || 0;
     const wod = fin.variants[wIdx];
     let timerBtn = '';
@@ -1642,6 +1811,7 @@ function renderWorkout() {
           <button class="btn-swap" onclick="swapWod('${wk.code}')">🔄 WOD ${wIdx + 1}/${fin.variants.length}</button>
         </div>
         <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${wod.desc}</div>
+        ${isDeload() ? `<div class="overload-banner" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.35);color:#bae6fd">🧘 Розвантаження: роби WOD у легкому темпі (~70%), без «вмирання».</div>` : ''}
         <div style="margin-top:11px">${timerBtn}</div>
       </div>
     `;
@@ -1667,9 +1837,11 @@ function addExtraSet(exId) {
   saveState(); renderWorkout();
 }
 function toggleSetDone(exId, setIdx) {
-  const s = ensureSession(state.selectedDay).ex[exId][setIdx];
+  const sess = ensureSession(state.selectedDay);
+  const s = sess.ex[exId][setIdx];
   s.done = !s.done;
   if (s.done) {
+    if (!sess.startedOn) sess.startedOn = todayStr();
     beep(740, 0.08);
     if (!s.xp) { s.xp = true; addXP(10, '💪 Підхід зараховано! +10 XP'); }
     else { touchActivity(); saveState(); showToast('💪 Підхід зараховано!'); }
@@ -1717,13 +1889,20 @@ function finishWorkout() {
     document.getElementById('wk-rpe').scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
-  const t = todayStr();
+  const today = todayStr();
+  // Підходи відмічені вчора (чи раніше), а завершуємо сьогодні → питаємо, якою датою записати
+  let t = today;
+  if (sess.startedOn && sess.startedOn < today) {
+    t = confirm(`Підходи цього тренування відмічені ${sess.startedOn}.\n\nOK — записати тренування за ${sess.startedOn}\nСкасувати — записати сьогоднішньою датою`) ? sess.startedOn : today;
+  }
   const dup = state.history.some(h => h.date === t && h.day === day);
-  if (dup && !confirm(`${wk.short} вже записано сьогодні. Записати ще раз окремим тренуванням?`)) return;
+  if (dup && !confirm(`${wk.short} вже записано за ${t === today ? 'сьогодні' : t}. Записати ще раз окремим тренуванням?`)) return;
 
   const rpe = Number(document.getElementById('wk-rpe').value) || 8.5;
-  const sleepRaw = Number(document.getElementById('wk-sleep').value);
-  const sleep = sleepRaw > 0 && sleepRaw <= 14 ? sleepRaw : null;
+  const sleep = state.sleepLog[t] != null ? Number(state.sleepLog[t]) : null;
+  const mode = sess.volMode || '';
+  const deload = mode.includes('D'), lowSleep = mode.includes('S');
+  const reduced = deload || lowSleep;
   let totalVol = 0;
   const exSummary = [], readyNow = [];
 
@@ -1734,9 +1913,11 @@ function finishWorkout() {
     doneList.forEach(s => { totalVol += (s.w || 0) * (s.r || 0); });
     if (!doneList.length) return;
     const top = doneList[doneList.length - 1];
+    exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}`);
+    // Полегшене тренування (deload / мало сну) не переписує «робочі» цифри і не впливає на прогресію
+    if (reduced) return;
     state.lastPerformed[vKey] = `${top.w ? top.w + ' кг × ' : ''}${top.r} (${doneList.length} сет.)`;
     state.lastSets[vKey] = doneList.map(s => ({ w: s.w, r: s.r }));
-    exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}`);
 
     // Подвійна прогресія: у всіх запланованих підходах закрито ВЕРХ діапазону при RPE ≤ 8.5.
     // Для фіксованої цілі (напр. «20», «45 сек») — треба закрити 2 тренування поспіль.
@@ -1756,10 +1937,15 @@ function finishWorkout() {
   const note = document.getElementById('wk-note').value.trim();
 
   state.history.unshift({
-    date: t, day, short: wk.short, title: wk.title, block: BLOCKS[state.blockId].short,
+    date: t, day, short: wk.short, title: wk.title, block: BLOCKS[state.blockId].short, blockWeek: Math.min(blockWeek(), BLOCK_WEEKS + 1),
+    cycle: currentCycleNo(), deload, lowSleep,
     location: state.season, setsDone, totalVolume: Math.round(totalVol), wodScore, rpe, sleep, note, exSummary,
     progressionReady: readyNow
   });
+  state.history.sort((a, b) => String(b.date).localeCompare(String(a.date))); // найновіші — першими
+
+  const cycleClosed = day === 'LB' && !dup;
+  if (cycleClosed) state.cyclesDone = (state.cyclesDone || 0) + 1;
 
   const order = ['UA', 'LA', 'UB', 'LB'];
   state.nextDay = order[(order.indexOf(day) + 1) % order.length];
@@ -1777,6 +1963,7 @@ function finishWorkout() {
   const msg = `🏆 ${wk.short} закрито!${dup ? '' : ' +100 XP!'} Далі: ${WORKOUTS[state.nextDay].short} (через день)`;
   if (dup) { touchActivity(); saveState(); showToast(msg); } else addXP(100, msg);
   if (readyNow.length) setTimeout(() => showToast(`🔥 Час прогресувати: ${readyNow.length} вправ(и)!`, '#f59e0b'), 2500);
+  else if (cycleClosed) setTimeout(() => showToast(isDeload() ? `🔄 Цикл ${state.cyclesDone} закрито! Наступний — розвантажувальний 🧘` : `🔄 Цикл ${state.cyclesDone} закрито! Починаємо цикл ${currentCycleNo()}`, '#7c3aed'), 2500);
   renderWorkout();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -2132,7 +2319,7 @@ function renderProgress() {
   document.getElementById('hist-total-cnt').textContent = `${state.history.length} тренувань`;
   document.getElementById('workout-history-list').innerHTML = state.history.length ? state.history.slice(0, 15).map((h, i) => `
     <div class="history-item">
-      <div class="flex-between"><b>${esc(h.short || h.day)} • ${esc(h.date)} ${h.block ? `(${esc(h.block)})` : ''}</b>
+      <div class="flex-between"><b>${esc(h.short || h.day)} • ${esc(h.date)} ${h.block ? `(${esc(h.block)}${h.blockWeek ? ', тиж ' + esc(h.blockWeek) : ''})` : ''}${h.deload ? ' 🧘' : ''}${h.lowSleep ? ' 😴' : ''}</b>
         <span style="display:flex;gap:5px;align-items:center"><span class="tag green">RPE ${esc(h.rpe)}</span>
         <button class="btn btn-xs btn-danger" style="padding:3px 7px" onclick="deleteHistory(${i})">✕</button></span></div>
       <div class="muted mt-8">Підходів: ${esc(h.setsDone)}${h.sleep ? ` • Сон: ${esc(h.sleep)}г` : ''}${h.wodScore ? ` • ${esc(h.wodScore)}` : ''}</div>
@@ -2309,16 +2496,19 @@ function generateCoachReport() {
   }
   const curW = latestWeight(), st = computeWeightStats(), r = getRankInfo(state.xp);
   let txt = `📊 ЗВІТ АТЛЕТА 73 PRO (${todayStr()})\n`;
-  txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} | Локація: ${state.season === 'street' ? 'Вулиця+Дім (Турнік/Бруси)' : 'Суто дім'}\n`;
+  txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} (тиждень ${Math.min(blockWeek(), BLOCK_WEEKS + 1)}/${BLOCK_WEEKS}) | Цикл ${currentCycleNo()}${isDeload() ? ' (розвантажувальний)' : ''} | Локація: ${state.season === 'street' ? 'Вулиця+Дім (Турнік/Бруси)' : 'Суто дім'}\n`;
   txt += `Ранг: Рівень ${r.level} (${r.title}) | Серія: ${displayStreak()} дн.\n`;
   txt += `⚖️ Вага: ${curW.toFixed(1)} кг (середня 7д: ${st.avg7.toFixed(1)} кг${st.pace !== null ? `, темп ${st.pace >= 0 ? '+' : ''}${st.pace.toFixed(2)} кг/тиж` : ''}) → ціль ${state.goals.targetWeight} кг\n`;
   txt += `🥩 Харчування (${recentNutrKeys.length} дн. із записами): середнє ${avgKcal} ккал | Б ${avgP}г | Ж ${avgF}г (ліміт ${state.goals.f}г)\n`;
   if (fatOverDays || heavyMeals) txt += `⚠️ Жири: днів понад ліміт — ${fatOverDays}; прийомів >${MEAL_FAT_LIMIT}г жиру за раз — ${heavyMeals}\n`;
-  txt += `🩺 ЖКТ: Легко ${gi.ok} | Норм ${gi.mid} | Важкість ${gi.bad}\n\n`;
+  txt += `🩺 ЖКТ: Легко ${gi.ok} | Норм ${gi.mid} | Важкість ${gi.bad}\n`;
+  const sleeps = Object.keys(state.sleepLog).filter(d => d >= cutoffStr).map(d => Number(state.sleepLog[d]));
+  if (sleeps.length) txt += `😴 Сон (${sleeps.length} записів): середній ${(sleeps.reduce((a, b) => a + b, 0) / sleeps.length).toFixed(1)} год | ночей < ${LOW_SLEEP_H} год: ${sleeps.filter(x => x < LOW_SLEEP_H).length}\n`;
+  txt += `\n`;
   txt += `🏋️ ТРЕНУВАННЯ ЗА 7 ДНІВ (${recentWks.length}):\n`;
   if (!recentWks.length) txt += `• Поки без завершених тренувань.\n`;
   else recentWks.forEach(w => {
-    txt += `• ${w.date} — ${w.short || w.day} | Сетів: ${w.setsDone} | RPE: ${w.rpe} | Сон: ${w.sleep || '-'}г${w.wodScore ? ` | ${w.wodScore}` : ''}\n`;
+    txt += `• ${w.date} — ${w.short || w.day}${w.deload ? ' [deload]' : ''}${w.lowSleep ? ' [мало сну: −1 підхід]' : ''} | Сетів: ${w.setsDone} | RPE: ${w.rpe} | Сон: ${w.sleep || '-'}г${w.wodScore ? ` | ${w.wodScore}` : ''}\n`;
     if (w.exSummary && w.exSummary.length) txt += `  ${w.exSummary.join('; ')}\n`;
     if (w.progressionReady && w.progressionReady.length) txt += `  🔥 Готові до прогресії: ${w.progressionReady.join('; ')}\n`;
     if (w.note) txt += `  Нотатка: ${w.note}\n`;

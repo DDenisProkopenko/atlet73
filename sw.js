@@ -1,7 +1,7 @@
 // АТЛЕТ 73 — service worker
 // Сторінка (index.html): спочатку мережа → оновлення доходять одразу; без інтернету — з кешу.
 // Решта файлів (іконки, маніфест): спочатку кеш.
-const CACHE_NAME = 'atlet73-pro-v9';
+const CACHE_NAME = 'atlet73-pro-v10';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
