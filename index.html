@@ -424,6 +424,19 @@
     /* ===== Редизайн екрана тренування ===== */
     .today-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--accent-2); margin-bottom: 4px; }
     .today-title { font-size: 26px; font-weight: 900; line-height: 1.1; margin: 0; }
+    .warmup-card .card-sub { margin-top: 2px; }
+    .wu-list { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+    .wu-step { display: flex; gap: 10px; align-items: flex-start; padding: 7px 9px; border-radius: 10px; font-size: 13px; line-height: 1.4; background: var(--surface-2); border: 1px solid var(--border); }
+    .wu-step .wu-t { flex: 0 0 38px; font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .wu-step.cur { border-color: rgba(255,87,34,0.7); background: rgba(255,87,34,0.14); }
+    .wu-step.cur .wu-t { color: #ff8a50; }
+    .wu-step.done { opacity: 0.45; }
+    .wu-note { font-size: 12px; color: var(--muted); line-height: 1.45; margin-top: 9px; }
+    .wu-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .wu-actions .btn { flex: 1; }
+    .warmup-card.done { padding: 10px 13px; }
+    .rem-links { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .rem-links a { text-decoration: none; text-align: left; }
     .link-btn { background: none; border: 0; color: var(--sky); font-weight: 700; font-size: 12px; padding: 8px 0 0; cursor: pointer; font-family: inherit; }
     .day-picker { display: none; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
     .day-picker.open { display: block; }
@@ -532,6 +545,8 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>🔥 Розминка 4 хв</b> перед кожним тренуванням: окремо для верху й низу, таймер сам веде по кроках.<br>
+            • <b>🔔 Нагадування:</b> вкладка «Атлет» → обери час → «Додати в календар». Календар нагадає про тренування, зважування, ЖКТ і недільний звіт, навіть коли додаток закритий.<br>
             • <b>Крок ваги — +2,5 кг у руку</b> (найменші млинці): 12,5 → 15, у гирьових вправах далі гиря 16. Повтори між кроками — як і раніше, +1 щоразу.<br>
             • <b>Тільки силові й функціональні вправи:</b> прибрав усе борцівське (проходи, спроли, міст, шию). Замість цього — кор-кола на килимку (ведмежа хода, скелелази з бічною планкою, мертвий жук), фінішер «трапеція + хват + кор», у WOD — берпі.<br>
             • <b>Харчування стартує з 2 500 ккал</b> (білок 140 г, жири ≤ 50 г, вуглеводи 373 г). Якщо вага 2 тижні стоїть і ЖКТ спокійний — тренер запропонує +150 ккал.<br>
@@ -635,6 +650,7 @@
         <div class="rule"><div class="rule-ico">🏋️</div><div><b>Вага — коли дійшов до верху.</b> Зробив 15 у всіх підходах (і не «на межі») → <b>+2,5 кг</b> у кожну руку (один найменший млинець), і повтори знову з 12. Старт <b>12,5 кг</b> → 15 (гиря 16 — після 15). Далі вага вже не росте — тренер дає ускладнення.</div></div>
         <div class="rule"><div class="rule-ico">➕</div><div><b>Підходи.</b> Перший тиждень кожного етапу — на 1 підхід менше (втягуємось), далі повністю. Кожен 4-й цикл — легкий тиждень.</div></div>
         <div class="rule"><div class="rule-ico">🔒</div><div><b>Етапи — по черзі.</b> Етап = 3 тижні з одним набором вправ. Наступний відкривається, коли пройшов 3 тижні й зробив щонайменше 8 тренувань — тоді з'явиться кнопка «Перейти на Блок 2».</div></div>
+        <div class="rule"><div class="rule-ico">🔥</div><div><b>Спершу розминка — 4 хв.</b> Картка над вправами: тисни «▶ Почати», таймер сам веде по кроках. Перший підхід першої вправи — легкий.</div></div>
         <div class="rule"><div class="rule-ico">✅</div><div><b>Рахувати нічого не треба.</b> У кожній вправі вже стоїть, скільки робити сьогодні. Зробив підхід — тисни ✓. Вийшло менше — зменш число кнопкою −.</div></div>
       </details>
 
@@ -670,6 +686,9 @@
           </div>
           <div id="sleep-note" class="muted" style="margin-top:6px;line-height:1.4"></div>
         </div>
+
+        <!-- WARM-UP -->
+        <div id="warmup-container"></div>
 
         <!-- EXERCISES -->
         <div id="exercises-container"></div>
@@ -950,6 +969,22 @@
           <span class="tag green" id="badges-count">0 / 8</span>
         </div>
         <div class="badge-grid" id="badges-grid"></div>
+      </div>
+
+      <!-- REMINDERS -->
+      <div class="card" id="reminders-card">
+        <h3 class="card-title">🔔 Нагадування в календар телефона</h3>
+        <p class="card-sub" style="margin:4px 0 10px;line-height:1.45">Календар нагадає, навіть коли додаток закритий. Обери час (порожнє поле — без цього нагадування) і додай.</p>
+        <div class="form-grid" style="align-items:end">
+          <div class="field"><label>💪 Тренування / відновлення · щодня</label><input type="time" id="rem-train" /></div>
+          <div class="field"><label>⚖️ Зважування · пн, ср, сб</label><input type="time" id="rem-weigh" /></div>
+          <div class="field"><label>🩺 ЖКТ і калорії · щовечора</label><input type="time" id="rem-evening" /></div>
+          <div class="field"><label>📋 Звіт тренеру й бекап · неділя</label><input type="time" id="rem-report" /></div>
+        </div>
+        <button class="btn btn-primary mt-8" style="width:100%" onclick="downloadReminders()">📅 Додати в календар (iPhone та інші)</button>
+        <button class="btn btn-sm btn-secondary mt-8" style="width:100%" onclick="toggleGoogleReminders()">Google Календар (Android) — по одному</button>
+        <div id="rem-google" class="rem-links" style="display:none"></div>
+        <div class="muted" id="rem-status" style="margin-top:8px;line-height:1.45"></div>
       </div>
 
       <!-- SETTINGS & SEASON -->
@@ -1747,7 +1782,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 12;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.25-l';
+const APP_VERSION = '2026.12.25-m';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -1852,6 +1887,7 @@ function defaultState() {
     intensity: {},
     exLog: {},                // exId_mode_vX -> [{ d, w: [..], r: [..], light }] — динаміка по кожній вправі            // exId_mode_vX -> рівень ускладнення (індекс у драбині + 1)
     kcalLog: [],              // [{date, from, to}] — історія підняття калорій
+    reminders: { train: '18:00', weigh: '07:30', evening: '21:30', report: '20:00', addedAt: null }, // час нагадувань у календарі
     kcalSnoozeUntil: null
   };
 }
@@ -1942,6 +1978,7 @@ function migrateState(m, fromSchema) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
   if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
   if (!Array.isArray(m.kcalLog)) m.kcalLog = [];
+  m.reminders = Object.assign({}, def.reminders, m.reminders && typeof m.reminders === 'object' ? m.reminders : {});
   // журнал сну — тримаємо 60 днів
   Object.keys(m.sleepLog).forEach(d => { if (daysBetween(d, todayStr()) > 60) delete m.sleepLog[d]; });
   // прибрати старі чек-листи днів відновлення (> 14 днів)
@@ -2655,6 +2692,7 @@ function renderWorkout() {
   const wk = WORKOUTS[state.selectedDay];
   const sess = ensureSession(state.selectedDay);
   renderSleepCard();
+  renderWarmup();
   document.getElementById('wk-title').textContent = wk.short;
   const plan = planForToday();
   let kicker;
@@ -2902,7 +2940,7 @@ function finishWorkout() {
 
   state.history.unshift({
     date: t, day, short: wk.short, title: wk.title, block: BLOCKS[state.blockId].short, blockWeek: Math.min(blockWeek(), BLOCK_WEEKS + 1),
-    cycle: currentCycleNo(), deload, lowSleep,
+    cycle: currentCycleNo(), deload, lowSleep, warmup: !!sess.warmup,
     location: state.season, setsDone, totalVolume: Math.round(totalVol), wodScore, rpe, sleep, note, exSummary,
     progressionReady: readyNow
   });
@@ -2955,6 +2993,9 @@ function updateTimerUI() {
     dock.classList.add('work-phase');
   } else if (timerState.mode === 'AMRAP') {
     lbl.textContent = 'AMRAP WOD'; ext.textContent = `Раундів: ${timerState.amrapRounds}`; dock.classList.add('work-phase');
+  } else if (timerState.mode === 'WARMUP') {
+    lbl.textContent = `РОЗМИНКА ${timerState.step + 1}/${timerState.steps.length}`;
+    ext.textContent = timerState.steps[timerState.step].n; dock.classList.add('work-phase');
   } else if (timerState.mode === 'TABATA') {
     lbl.textContent = `ТАБАТА ${timerState.round}/${timerState.maxRounds}`;
     ext.textContent = timerState.phase === 'work' ? '🔥 РОБОТА!' : '😮‍💨 ПАУЗА';
@@ -2976,6 +3017,15 @@ function runTimerTick() {
     }
     left = Math.ceil((timerState.endAt - Date.now()) / 1000);
   }
+
+  // Розминка: крок закінчився → наступний (якщо телефон «спав» — кілька поспіль)
+  let wuChanged = false;
+  while (timerState.mode === 'WARMUP' && left <= 0) {
+    if (timerState.step >= timerState.steps.length - 1) { beep(1100, 0.35); finishWarmup(); return; }
+    timerState.step++; timerState.endAt += timerState.steps[timerState.step].s * 1000; wuChanged = true; if (!quiet) beep(980, 0.2);
+    left = Math.ceil((timerState.endAt - Date.now()) / 1000);
+  }
+  if (wuChanged) renderWarmup();
 
   if (left !== timerState.secsLeft) {
     if (left <= 3 && left > 0) beep(660, 0.08);
@@ -3012,7 +3062,168 @@ function toggleTimerPause() {
   else { timerState.endAt = Date.now() + timerState.remainMs; timerState.paused = false; }
   updateTimerUI();
 }
-function stopTimer() { clearInterval(timerState.interval); timerState.active = false; timerState.paused = false; releaseWakeLock(); updateTimerUI(); }
+function stopTimer() { const wu = timerState.mode === 'WARMUP'; clearInterval(timerState.interval); timerState.active = false; timerState.paused = false; releaseWakeLock(); updateTimerUI(); if (wu) renderWarmup(); }
+
+// ======================== РОЗМИНКА ========================
+// n — коротко (для таймера), t — що робити, s — секунд
+const WARMUPS = {
+  upper: { title: 'Розминка верху', focus: 'Плечі, лопатки, груди — щоб жими й тяги йшли легко і без болю.', steps: [
+    { n: 'Кола плечима', t: 'Кругові рухи плечима: 15 с вперед, 15 с назад.', s: 30 },
+    { n: 'Кішка-корова', t: 'Кішка-корова на килимку: спина повільно хвилею вгору-вниз.', s: 30 },
+    { n: '«Відкрита книга»', t: '«Відкрита книга»: лежачи на боці, коліна зігнуті — розкривай верхню руку назад, погляд за рукою. По 15 с на бік.', s: 30 },
+    { n: 'Розведення петлі', t: 'Розведення петлі перед грудьми прямими руками — 15 повторів, лопатки зводиш.', s: 40 },
+    { n: 'Ротація плеча', t: 'Зовнішня ротація плеча з петлею: лікоть притиснутий до боку — по 10 на руку.', s: 40 },
+    { n: 'Лопатки в упорі', t: 'Упор лежачи на прямих руках: зводь і розводь лопатки, руки не згинаєш — 10–12 разів.', s: 30 },
+    { n: 'Повільні віджимання', t: 'Повільні віджимання (можна з колін) — 8–10, 2 с вниз.', s: 30 }
+  ] },
+  lower: { title: 'Розминка низу', focus: 'Таз, коліна, поперек — щоб присіди, тяги й махи йшли легко і без болю.', steps: [
+    { n: 'Марш на місці', t: 'Марш на місці з високими колінами, руки працюють.', s: 30 },
+    { n: 'Кола тазом і колінами', t: 'Кругові рухи тазом 15 с, потім колінами 15 с.', s: 30 },
+    { n: 'Кішка-корова', t: 'Кішка-корова на килимку: спина повільно хвилею вгору-вниз.', s: 30 },
+    { n: 'Сідничний місток', t: 'Сідничний місток — 15 повторів з паузою 1 с угорі.', s: 40 },
+    { n: 'Нахили з рівною спиною', t: 'Нахили з рівною спиною: руки на поясі, таз назад, коліна м’які — 12 разів.', s: 30 },
+    { n: 'Глибокий присід', t: 'Глибокий присід: посидь унизу, ліктями розводь коліна, погойдайся з боку в бік.', s: 40 },
+    { n: 'Випади назад', t: 'Випади назад по черзі — по 5 на ногу, повільно.', s: 40 }
+  ] }
+};
+const WARMUP_NOTE = 'Перед першою вправою — 1 легкий підхід: половина ваги (або без ваги), 8–10 повторів. Його не відмічаємо.';
+function warmupFor(day) { return WARMUPS[day === 'UA' || day === 'UB' ? 'upper' : 'lower']; }
+function warmupSecs(w) { return w.steps.reduce((n, x) => n + x.s, 0); }
+function warmupRunning(day) { return timerState.active && timerState.mode === 'WARMUP' && timerState.day === day; }
+function renderWarmup() {
+  const box = document.getElementById('warmup-container');
+  const day = state.selectedDay;
+  if (!box) return;
+  if (!WORKOUTS[day]) { box.innerHTML = ''; return; }
+  const sess = state.activeSession[day] || {}, w = warmupFor(day), running = warmupRunning(day), cur = running ? timerState.step : -1;
+  if (sess.warmup && !running) {
+    box.innerHTML = `<div class="card warmup-card done"><div class="flex-between"><span style="font-size:13px">✅ <b>Розминка зроблена</b> · перший підхід — легкий</span><button class="link-btn" style="padding:0" onclick="startWarmup()">Ще раз</button></div></div>`;
+    return;
+  }
+  box.innerHTML = `<div class="card warmup-card">
+    <div class="flex-between"><h3 class="card-title">🔥 ${w.title} · ${Math.round(warmupSecs(w) / 60)} хв</h3>${running ? `<span class="tag">${cur + 1}/${w.steps.length}</span>` : ''}</div>
+    <div class="card-sub">${w.focus}</div>
+    <div class="wu-list">${w.steps.map((x, i) => `<div class="wu-step${i === cur ? ' cur' : ''}${i < cur ? ' done' : ''}"><span class="wu-t">${x.s} с</span><span>${esc(x.t)}</span></div>`).join('')}</div>
+    <div class="wu-note">💡 ${WARMUP_NOTE}</div>
+    <div class="wu-actions">${running
+      ? '<button class="btn btn-sm btn-secondary" onclick="skipWarmupStep()">⏭ Далі</button><button class="btn btn-sm btn-green" onclick="finishWarmup()">✓ Готово</button>'
+      : '<button class="btn btn-sm btn-primary" onclick="startWarmup()">▶ Почати з таймером</button><button class="btn btn-sm btn-secondary" onclick="finishWarmup()">✓ Вже розім&#39;явся</button>'}</div>
+  </div>`;
+}
+function startWarmup() {
+  const day = state.selectedDay;
+  if (!WORKOUTS[day]) return;
+  const w = warmupFor(day);
+  beep(960, 0.2);
+  timerState = { ...timerState, mode: 'WARMUP', day, steps: w.steps, step: 0, totalSecs: warmupSecs(w) };
+  startTimerCore(w.steps[0].s);
+  renderWarmup();
+}
+function skipWarmupStep() {
+  if (!timerState.active || timerState.mode !== 'WARMUP') return;
+  if (timerState.step >= timerState.steps.length - 1) { finishWarmup(); return; }
+  timerState.step++;
+  const secs = timerState.steps[timerState.step].s;
+  timerState.paused = false; timerState.endAt = Date.now() + secs * 1000; timerState.secsLeft = secs;
+  beep(980, 0.15); updateTimerUI(); renderWarmup();
+}
+function finishWarmup() {
+  const running = timerState.active && timerState.mode === 'WARMUP', day = running ? timerState.day : state.selectedDay;
+  if (running) { timerState.mode = ''; stopTimer(); }
+  if (!WORKOUTS[day]) return;
+  ensureSession(day).warmup = true;
+  saveState();
+  showToast('✅ Розминка є! Перший підхід — легкий, далі за планом');
+  renderWarmup();
+}
+
+// ======================== НАГАДУВАННЯ (календар телефона) ========================
+// Без сервера надійно нагадує лише календар: даємо .ics (iPhone / будь-який календар) і посилання Google Календаря
+const APP_URL = 'https://ddenisprokopenko.github.io/atlet73/';
+const REMINDERS = [
+  { id: 'train', title: '💪 Крок: тренування або відновлення', rule: 'FREQ=DAILY', desc: 'Відкрий «Крок за кроком» — там написано, що сьогодні: розминка → вправи → «Завершити». У день відпочинку — чек-лист відновлення.' },
+  { id: 'weigh', title: '⚖️ Крок: зважування', rule: 'FREQ=WEEKLY;BYDAY=MO,WE,SA', desc: 'Вранці натщесерце, після туалету → вкладка «Прогрес» → «Зберегти вагу».' },
+  { id: 'evening', title: '🩺 Крок: ЖКТ і калорії', rule: 'FREQ=DAILY', desc: 'Відміть самопочуття ЖКТ, перевір калорії й жири за день. Магній — перед сном.' },
+  { id: 'report', title: '📋 Крок: звіт тренеру й бекап', rule: 'FREQ=WEEKLY;BYDAY=SU', desc: 'Атлет → «Скопіювати звіт за 7 днів» → надішли тренеру. Потім «Експорт JSON».' }
+];
+function reminderList() {
+  const r = state.reminders || {};
+  return REMINDERS.filter(x => /^\d{2}:\d{2}$/.test(r[x.id] || '')).map(x => ({ ...x, time: r[x.id], desc: `${x.desc}\n${APP_URL}` }));
+}
+// перша дата: сьогодні або найближчий день із правила (DTSTART має збігатися з BYDAY)
+function reminderStart(x, from = new Date()) {
+  const codes = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], days = (/BYDAY=([A-Z,]+)/.exec(x.rule) || [])[1];
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  for (let i = 0; i < 7 && days && !days.split(',').includes(codes[d.getDay()]); i++) d.setDate(d.getDate() + 1);
+  const [h, m] = x.time.split(':').map(Number);
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+function icsStamp(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`; }
+function icsEscape(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+// рядки .ics — не довші за 75 байт (UTF-8), продовження з пробілу
+function icsFold(line) {
+  const enc = new TextEncoder(), out = [];
+  let cur = '', bytes = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (bytes + b > 73) { out.push(cur); cur = ' '; bytes = 1; }
+    cur += ch; bytes += b;
+  }
+  out.push(cur);
+  return out.join('\r\n');
+}
+function buildIcs(from = new Date()) {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Krok za krokom//UA', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Крок за кроком'];
+  reminderList().forEach(x => {
+    const st = reminderStart(x, from), en = new Date(st.getTime() + 15 * 60000);
+    L.push('BEGIN:VEVENT', `UID:krok-${x.id}@ddenisprokopenko.github.io`, `DTSTAMP:${stamp}`, `DTSTART:${icsStamp(st)}`, `DTEND:${icsStamp(en)}`,
+      `RRULE:${x.rule}`, `SUMMARY:${icsEscape(x.title)}`, `DESCRIPTION:${icsEscape(x.desc)}`, `URL:${APP_URL}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEscape(x.title)}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+function googleReminderLink(x, from = new Date()) {
+  const st = reminderStart(x, from), en = new Date(st.getTime() + 15 * 60000);
+  const p = new URLSearchParams({ action: 'TEMPLATE', text: x.title, details: x.desc, dates: `${icsStamp(st)}/${icsStamp(en)}`, recur: 'RRULE:' + x.rule });
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone; if (tz) p.set('ctz', tz); } catch {}
+  return 'https://calendar.google.com/calendar/render?' + p.toString();
+}
+function readReminderInputs() {
+  REMINDERS.forEach(x => { const el = document.getElementById('rem-' + x.id); if (el) state.reminders[x.id] = el.value || ''; });
+  saveState();
+}
+function renderReminders() {
+  REMINDERS.forEach(x => { const el = document.getElementById('rem-' + x.id); if (el && document.activeElement !== el) el.value = state.reminders[x.id] || ''; });
+  const st = document.getElementById('rem-status');
+  if (st) st.textContent = state.reminders.addedAt
+    ? `Додано ${state.reminders.addedAt}. Змінив час — додай файл ще раз: у календарі iPhone події оновляться, у Google спершу видали старі.`
+    : 'Ще не додано. Після кнопки відкрий файл — календар запропонує «Додати все».';
+}
+function downloadReminders() {
+  readReminderInputs();
+  const list = reminderList();
+  if (!list.length) { showToast('Вкажи час хоча б для одного нагадування', '#f59e0b'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buildIcs()], { type: 'text/calendar;charset=utf-8' }));
+  a.download = 'krok-nagaduvannya.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  state.reminders.addedAt = todayStr(); saveState(); renderReminders();
+  showToast(`📅 ${list.length} ${plural(list.length, 'нагадування', 'нагадування', 'нагадувань')} — відкрий файл і додай у календар`);
+}
+function toggleGoogleReminders() {
+  readReminderInputs();
+  const box = document.getElementById('rem-google'), list = reminderList();
+  if (box.style.display !== 'none' && box.dataset.sig === JSON.stringify(state.reminders)) { box.style.display = 'none'; return; }
+  box.dataset.sig = JSON.stringify(state.reminders);
+  box.innerHTML = list.length
+    ? list.map(x => `<a class="btn btn-xs btn-ghost" href="${esc(googleReminderLink(x))}" target="_blank" rel="noopener" onclick="state.reminders.addedAt = todayStr(); saveState(); renderReminders()">➕ ${esc(x.title.replace('Крок: ', ''))} · ${x.time}</a>`).join('') + '<div class="muted">Кожне посилання відкриє Google Календар — натисни «Зберегти».</div>'
+    : '<div class="muted">Вкажи час хоча б для одного нагадування.</div>';
+  box.style.display = 'flex';
+}
 
 // ======================== NUTRITION TAB ========================
 function getDayNutr(dateKey = nutrDate) {
@@ -3418,6 +3629,7 @@ function editPR(idx) {
 
 // ======================== PROFILE & COACH REPORT ========================
 function renderProfile() {
+  renderReminders();
   const r = getRankInfo(state.xp);
   document.getElementById('prof-rank-title').textContent = `Рівень ${r.level} • ${r.title}`;
   document.getElementById('prof-xp-total').textContent = `${state.xp} XP`;
@@ -3500,7 +3712,7 @@ function generateCoachReport() {
   txt += `🏋️ ТРЕНУВАННЯ ЗА 7 ДНІВ (${recentWks.length}):\n`;
   if (!recentWks.length) txt += `• Поки без завершених тренувань.\n`;
   else recentWks.forEach(w => {
-    txt += `• ${w.date} — ${w.short || w.day}${w.deload ? ' [deload]' : ''}${w.lowSleep ? ' [мало сну: −1 підхід]' : ''} | Сетів: ${w.setsDone} | RPE: ${w.rpe} | Сон: ${w.sleep || '-'}г${w.wodScore ? ` | ${w.wodScore}` : ''}\n`;
+    txt += `• ${w.date} — ${w.short || w.day}${w.deload ? ' [deload]' : ''}${w.lowSleep ? ' [мало сну: −1 підхід]' : ''}${w.warmup === false ? ' [без розминки]' : ''} | Сетів: ${w.setsDone} | RPE: ${w.rpe} | Сон: ${w.sleep || '-'}г${w.wodScore ? ` | ${w.wodScore}` : ''}\n`;
     if (w.exSummary && w.exSummary.length) txt += `  ${w.exSummary.join('; ')}\n`;
     if (w.progressionReady && w.progressionReady.length) txt += `  🔥 Готові до прогресії: ${w.progressionReady.join('; ')}\n`;
     if (w.note) txt += `  Нотатка: ${w.note}\n`;
@@ -3548,7 +3760,7 @@ async function exportBackup() {
   try {
     const file = new File([json], fileName, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-      await navigator.share({ files: [file], title: 'АТЛЕТ 73 — резервна копія' });
+      await navigator.share({ files: [file], title: 'Крок за кроком — резервна копія' });
       markDone(); showToast('💾 Резервну копію збережено!'); return;
     }
   } catch (err) { if (err && err.name === 'AbortError') return; }

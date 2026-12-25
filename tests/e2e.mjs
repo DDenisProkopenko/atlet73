@@ -493,6 +493,33 @@ try {
   check('міграція: підняті калорії не чіпає; 2×13,75 → 2×12,5; 13,75 → 12,5, гиря 16 лишається', s.kcal === 2700 && s.row === 25 && s.kb === '12.5,16' && s.dk === 2500 && s.dc === 373, JSON.stringify(s));
   s = await js(`nutrDate = todayStr(); switchTab('nutrition'); return document.getElementById('nutr-kcal-goal').textContent`);
   check('вкладка «Харчування»: ціль з налаштувань', s.trim() === '/ ' + await js('return state.goals.kcal'), s);
+
+  section('24. Розминка і нагадування');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const c = document.querySelector('#warmup-container .warmup-card'); return { title: c.querySelector('.card-title').textContent, n: c.querySelectorAll('.wu-step').length, before: document.getElementById('warmup-container').compareDocumentPosition(document.getElementById('exercises-container')) & 4 }`);
+  check('Верх: картка «Розминка верху · 4 хв» над вправами, 7 кроків', s.title.includes('Розминка верху · 4 хв') && s.n === 7 && s.before, JSON.stringify(s));
+  s = await js(`startWarmup(); const a = { mode: timerState.mode, lbl: document.getElementById('timer-mode-lbl').textContent, ext: document.getElementById('timer-extra').textContent, cur: document.querySelector('.wu-step.cur .wu-t').textContent };
+    skipWarmupStep(); a.step = timerState.step; a.cur2 = [...document.querySelectorAll('.wu-step')].findIndex(x => x.classList.contains('cur'));
+    timerState.endAt = Date.now() - 100; runTimerTick(); a.auto = timerState.step; return a`);
+  check('таймер розминки: «РОЗМИНКА 1/7», назва кроку, «Далі» і автоперехід', s.mode === 'WARMUP' && s.lbl === 'РОЗМИНКА 1/7' && s.ext === 'Кола плечима' && s.step === 1 && s.cur2 === 1 && s.auto === 2, JSON.stringify(s));
+  s = await js(`timerState.step = timerState.steps.length - 1; timerState.endAt = Date.now() - 100; runTimerTick();
+    return { active: timerState.active, done: state.activeSession.UA.warmup, txt: document.getElementById('warmup-container').textContent }`);
+  check('останній крок → розминка зроблена, таймер вимкнено', !s.active && s.done === true && s.txt.includes('Розминка зроблена'), JSON.stringify(s));
+  s = await js(`${tickAll('UA')} ${setRpe(8)} finishWorkout(); return { wu: state.history[0].warmup, rep: generateCoachReport().includes('[без розминки]') }`);
+  check('розминка записана в історію, у звіті без позначки', s.wu === true && !s.rep, JSON.stringify(s));
+  await js(fresh + `state.season = 'home'; selectDay('LB');`);
+  s = await js(`const t = document.querySelector('#warmup-container .card-title').textContent; finishWarmup(); return { t, done: state.activeSession.LB.warmup, timer: timerState.active }`);
+  check('Низ: «Розминка низу»; «Вже розім’явся» без таймера', s.t.includes('Розминка низу') && s.done === true && !s.timer, JSON.stringify(s));
+  s = await js(`const ics = buildIcs(new Date(2026, 11, 25, 10, 0)); const lines = ics.split('\\r\\n');
+    return { ev: (ics.match(/BEGIN:VEVENT/g) || []).length, weigh: ics.includes('RRULE:FREQ=WEEKLY;BYDAY=MO,WE,SA'), start: /DTSTART:20261226T073000/.test(ics), daily: ics.includes('DTSTART:20261225T180000'), sun: ics.includes('DTSTART:20261227T200000'),
+      maxLen: Math.max(...lines.map(l => new TextEncoder().encode(l).length)), alarm: (ics.match(/TRIGGER:PT0M/g) || []).length, crlf: !/[^\\r]\\n/.test(ics) }`);
+  check('.ics: 4 події, повтори, DTSTART у правильні дні, рядки ≤ 75 байт, нагадування', s.ev === 4 && s.weigh && s.start && s.daily && s.sun && s.maxLen <= 75 && s.alarm === 4 && s.crlf, JSON.stringify(s));
+  s = await js(`switchTab('profile'); const el = document.getElementById('rem-weigh'); const v0 = document.getElementById('rem-train').value; el.value = ''; readReminderInputs();
+    const n = reminderList().length; const link = googleReminderLink(reminderList()[0], new Date(2026, 11, 25, 10, 0)); state.reminders.weigh = '07:30';
+    return { v0, n, link: decodeURIComponent(link) }`);
+  check('порожнє поле — без нагадування; Google-посилання з повтором', s.v0 === '18:00' && s.n === 3 && s.link.includes('recur=RRULE:FREQ=DAILY') && s.link.includes('dates=20261225T180000/20261225T181500'), JSON.stringify(s).slice(0, 300));
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, reminders: undefined }), 12); return m.reminders`);
+  check('міграція: нагадування за замовчуванням', s && s.train === '18:00' && s.report === '20:00', JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
