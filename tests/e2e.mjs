@@ -1,4 +1,4 @@
-// АТЛЕТ 73 — наскрізні тести у справжньому (headless) Chrome.
+// «Крок за кроком» — наскрізні тести у справжньому (headless) Chrome.
 // Без залежностей: потрібні лише Node 22+ і встановлений Chrome/Chromium.
 //   node tests/e2e.mjs                 (Chrome шукається автоматично)
 //   CHROME_PATH=/usr/bin/google-chrome node tests/e2e.mjs

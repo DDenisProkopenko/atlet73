@@ -6,11 +6,11 @@
   <meta name="theme-color" content="#07090e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="АТЛЕТ 73" />
+  <meta name="apple-mobile-web-app-title" content="Крок" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon-180.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5722'/%3E%3Cstop offset='1' stop-color='%23ff9100'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2307090e'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ctext x='50' y='66' font-family='Arial' font-weight='900' font-size='48' fill='url(%23g)' text-anchor='middle'%3E73%3C/text%3E%3C/svg%3E" />
-  <title>АТЛЕТ 73 PRO — Борець × Кросфітер</title>
+  <title>Крок за кроком — тренування і харчування</title>
   <style>
     :root {
       --bg: #07090e;
@@ -77,7 +77,7 @@
       flex-shrink: 0;
     }
     .brand-info { min-width: 0; line-height: 1.18; }
-    .brand-title { font-weight: 900; font-size: 14.5px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 5px; }
+    .brand-title { font-weight: 900; font-size: 14.5px; letter-spacing: 0.3px; display: flex; align-items: center; gap: 5px; white-space: nowrap; }
     .pro-chip { font-size: 9px; padding: 2px 5px; border-radius: 5px; background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
     .brand-rank { font-size: 10.5px; color: var(--accent-2); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
@@ -481,9 +481,9 @@
     <div class="topbar-inner">
       <div class="topbar-row">
         <div class="brand">
-          <div class="logo-badge">73</div>
+          <div class="logo-badge"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17h4v-4h4V9h4V5"/><path d="M14 6.5 16 4.5l2 2"/></svg></div>
           <div class="brand-info">
-            <div class="brand-title">АТЛЕТ 73 <span class="pro-chip">PRO</span></div>
+            <div class="brand-title">Крок за кроком</div>
             <div class="brand-rank" id="hdr-rank">Рівень 1 • Атлет • Повернення</div>
           </div>
         </div>
@@ -521,7 +521,7 @@
     <div class="modal-sheet">
       <div class="flex-between" style="margin-bottom:12px">
         <div>
-          <h3 class="card-title">📖 Гід «АТЛЕТ 73 PRO»</h3>
+          <h3 class="card-title">📖 Гід «Крок за кроком»</h3>
           <div class="card-sub">Система для досвідченого атлета (11 років стажу)</div>
         </div>
         <button class="btn btn-xs btn-secondary" onclick="closeGuide()">✕</button>
@@ -532,6 +532,7 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>Нова назва — «Крок за кроком»</b> і нова іконка: сходинки вгору. Бо так ми й прогресуємо — по кроку.<br>
             • <b>Новий екран тренування:</b> зверху — що сьогодні, у кожній вправі — одна ціль і «шлях»: 12 › 13 › 14 › 15 › +1,25 кг. Повтори — кнопками − / +.<br>
             • <b>Вага з 12,5 кг:</b> гантелі й навіть гирьові вправи стартують з 12,5 кг (гантель замість гирі), далі 13,75 → 15 → гиря 16. Коли додавати — підкаже тренер.<br>
             • <b>Підходи:</b> перший тиждень етапу — на 1 менше, далі повністю. Усі правила — у блоці «📈 Як ростимуть вага, повтори й підходи».<br>
@@ -987,7 +988,7 @@
           <button class="btn btn-sm btn-secondary" style="flex:1" onclick="document.getElementById('import-file').click()">⬆️ Імпорт JSON</button>
           <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
         </div>
-        <button class="btn btn-sm btn-ghost mt-8" style="width:100%" onclick="openGuide()">📖 Відкрити гід «АТЛЕТ 73 PRO»</button>
+        <button class="btn btn-sm btn-ghost mt-8" style="width:100%" onclick="openGuide()">📖 Відкрити гід «Крок за кроком»</button>
         <div class="card-sub" style="text-align:center;margin-top:10px">Версія додатка: <b id="app-version-lbl"></b></div>
       </div>
     </section>
@@ -1744,7 +1745,7 @@ const DEFAULT_PRS = [
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 10;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 1.25; // гантелі: старт, стеля, крок (кг на одну гантель)
-const APP_VERSION = '2026.12.25-i';
+const APP_VERSION = '2026.12.25-j';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний

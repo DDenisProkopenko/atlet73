@@ -1,7 +1,7 @@
 {
-  "name": "АТЛЕТ 73 — Трекер Борця і Кросфітера",
-  "short_name": "АТЛЕТ 73",
-  "description": "Персональний трекер тренувань (вулиця + дім), щадного харчування №5п на 2550 ккал та прогресу 68 → 73 кг",
+  "name": "Крок за кроком — тренування і харчування",
+  "short_name": "Крок",
+  "description": "Персональний тренер у телефоні: що, коли і скільки робити — вага, повтори й підходи ростуть крок за кроком. Плюс щадне харчування №5п.",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
@@ -11,7 +11,17 @@
   "orientation": "portrait",
   "lang": "uk",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }
