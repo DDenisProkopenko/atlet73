@@ -551,6 +551,7 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>Один прогрес на вправу:</b> тяга гантелей, жими, увесь «Низ» — та сама історія й ті самі ваги, вдома ти чи після майданчика. Перемикання місця скидає лише ті вправи, що справді змінюються.<br>
             • <b>🏠 / 🌳 Де тренуєшся сьогодні</b> — тепер видно одразу в картці «Сьогодні»: один дотик, і вправи підлаштуються (турнік і бруси або все вдома).<br>
             • <b>🔥 Розминка 4 хв</b> перед кожним тренуванням: окремо для верху й низу, таймер сам веде по кроках.<br>
             • <b>🔔 Нагадування:</b> вкладка «Атлет» → обери час → «Додати в календар». Календар нагадає про тренування, зважування, ЖКТ і недільний звіт, навіть коли додаток закритий.<br>
@@ -1786,9 +1787,9 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 
 // ======================== STATE MANAGEMENT ========================
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
-const SCHEMA = 12;
+const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.25-n';
+const APP_VERSION = '2026.12.25-o';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -1980,7 +1981,36 @@ function migrateState(m, fromSchema) {
       ls.forEach(x => { if (x && typeof x.w === 'number') x.w = snap(x.w, wp.impl, wp.cap); });
     });
   }
-  m.schema = 12;
+  if (m.schema < 13) {
+    const lastD = k => { const l = m.exLog[k]; return Array.isArray(l) && l.length ? String(l[l.length - 1].d || '') : ''; };
+    Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => {
+      const pairs = [];
+      if (!ex.streetVariants) ex.variants.forEach((v, i) => pairs.push([`${ex.id}_street_v${i}`, `${ex.id}_home_v${i}`]));
+      else ex.streetVariants.forEach((v, i) => { const hi = ex.variants.findIndex(h => h.name === homeName(v.name)); if (hi >= 0) pairs.push([`${ex.id}_street_v${i}`, `${ex.id}_home_v${hi}`]); });
+      pairs.forEach(([sk, hk]) => {
+        const has = [m.lastSets, m.exLog, m.intensity, m.overloadFlags, m.overloadStreak, m.lastPerformed].some(o => o && sk in o);
+        if (!has) return;
+        const streetNewer = !(hk in m.lastSets) || lastD(sk) > lastD(hk);
+        if (Array.isArray(m.exLog[sk])) {
+          const byD = {};
+          [...(m.exLog[hk] || []), ...m.exLog[sk]].forEach(x => { byD[x.d] = x; });
+          m.exLog[hk] = Object.values(byD).sort((a, b) => String(a.d).localeCompare(String(b.d))).slice(-40);
+        }
+        ['lastSets', 'overloadFlags', 'overloadStreak', 'lastPerformed'].forEach(fk => {
+          const o = m[fk]; if (!o) return;
+          if (streetNewer) { if (sk in o) o[hk] = o[sk]; else delete o[hk]; }
+          delete o[sk];
+        });
+        m.intensity[hk] = Math.max(m.intensity[hk] || 0, m.intensity[sk] || 0);
+        if (!m.intensity[hk]) delete m.intensity[hk];
+        delete m.intensity[sk]; delete m.exLog[sk];
+      });
+      // вибір варіації для вправ без вуличного варіанту — один на обидва місця
+      const sv = 'street_' + ex.id, hv = 'home_' + ex.id;
+      if (!ex.streetVariants && sv in m.variantChoice) { if (!(hv in m.variantChoice)) m.variantChoice[hv] = m.variantChoice[sv]; delete m.variantChoice[sv]; }
+    }));
+  }
+  m.schema = 13;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
   if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
   if (!Array.isArray(m.kcalLog)) m.kcalLog = [];
@@ -2110,18 +2140,24 @@ function switchTab(tab) {
 }
 
 // ======================== WORKOUT LOGIC ========================
+// 'street' лише для вправ, які справді мають вуличний варіант; решта — ті самі, що й удома
+function locModeFor(ex) { return state.season === 'street' && ex.streetVariants ? 'street' : 'home'; }
+function homeName(name) { return String(name || '').replace(/\s*\(вдома\)\s*$/, ''); }
 function getVariantsPool(ex) {
-  return (state.season === 'street' && ex.streetVariants) ? ex.streetVariants : ex.variants;
+  return locModeFor(ex) === 'street' ? ex.streetVariants : ex.variants;
 }
 
 function getActiveVariant(ex) {
-  const pool = getVariantsPool(ex);
-  const vKey = state.season + '_' + ex.id;
+  const mode = locModeFor(ex), pool = getVariantsPool(ex);
+  const vKey = mode + '_' + ex.id;
   const vIdx = state.variantChoice[vKey] !== undefined ? state.variantChoice[vKey] : (state.blockId % pool.length);
-  return { vIdx, mode: state.season, poolLen: pool.length, ...pool[vIdx] };
+  // «(вдома)» у вуличному списку — та сама вправа, що й удома: спільна історія і прогрес
+  let pk = null;
+  if (mode === 'street') { const hi = ex.variants.findIndex(h => h.name === homeName(pool[vIdx].name)); if (hi >= 0) pk = `${ex.id}_home_v${hi}`; }
+  return { vIdx, mode, poolLen: pool.length, ...pool[vIdx], pk };
 }
 
-function varKey(ex, v) { return `${ex.id}_${v.mode}_v${v.vIdx}`; }
+function varKey(ex, v) { return v.pk || `${ex.id}_${v.mode}_v${v.vIdx}`; }
 
 // ======================== ТРЕНЕР: що робити сьогодні ========================
 // Режим цілі: first — перший раз (низ діапазону); bump — минулий раз +1 повтор (до стелі);
@@ -2300,9 +2336,19 @@ function renderLocCard(wk) {
 }
 function setLocationMode(mode) {
   if (state.season === mode) return;
-  if (!confirmDiscard('Зміна локації')) return;
+  const all = Object.keys(WORKOUTS).flatMap(d => WORKOUTS[d].exercises.map(ex => [d, ex]));
+  const before = new Map(all.map(([, ex]) => [ex.id, varKey(ex, getActiveVariant(ex))]));
+  const old = state.season;
   state.season = mode;
-  clearWorkoutSessions();
+  const changed = all.filter(([, ex]) => varKey(ex, getActiveVariant(ex)) !== before.get(ex.id));
+  const lost = changed.reduce((n, [d, ex]) => { const a = state.activeSession[d] && state.activeSession[d].ex && state.activeSession[d].ex[ex.id]; return n + (Array.isArray(a) ? a.filter(x => x.done).length : 0); }, 0);
+  if (lost && !confirm(`Зміна місця скине ${lost} вже відмічених підходів у вправах, які вдома й на майданчику різні. Решта вправ не зміниться.\n\nПродовжити?`)) { state.season = old; return; }
+  changed.forEach(([d, ex]) => {
+    const sess = state.activeSession[d];
+    if (!sess || !sess.ex || !sess.ex[ex.id]) return;
+    const fresh = buildSets(ex, getActiveVariant(ex));
+    sess.ex[ex.id] = sess.volMode ? fresh.slice(0, plannedSets(ex)) : fresh;
+  });
   saveState();
   showToast(mode === 'street' ? '🌳 Сьогодні: турнік і бруси + дім' : '🏠 Сьогодні: тільки вдома', mode === 'street' ? '#10b981' : '#0284c7');
   renderWorkout();
@@ -2316,7 +2362,7 @@ function swapVariant(exId) {
   const doneHere = (sess.ex[exId] || []).filter(s => s.done).length;
   if (doneHere && !confirm(`У цій вправі вже відмічено ${doneHere} підх. Змінити варіацію і скинути їх?`)) return;
   const pool = getVariantsPool(ex);
-  const vKey = state.season + '_' + exId;
+  const vKey = locModeFor(ex) + '_' + exId;
   const cur = state.variantChoice[vKey] !== undefined ? state.variantChoice[vKey] : (state.blockId % pool.length);
   const next = (cur + 1) % pool.length;
   state.variantChoice[vKey] = next;

@@ -104,7 +104,7 @@ try {
     blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'], kcal: state.goals.kcal, carb: state.goals.c }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 12, XP збережено, ціль 2550 → 2500', s.schema === 12 && s.xp === 420 && s.kcal === 2500 && s.carb === 373, JSON.stringify(s));
+  check('schema = 13, XP збережено, ціль 2550 → 2500', s.schema === 13 && s.xp === 420 && s.kcal === 2500 && s.carb === 373, JSON.stringify(s));
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -146,11 +146,15 @@ try {
   check('верх діапазону → прогресія (діапазонні + фіксована 2-й раз)', s.ready === s.ranged + 1, JSON.stringify(s));
 
   section('4. Захист від втрати даних');
-  s = await js(`window.confirm = () => false; selectDay('LA'); ensureSession('LA'); toggleSetDone('la1', 0);
-    setLocationMode(state.season === 'home' ? 'street' : 'home'); return { b: state.blockId, n: countDoneSets(), season: state.season };`);
-  check('скасована зміна локації зберігає підходи', s.b === 0 && s.n === 1, JSON.stringify(s));
-  s = await js(`window.confirm = () => true; const before = state.season; setLocationMode(before === 'home' ? 'street' : 'home'); return { changed: state.season !== before, n: countDoneSets() }`);
-  check('підтверджена зміна локації скидає', s.changed && s.n === 0, JSON.stringify(s));
+  s = await js(`let asked = 0; window.confirm = () => { asked++; return false; }; selectDay('LA'); ensureSession('LA'); toggleSetDone('la1', 0); stopTimer();
+    const before = state.season; setLocationMode(before === 'home' ? 'street' : 'home'); return { asked, n: countDoneSets(), changed: state.season !== before };`);
+  check('Низ A: зміна місця не питає і не скидає (вправи ті самі)', s.asked === 0 && s.n === 1 && s.changed, JSON.stringify(s));
+  s = await js(`state.season = 'home'; selectDay('UA'); ensureSession('UA'); toggleSetDone('ua1', 0); toggleSetDone('ua3', 0); stopTimer();
+    window.confirm = () => false; setLocationMode('street'); const a = { season: state.season, n: countDoneSets('UA') };
+    window.confirm = () => true; setLocationMode('street');
+    return { ...a, season2: state.season, ua1: state.activeSession.UA.ex.ua1.filter(x => x.done).length, ua3: state.activeSession.UA.ex.ua3.filter(x => x.done).length }`);
+  check('Верх A: скасував — нічого не змінилось', s.season === 'home' && s.n === 2, JSON.stringify(s));
+  check('підтвердив — скинуто лише тягу (стала підтягуваннями), тяга гантелей лишилась', s.season2 === 'street' && s.ua1 === 0 && s.ua3 === 1, JSON.stringify(s));
 
   // =====================================================================
   section('5. Тиждень блоку і перехід на наступний');
@@ -343,7 +347,7 @@ try {
   check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
-  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 12, JSON.stringify(s));
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 13, JSON.stringify(s));
 
   section('17. Техніка виконання');
   s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
@@ -413,7 +417,7 @@ try {
       lastSets: { ua3_home_v2: [{ w: 30, r: 12 }, { w: 30, r: 12 }], ua3_home_v0: [{ w: 20, r: 10 }], ua5_home_v0: [{ w: 10, r: 15 }] },
       activeSession: { UA: { ex: { ua3: [{ w: 30, r: 12, done: false }, { w: 30, r: 12, done: true }] } } } }), 8);
     return { row: m.lastSets.ua3_home_v2.map(x => x.w).join(','), manual: m.lastSets.ua3_home_v0[0].w, lat: m.lastSets.ua5_home_v0[0].w, sess: m.activeSession.UA.ex.ua3.map(x => x.w).join(','), schema: m.schema }`);
-  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 12, JSON.stringify(s));
+  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 13, JSON.stringify(s));
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; ensureSession('UA'); ${tickAll('UA')} ${setRpe(8)} finishWorkout();
     const k = varKey(WORKOUTS.UA.exercises[2], getActiveVariant(WORKOUTS.UA.exercises[2])); switchTab('progress');
@@ -533,6 +537,24 @@ try {
   check('Низ B: зміниться лише WOD', s.includes('лише WOD'), s);
   s = await js(`selectDay('REST'); return document.getElementById('loc-card').innerHTML`);
   check('день відпочинку — без перемикача', s === '', s);
+
+  section('26. Один прогрес на вправу — вдома чи на майданчику');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`state.variantChoice['home_ua3'] = 2; const ex = WORKOUTS.UA.exercises[2], k = varKey(ex, getActiveVariant(ex)); state.lastSets[k] = [13, 13, 13, 13].map(r => ({ w: 25, r }));
+    state.season = 'street'; delete state.activeSession.UA; renderWorkout(); const k2 = varKey(ex, getActiveVariant(ex));
+    return { k, k2, reps: state.activeSession.UA.ex.ua3.map(x => x.r).join(','), w: state.activeSession.UA.ex.ua3[0].w }`);
+  check('тяга гантелей після майданчика: той самий ключ, тренер веде далі (13 → 14)', s.k === s.k2 && s.reps.startsWith('14') && s.w === 25, JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[1]; state.variantChoice['street_ua2'] = 2; const v = getActiveVariant(ex); return { name: v.name, key: varKey(ex, v) }`);
+  check('«(вдома)» у вуличному списку = та сама вправа, що й удома', s.key === 'ua2_home_v0', JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; state.variantChoice['street_ua1'] = 0; return varKey(ex, getActiveVariant(ex))`);
+  check('підтягування — окрема історія (ua1_street_v0)', s === 'ua1_street_v0', s);
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, season: 'street', variantChoice: { street_la1: 1 },
+      lastSets: { ua3_home_v2: [{ w: 25, r: 12 }], ua3_street_v2: [{ w: 25, r: 14 }], ua2_street_v2: [{ w: 0, r: 11 }], ua1_street_v0: [{ w: 0, r: 8 }] },
+      exLog: { ua3_home_v2: [{ d: '2026-12-01', w: [25], r: [12] }], ua3_street_v2: [{ d: '2026-12-10', w: [25], r: [14] }] },
+      intensity: { la3_street_v0: 1 }, overloadFlags: { ua3_street_v2: true } }), 12);
+    return { row: m.lastSets.ua3_home_v2[0].r, gone: !('ua3_street_v2' in m.lastSets), log: m.exLog.ua3_home_v2.map(x => x.d).join(','), push: m.lastSets.ua2_home_v0 && m.lastSets.ua2_home_v0[0].r,
+      pull: m.lastSets.ua1_street_v0[0].r, int: m.intensity.la3_home_v0, flag: m.overloadFlags.ua3_home_v2, vc: m.variantChoice.home_la1, schema: m.schema }`);
+  check('міграція: розділена історія зведена (новіша перемагає), підтягування не чіпає', s.row === 14 && s.gone && s.log === '2026-12-01,2026-12-10' && s.push === 11 && s.pull === 8 && s.int === 1 && s.flag === true && s.vc === 1 && s.schema === 13, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
