@@ -104,7 +104,7 @@ try {
     blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 10, XP збережено', s.schema === 10 && s.xp === 420);
+  check('schema = 11, XP збережено', s.schema === 11 && s.xp === 420);
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -343,7 +343,7 @@ try {
   check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
-  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 10, JSON.stringify(s));
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 11, JSON.stringify(s));
 
   section('17. Техніка виконання');
   s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
@@ -413,7 +413,7 @@ try {
       lastSets: { ua3_home_v2: [{ w: 30, r: 12 }, { w: 30, r: 12 }], ua3_home_v0: [{ w: 20, r: 10 }], ua5_home_v0: [{ w: 10, r: 15 }] },
       activeSession: { UA: { ex: { ua3: [{ w: 30, r: 12, done: false }, { w: 30, r: 12, done: true }] } } } }), 8);
     return { row: m.lastSets.ua3_home_v2.map(x => x.w).join(','), manual: m.lastSets.ua3_home_v0[0].w, lat: m.lastSets.ua5_home_v0[0].w, sess: m.activeSession.UA.ex.ua3.map(x => x.w).join(','), schema: m.schema }`);
-  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 10, JSON.stringify(s));
+  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 11, JSON.stringify(s));
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; ensureSession('UA'); ${tickAll('UA')} ${setRpe(8)} finishWorkout();
     const k = varKey(WORKOUTS.UA.exercises[2], getActiveVariant(WORKOUTS.UA.exercises[2])); switchTab('progress');
@@ -460,6 +460,23 @@ try {
   check('«Як пройшло?» → кнопка «Нормально» ставить RPE 8', s.v === '8' && s.active === '8' && s.touched, JSON.stringify(s));
   s = await js(`const p = document.getElementById('day-picker'); const before = p.classList.contains('open'); toggleDayPicker(); return { before, after: p.classList.contains('open'), title: document.getElementById('wk-title').textContent }`);
   check('вибір дня/місця схований під кнопкою; заголовок — просто «Верх A»', !s.before && s.after && s.title === 'Верх A', JSON.stringify(s));
+
+  section('22. Актуальність порад для дому');
+  s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...ex.variants, ...(ex.streetVariants || [])].forEach(v => all.push(v))));
+    const bad = all.filter(v => /\\d+\\s*кг|RIR|LLP|stretch-mediated|Maeo|[Аа]кому?одую|SFR/.test(v.tip)).map(v => v.name);
+    return { bad, n: all.length }`);
+  check('поради без старих ваг і жаргону', s.bad.length === 0, s.bad.join(' | '));
+  s = await js(`const f = n => Object.values(WORKOUTS).flatMap(w => w.exercises.flatMap(e => e.variants)).find(v => v.name.startsWith(n));
+    return { zott: weightPlan(f('Згинання Зоттмана')).start, arn: weightPlan(f('Жим Арнольда')).start, row: weightPlan(f('Тяга гантелей у нахилі')).start, lat: weightPlan(f('Махи в сторони')).start }`);
+  check('старт: руки 2×10, тяга 2×12,5, махи 2×5', s.zott === 20 && s.arn === 20 && s.row === 25 && s.lat === 10, JSON.stringify(s));
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, prs: [{ id: 'pr1', name: 'x', val: '2×15 кг' }, { id: 'pr3', name: 'мій', val: '12 повт' }] }), 10);
+    return { p1: m.prs[0].val, p3: m.prs[1].val }`);
+  check('вигадані рекорди скинуто, свої — збережено', s.p1 === '—' && s.p3 === '12 повт', JSON.stringify(s));
+  await js(fresh + `state.season = 'home'; state.variantChoice['wod_LB'] = 1; selectDay('LB');`);
+  s = await js(`renderWorkout(); return document.getElementById('finisher-container').textContent`);
+  check('«Суто дім»: WOD без турніка', !s.includes('на турніку') && s.includes('петлі від батареї'), s.slice(0, 160));
+  s = await js(`const ex = WORKOUTS.LB.exercises[0]; const c = document.querySelectorAll('.ex-card')[0]; return { tip: c.querySelector('.ex-tip').textContent, title: c.querySelector('.ex-name').textContent }`);
+  check('гирьова вправа з гантеллю: є пояснення, як робити', s.tip.includes('З гантеллю так само') && !/гир/i.test(s.title), JSON.stringify(s).slice(0, 200));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
