@@ -101,10 +101,10 @@ try {
   await nav();
   let s = await js(`return { season: state.season, flags: Object.keys(state.overloadFlags).length, schema: state.schema, xp: state.xp,
     rest: Object.keys(state.activeSession), prs: state.prs.length, guide: document.getElementById('guide-modal').classList.contains('open'),
-    blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
+    blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'], kcal: state.goals.kcal, carb: state.goals.c }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 11, XP збережено', s.schema === 11 && s.xp === 420);
+  check('schema = 12, XP збережено, ціль 2550 → 2500', s.schema === 12 && s.xp === 420 && s.kcal === 2500 && s.carb === 373, JSON.stringify(s));
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -289,13 +289,13 @@ try {
   s = await js(`state.nutrition = {}; ${gi(9, 'ok')} state.nutrition[todayStr()].gi = 'bad'; return kcalAdvice().type`);
   check('ЖКТ «Важкість» → калорії не піднімаємо', s === 'gi-bad', s);
   s = await js(`state.nutrition = {}; ${gi(9, 'ok')} nutrDate = todayStr(); switchTab('nutrition');
-    return { a: kcalAdvice().type, banner: document.getElementById('kcal-advice-nutr').textContent.includes('Підняти до 2700') }`);
-  check('вага стоїть + ЖКТ «Легко» → кнопка «Підняти до 2700»', s.a === 'bump' && s.banner, JSON.stringify(s));
+    return { a: kcalAdvice().type, banner: document.getElementById('kcal-advice-nutr').textContent.includes('Підняти до 2650') }`);
+  check('вага стоїть + ЖКТ «Легко» → кнопка «Підняти до 2650»', s.a === 'bump' && s.banner, JSON.stringify(s));
   s = await js(`applyKcalBump(); return { kcal: state.goals.kcal, c: state.goals.c, f: state.goals.f, log: state.kcalLog.length, again: kcalAdvice() }`);
-  check('+150 ккал лише з вуглеводів, жири без змін', s.kcal === 2700 && s.c === 423 && s.f === 50 && s.log === 1, JSON.stringify(s));
+  check('+150 ккал лише з вуглеводів, жири без змін', s.kcal === 2650 && s.c === 410 && s.f === 50 && s.log === 1, JSON.stringify(s));
   check('наступна сходинка — не раніше ніж через 2 тижні', s.again === null);
-  check('підняття видно у звіті тренеру', await js(`return generateCoachReport().includes('2550 → 2700')`));
-  s = await js(`state.kcalLog = []; state.goals.kcal = 2550; snoozeKcal(); return kcalAdvice()`);
+  check('підняття видно у звіті тренеру', await js(`return generateCoachReport().includes('2500 → 2650')`));
+  s = await js(`state.kcalLog = []; state.goals.kcal = 2500; snoozeKcal(); return kcalAdvice()`);
   check('«Не зараз» ховає пораду на 3 дні', s === null);
 
   section('15. Ускладнення при прогресії');
@@ -343,7 +343,7 @@ try {
   check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
-  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 11, JSON.stringify(s));
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 12, JSON.stringify(s));
 
   section('17. Техніка виконання');
   s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
@@ -398,13 +398,13 @@ try {
   check('старт: 2×15 → 2×12,5, 2×5 як є, гиря → гантель 12,5, гиря+гантель → 2×12,5, одна гантель 12,5', s.row === 25 && s.lat === 10 && s.kb === 12.5 && s.bst === 25 && s.zp === 25 && s.single === 12.5, JSON.stringify(s));
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; renderWorkout();
     const ex = WORKOUTS.UA.exercises[2]; return { w: state.activeSession.UA.ex[ex.id].map(x => x.w).join(','), txt: document.querySelectorAll('.ex-card')[2].querySelector('.coach-box').textContent, target: document.querySelectorAll('.ex-card')[2].querySelector('.ex-target').textContent }`);
-  check('перший раз — по 12,5 кг у руці + план нарощування', s.w === '25,25,25,25' && s.txt.includes('+1,25 кг у руку') && s.target.includes('2×12,5 кг'), JSON.stringify(s));
+  check('перший раз — по 12,5 кг у руці + план нарощування', s.w === '25,25,25,25' && s.txt.includes('+2,5 кг у руку') && s.target.includes('2×12,5 кг'), JSON.stringify(s));
   s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
     state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 25, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
     const ban = document.querySelectorAll('.ex-card')[2].querySelector('.overload-banner').textContent; applyWeightStep(ex.id);
     return { ban, w: state.lastSets[k].map(x => x.w).join(','), r: state.lastSets[k][0].r, sess: state.activeSession.UA.ex[ex.id].map(x => x.w + 'x' + x.r).join(','), flag: !!state.overloadFlags[k] }`);
-  check('закрив верх → тренер радить +1,25 у руку', s.ban.includes('радить додати вагу') && s.ban.includes('по 13,75 кг'), s.ban);
-  check('після кроку: по 13,75 (27,5), повтори з 12, прапорець знято', s.w === '27.5,27.5,27.5,27.5' && s.r === 12 && s.sess === '27.5x12,27.5x12,27.5x12,27.5x12' && !s.flag, JSON.stringify(s));
+  check('закрив верх → тренер радить +2,5 у руку', s.ban.includes('радить додати вагу') && s.ban.includes('по 15 кг'), s.ban);
+  check('після кроку: по 15 (30), повтори з 12, прапорець знято', s.w === '30,30,30,30' && s.r === 12 && s.sess === '30x12,30x12,30x12,30x12' && !s.flag, JSON.stringify(s));
   s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
     state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 30, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
     return document.querySelectorAll('.ex-card')[2].querySelector('.overload-banner').textContent`);
@@ -413,7 +413,7 @@ try {
       lastSets: { ua3_home_v2: [{ w: 30, r: 12 }, { w: 30, r: 12 }], ua3_home_v0: [{ w: 20, r: 10 }], ua5_home_v0: [{ w: 10, r: 15 }] },
       activeSession: { UA: { ex: { ua3: [{ w: 30, r: 12, done: false }, { w: 30, r: 12, done: true }] } } } }), 8);
     return { row: m.lastSets.ua3_home_v2.map(x => x.w).join(','), manual: m.lastSets.ua3_home_v0[0].w, lat: m.lastSets.ua5_home_v0[0].w, sess: m.activeSession.UA.ex.ua3.map(x => x.w).join(','), schema: m.schema }`);
-  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 11, JSON.stringify(s));
+  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 12, JSON.stringify(s));
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; ensureSession('UA'); ${tickAll('UA')} ${setRpe(8)} finishWorkout();
     const k = varKey(WORKOUTS.UA.exercises[2], getActiveVariant(WORKOUTS.UA.exercises[2])); switchTab('progress');
@@ -477,6 +477,22 @@ try {
   check('«Суто дім»: WOD без турніка', !s.includes('на турніку') && s.includes('петлі від батареї'), s.slice(0, 160));
   s = await js(`const ex = WORKOUTS.LB.exercises[0]; const c = document.querySelectorAll('.ex-card')[0]; return { tip: c.querySelector('.ex-tip').textContent, title: c.querySelector('.ex-name').textContent }`);
   check('гирьова вправа з гантеллю: є пояснення, як робити', s.tip.includes('З гантеллю так само') && !/гир/i.test(s.title), JSON.stringify(s).slice(0, 200));
+
+  section('23. Крок +2,5 кг, без борцівських вправ, 2500 ккал');
+  s = await js(`const ex = WORKOUTS.UA.exercises[3]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [10, 10, 10, 10].map(r => ({ w: 12.5, r })); state.overloadFlags[k] = true; selectDay('UA'); delete state.activeSession.UA; renderWorkout();
+    const ban = document.querySelectorAll('.ex-card')[3].querySelector('.overload-banner').textContent; applyWeightStep(ex.id); return { ban, w: state.lastSets[k][0].w, step: DB_STEP }`);
+  check('гирьова вправа: гантель 12,5 → 15 (крок 2,5)', s.step === 2.5 && s.w === 15, JSON.stringify(s));
+  s = await js(`const txt = JSON.stringify(WORKOUTS) + JSON.stringify(HOWTO) + JSON.stringify(RANKS) + JSON.stringify(LADDERS);
+    return { bad: (txt.match(/борц|борець|спрол|sprawl|wrestl|шиї|Sit-Out|Shot Drill/gi) || []), lb4: WORKOUTS.LB.exercises[3].variants.map(v => exerciseKind(v) + ':' + (!!howtoFor(v))) }`);
+  check('жодних борцівських вправ і слів у програмі', s.bad.length === 0, s.bad.join(','));
+  check('кор-кола на килимку: на час і з описом техніки', s.lb4.every(x => x === 'timed:true'), s.lb4.join(','));
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, season: 'home', goals: { kcal: 2700, p: 140, f: 50, c: 423 }, kcalLog: [{ date: '2026-12-01', from: 2550, to: 2700 }],
+      lastSets: { ua3_home_v2: [{ w: 27.5, r: 12 }], ua4_home_v0: [{ w: 13.75, r: 8 }, { w: 16, r: 8 }] } }), 11);
+    return { kcal: m.goals.kcal, row: m.lastSets.ua3_home_v2[0].w, kb: m.lastSets.ua4_home_v0.map(x => x.w).join(','), dk: defaultState().goals.kcal, dc: defaultState().goals.c }`);
+  check('міграція: підняті калорії не чіпає; 2×13,75 → 2×12,5; 13,75 → 12,5, гиря 16 лишається', s.kcal === 2700 && s.row === 25 && s.kb === '12.5,16' && s.dk === 2500 && s.dc === 373, JSON.stringify(s));
+  s = await js(`nutrDate = todayStr(); switchTab('nutrition'); return document.getElementById('nutr-kcal-goal').textContent`);
+  check('вкладка «Харчування»: ціль з налаштувань', s.trim() === '/ ' + await js('return state.goals.kcal'), s);
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
