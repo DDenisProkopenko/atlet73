@@ -246,6 +246,13 @@
     .set-row.done .set-num { color: var(--green-2); }
 
     .input-wrap { position: relative; display: flex; align-items: center; }
+    .no-weight { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding: 8px 4px; border-radius: 9px; border: 1px dashed var(--border); }
+    .coach-box { margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.25); font-size: 12px; line-height: 1.45; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
+    .coach-box b { color: var(--text); }
+    .dyn-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .dyn-item:last-child { border-bottom: 0; }
+    .dyn-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-2); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .coach-rule { font-size: 10.5px; color: var(--muted); }
     .input-wrap input {
       width: 100%; background: rgba(7, 9, 14, 0.8); border: 1px solid var(--border); color: var(--text);
       border-radius: 9px; padding: 8px 26px 8px 8px; font-size: 13.5px; font-weight: 800; font-family: inherit;
@@ -471,6 +478,9 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
+            • <b>🎯 Тренер у кожній вправі:</b> блакитний блок каже, скільки повторів робити сьогодні (минулий раз +1), яку вагу брати (по скільки кг у руці) або як підібрати петлю. Повтори вже вписані — зробив інакше, виправ число.<br>
+            • <b>🏋️ Вага з 12,5 кг:</b> гантелі стартують з 12,5 кг у руці (де за планом легше — як є). Закрив усі підходи по верху — тренер запропонує +1,25 кг у кожну руку, і так до 15 кг.<br>
+            • <b>📈 Динаміка вправ</b> на вкладці «Прогрес»: вага × повтори по кожній вправі за останні тренування.<br>
             • <b>📖 Техніка до кожної вправи:</b> натисни 📖 біля вправи — старт, кроки, дихання, типові помилки й кнопка «🎬 Відео техніки».<br>
             • <b>Ускладнення за типом вправи:</b> турнік і бруси — повільний негатив і «лучник» замість петлі; махи й ривки гирею — менше відпочинку, одна рука, EMOM; вправи на час — +10 с.<br>
             • «Сьогодні: …» за циклом, калорії сходинками, тиждень блоку, розвантаження, правило сну.
@@ -825,6 +835,13 @@
         <div class="heatmap" id="activity-heatmap"></div>
       </div>
 
+      <!-- EXERCISE DYNAMICS -->
+      <div class="card">
+        <h3 class="card-title">📈 Динаміка вправ</h3>
+        <div class="card-sub" style="margin-bottom:8px">Останні тренування по кожній вправі: вага × повтори. Тренер дивиться сюди, коли радить додати вагу.</div>
+        <div id="ex-dynamics"></div>
+      </div>
+
       <!-- PERSONAL RECORDS -->
       <div class="card">
         <h3 class="card-title">🏅 Особисті рекорди (PRs)</h3>
@@ -995,7 +1012,7 @@ const WORKOUTS = {
       {
         id: 'ua5', sets: 3, capReps: 16,
         variants: [
-          { name: 'Махи в сторони (Myo-Reps!) + Band Pull-Aparts', equip: '2×10 + Петля', targetReps: '15+Myo', defaultWeight: 10, tip: 'Активаційний сет 15 повт до 1 RIR → натисни «15с Myo» → 3 міні-сети по 5 повт! Потім 20 розведень петлі.' },
+          { name: 'Махи в сторони (Myo-Reps!) + Band Pull-Aparts', equip: '2×5 + Петля', targetReps: '15+Myo', defaultWeight: 10, tip: 'Активаційний сет 15 повт до 1 RIR → натисни «15с Myo» → 3 міні-сети по 5 повт! Потім 20 розведень петлі.' },
           { name: 'Односторонні махи петлею в розтязі', equip: 'Петля (від батареї)', targetReps: '15/р', defaultWeight: 0, tip: 'Стань боком до батареї, рука починає за корпусом — навантаження дельти прямо в точці розтягу.' },
           { name: 'Тяга гирі до підборіддя (широко) + Face Pulls', equip: 'Гиря 16 + Петля', targetReps: '14 + 20', defaultWeight: 16, tip: 'Лікті вище кистей, без затискання плечей, одразу Face Pulls від батареї на задню дельту.' }
         ]
@@ -1662,8 +1679,9 @@ const DEFAULT_PRS = [
 
 // ======================== STATE MANAGEMENT ========================
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
-const SCHEMA = 8;
-const APP_VERSION = '2026.12.25-e';
+const SCHEMA = 9;
+const DB_START = 12.5, DB_MAX = 15, DB_STEP = 1.25; // гантелі: старт, стеля, крок (кг на одну гантель)
+const APP_VERSION = '2026.12.25-f';
 const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
 const LOW_SLEEP_H = 5;       // сон менше 5 год → −1 підхід у кожній вправі, без WOD
@@ -1764,7 +1782,8 @@ function defaultState() {
     sleepLog: {},             // дата -> години сну
     lowSleepIgnoreDate: null, // «все одно повний обсяг» на цю дату
     wodAnywayDate: null,      // «все одно показати WOD» на цю дату
-    intensity: {},            // exId_mode_vX -> рівень ускладнення (індекс у драбині + 1)
+    intensity: {},
+    exLog: {},                // exId_mode_vX -> [{ d, w: [..], r: [..], light }] — динаміка по кожній вправі            // exId_mode_vX -> рівень ускладнення (індекс у драбині + 1)
     kcalLog: [],              // [{date, from, to}] — історія підняття калорій
     kcalSnoozeUntil: null
   };
@@ -1783,7 +1802,7 @@ function migrateState(m, fromSchema) {
   if (m.season !== 'home' && m.season !== 'street') m.season = 'street';
   ['history', 'customMeals', 'restDaysDone', 'weights'].forEach(k => { if (!Array.isArray(m[k])) m[k] = []; });
   if (!Array.isArray(m.prs) || !m.prs.length) m.prs = def.prs;
-  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition', 'sleepLog', 'intensity'].forEach(k => {
+  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition', 'sleepLog', 'intensity', 'exLog'].forEach(k => {
     if (!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {};
   });
   if (!(m.blockId >= 0 && m.blockId < BLOCKS.length)) m.blockId = 0;
@@ -1813,7 +1832,23 @@ function migrateState(m, fromSchema) {
     m.history.forEach(h => { if (h.sleep && h.date && m.sleepLog[h.date] == null) m.sleepLog[h.date] = Number(h.sleep); });
     m.schema = 7;
   }
-  m.schema = 8;
+  if (m.schema < 9) {
+    // старт ваги тепер 12,5 кг на гантель: якщо стоїть старий дефолт (не змінений вручну) — знижуємо
+    Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => {
+      [['home', ex.variants], ['street', ex.streetVariants || ex.variants]].forEach(([mode, pool]) => pool.forEach((v, i) => {
+        const start = weightPlan(v).start, k = `${ex.id}_${mode}_v${i}`;
+        if (!(start < v.defaultWeight)) return;
+        const ls = m.lastSets[k];
+        if (Array.isArray(ls) && ls.length && ls.every(x => x.w === v.defaultWeight)) ls.forEach(x => { x.w = start; });
+        const pick = m.variantChoice[`${mode}_${ex.id}`] !== undefined ? m.variantChoice[`${mode}_${ex.id}`] : (m.blockId % pool.length);
+        if (m.season === mode && pick === i) Object.values(m.activeSession).forEach(sess => {
+          const arr = sess && sess.ex && sess.ex[ex.id];
+          if (Array.isArray(arr)) arr.forEach(x => { if (!x.done && x.w === v.defaultWeight) x.w = start; });
+        });
+      }));
+    }));
+  }
+  m.schema = 9;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
   if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
   if (!Array.isArray(m.kcalLog)) m.kcalLog = [];
@@ -1955,16 +1990,74 @@ function getActiveVariant(ex) {
 
 function varKey(ex, v) { return `${ex.id}_${v.mode}_v${v.vIdx}`; }
 
-// Сети для варіації: беремо вагу/повтори з минулого разу, інакше — дефолт (низ діапазону)
+// ======================== ТРЕНЕР: що робити сьогодні ========================
+// Режим цілі: first — перший раз (низ діапазону); bump — минулий раз +1 повтор (до стелі);
+// reset — щойно новий крок/вага (як записано); hold — фіксована ціль, вправа на час або полегшений день
+function coachPlan(ex, v) {
+  const k = varKey(ex, v), rr = parseRepRange(v.targetReps), last = state.lastSets[k];
+  const reduced = isDeload() || isLowSleep();
+  if (!last || !last.length) return { mode: 'first', rr, reps: Array(ex.sets).fill(rr.lo), w: weightPlan(v).start, last: null, reduced };
+  const base = last.slice();
+  while (base.length < ex.sets) base.push(base[base.length - 1]);
+  let mode = 'bump';
+  if (last[0].hold) mode = 'reset';
+  else if (rr.fixed || exerciseKind(v) === 'timed' || reduced) mode = 'hold';
+  const reps = base.map(x => mode === 'bump' ? Math.min(rr.hi, Math.max(rr.lo, x.r + 1)) : x.r);
+  return { mode, rr, reps, w: base[0].w, ws: base.map(x => x.w), last, reduced };
+}
+// Сети для варіації: вага з минулого разу (або за планом), повтори — ціль тренера на сьогодні
 function buildSets(ex, v) {
-  const last = state.lastSets[varKey(ex, v)];
-  if (last && last.length) {
-    const arr = last.map(s => ({ w: s.w, r: s.r, done: false }));
-    while (arr.length < ex.sets) arr.push({ w: arr[arr.length - 1].w, r: arr[arr.length - 1].r, done: false });
-    return arr;
+  const p = coachPlan(ex, v);
+  return p.reps.map((r, i) => ({ w: p.ws ? p.ws[i] : p.w, r, done: false }));
+}
+// impl: db2 — дві гантелі (у полі сума), db1 — одна гантель, combo — гиря + гантель, kb — лише гиря (вага фіксована)
+function weightPlan(v) {
+  const eq = v.equip || '', dw = v.defaultWeight || 0;
+  if (!dw) return { impl: 'none', start: 0, cap: 0, step: 0 };
+  if (/^2×/.test(eq)) return { impl: 'db2', start: 2 * Math.min(dw / 2, DB_START), cap: 2 * DB_MAX, step: 2 * DB_STEP };
+  if (/^\d+(?:[.,]\d+)?\s*кг/.test(eq)) return { impl: 'db1', start: Math.min(dw, DB_START), cap: DB_MAX, step: DB_STEP };
+  const kb = eq.match(/Гиря (\d+)/);
+  if (kb && /Гантел/i.test(eq) && dw > +kb[1]) return { impl: 'combo', start: +kb[1] + Math.min(dw - kb[1], DB_START), cap: +kb[1] + DB_MAX, step: DB_STEP };
+  return { impl: 'kb', start: dw, cap: dw, step: 0 };
+}
+function canAddWeightStep(v, w) { const wp = weightPlan(v); return wp.step > 0 && w < wp.cap; }
+function loadKind(v) {
+  if (v.defaultWeight > 0) return 'weight';
+  return /петл/i.test(v.equip || '') && !/власна вага \/ петля/i.test(v.equip || '') ? 'band' : 'body';
+}
+function fmtKg(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+function coachHtml(ex, v) {
+  const p = coachPlan(ex, v), rr = p.rr, lk = loadKind(v), timed = exerciseKind(v) === 'timed';
+  const eq = v.equip || '';
+  let load;
+  if (lk === 'band') load = '🟣 <b>Ваги немає — опір дає петля.</b> Натяг такий, щоб останні 2 повтори давались важко. Легко → більше натягу (далі від батареї або петля вдвоє), не виходить → менше.';
+  else if (lk === 'body') load = '🧍 <b>Власна вага</b> — у поле нічого вписувати не треба.';
+  else if (/^2×/.test(eq)) load = `🏋️ <b>По ${fmtKg(p.w / 2)} кг у кожній руці</b> <span style="opacity:.7">(у полі — сума обох, ${fmtKg(p.w)} кг)</span>.`;
+  else if (/^Гиря \d+ \+ Гантель \d+/i.test(eq)) { const m = eq.match(/Гиря (\d+) \+ Гантель (\d+)/i); load = `🏋️ <b>Гиря ${m[1]} кг в одній руці, гантель ${m[2]} кг — в іншій.</b>`; }
+  else if (/^Гиря/i.test(eq) && !/гантел/i.test(eq)) load = `🏋️ <b>Гиря ${fmtKg(p.w)} кг.</b>`;
+  else load = `🏋️ <b>${esc(eq)}</b> <span style="opacity:.7">(у полі ${fmtKg(p.w)} кг)</span>.`;
+  const list = p.reps.map(r => timed ? r + ' с' : r).join(' · ');
+  let goal;
+  if (p.reduced && p.mode !== 'first') goal = `🔋 <b>Полегшений день:</b> ${list} — як минулого разу, без відмови.`;
+  else if (p.mode === 'first') goal = timed
+    ? `🎯 <b>Перший раз:</b> по ${rr.lo} с роботи. Темп такий, щоб витримати весь час.`
+    : `🎯 <b>Перший раз:</b> по ${rr.lo} повторів${rr.fixed ? '' : `. Останні 2 — важко, але чисто. Дуже легко → роби більше, до ${rr.hi}, і впиши, скільки вийшло`}.`;
+  else if (p.mode === 'reset') goal = `🎯 <b>Новий крок — починаємо спочатку:</b> ${list}.`;
+  else if (p.mode === 'hold') goal = timed ? `🎯 <b>${list}</b> роботи, без зупинок.` : `🎯 <b>По ${rr.lo}</b> у кожному підході, техніка чиста.`;
+  else if (p.reps.every(r => r >= rr.hi)) goal = `🎯 <b>Мета: ${list}</b> — закриєш усі по ${rr.hi}, і я дам наступний крок.`;
+  else goal = `🎯 <b>Мета: ${list}</b> — на 1 повтор більше, ніж минулого разу.`;
+  const wp = weightPlan(v);
+  if (lk === 'weight' && wp.step && p.w < wp.cap && !timed) {
+    const capTxt = wp.impl === 'db2' ? `по ${fmtKg(wp.cap / 2)} кг` : `${fmtKg(wp.cap)} кг`;
+    const stepTxt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку` : `+${fmtKg(wp.step)} кг`;
+    load += ` <span style="opacity:.8">Вагу нарощуємо поступово до ${capTxt}: ${stepTxt}, коли закриєш усі підходи по ${rr.hi} — я підкажу.</span>`;
   }
-  const lo = parseRepRange(v.targetReps).lo;
-  return Array.from({ length: ex.sets }, () => ({ w: v.defaultWeight, r: lo, done: false }));
+  if (lk === 'weight' && wp.impl === 'kb' && exerciseKind(v) === 'strength' && (p.mode === 'first' || (p.last && p.last.some(x => x.r < rr.lo))))
+    load += ` <span style="opacity:.8">Не виходить ${rr.lo} чисто з гирею — візьми гантель ${fmtKg(DB_START)} кг і впиши ${fmtKg(DB_START)}.</span>`;
+  let warn = '';
+  if (lk === 'weight' && p.last && !rr.fixed && !timed && !p.reduced && p.last.some(x => x.r < rr.lo) && p.mode !== 'reset')
+    warn = `<div>⚠️ Минулого разу було менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.round(p.w * 0.85))} кг або набирати повтори з цією.</div>`;
+  return `<div class="coach-box"><div>${goal}</div><div>${load}</div>${warn}<div class="coach-rule">Зробив підхід → якщо вийшло інакше, виправ число → ✓</div></div>`;
 }
 
 function countDoneSets(onlyDay) {
@@ -2154,7 +2247,7 @@ function resetRepsAfterProgress(ex, v, newWeight, step) {
   const k = varKey(ex, v), lo = parseRepRange(v.targetReps).lo;
   const newR = r => (step && step.addReps) ? r + step.addReps : (step && step.reset === false ? r : lo);
   const base = state.lastSets[k] && state.lastSets[k].length ? state.lastSets[k] : buildSets(ex, v);
-  state.lastSets[k] = base.map(s => ({ w: newWeight != null ? newWeight : s.w, r: newR(s.r) }));
+  state.lastSets[k] = base.map(s => ({ w: newWeight != null ? newWeight : s.w, r: newR(s.r), hold: 1 }));
   delete state.overloadFlags[k]; delete state.overloadStreak[k];
   const sess = state.activeSession[state.selectedDay];
   if (sess && sess.ex[ex.id]) sess.ex[ex.id].forEach(s => { if (!s.done) { s.r = newR(s.r); if (newWeight != null) s.w = newWeight; } });
@@ -2176,8 +2269,8 @@ function applyIntensify(exId) {
 function applyMoreWeight(exId) {
   const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
   const v = getActiveVariant(ex), k = varKey(ex, v);
-  const cur = (state.lastSets[k] && state.lastSets[k][0]) ? state.lastSets[k][0].w : v.defaultWeight;
-  const val = prompt(`Нова робоча вага для «${v.name.split('(')[0].trim()}», кг\n(зараз ${cur} кг)`, String(cur + 2.5));
+  const cur = (state.lastSets[k] && state.lastSets[k][0]) ? state.lastSets[k][0].w : weightPlan(v).start;
+  const val = prompt(`Нова робоча вага для «${v.name.split('(')[0].trim()}», кг\n(зараз ${cur} кг)`, String(cur + (weightPlan(v).step || 2.5)));
   if (val === null) return;
   const w = Number(String(val).replace(',', '.'));
   if (!(w > 0) || w > 200) { showToast('Некоректна вага', '#ef4444'); return; }
@@ -2185,9 +2278,31 @@ function applyMoreWeight(exId) {
   resetRepsAfterProgress(ex, v, w);
   saveState(); showToast(`⬆️ ${w} кг — повтори з ${parseRepRange(v.targetReps).lo}`, '#f59e0b'); renderWorkout();
 }
+function applyWeightStep(exId) {
+  const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
+  const v = getActiveVariant(ex), k = varKey(ex, v), wp = weightPlan(v);
+  const cur = (state.lastSets[k] && state.lastSets[k][0]) ? state.lastSets[k][0].w : wp.start;
+  if (!canAddWeightStep(v, cur)) return;
+  const w = Math.min(wp.cap, cur + wp.step);
+  state.intensity[k] = 0;
+  resetRepsAfterProgress(ex, v, w);
+  saveState();
+  showToast(`🏋️ ${wp.impl === 'db2' ? 'По ' + fmtKg(w / 2) + ' кг у руці' : fmtKg(w) + ' кг'} — повтори з ${parseRepRange(v.targetReps).lo}`, '#f59e0b');
+  renderWorkout();
+}
 function progressionBannerHtml(ex, v) {
   const rr = parseRepRange(v.targetReps), step = nextIntensifier(ex, v);
   const canWeight = v.defaultWeight > 0;
+  const k = varKey(ex, v), curW = (state.lastSets[k] && state.lastSets[k][0]) ? state.lastSets[k][0].w : weightPlan(v).start;
+  if (canAddWeightStep(v, curW)) {
+    const wp = weightPlan(v), nw = Math.min(wp.cap, curW + wp.step);
+    const txt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку → по ${fmtKg(nw / 2)} кг` : `+${fmtKg(nw - curW)} кг → ${fmtKg(nw)} кг`;
+    return `<div class="overload-banner">🔥 <b>Готовий до прогресії!</b> Ти закрив ціль (${esc(v.targetReps)}) в усіх підходах. <b>Тренер радить додати вагу:</b>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-top:7px">
+      <button class="btn btn-xs btn-secondary" style="justify-content:flex-start;text-align:left;border-color:rgba(245,158,11,.6)" onclick="applyWeightStep('${ex.id}')">🏋️ ${txt} <span style="opacity:0.7;font-weight:600">— повтори знову з ${rr.lo}</span></button>
+      ${step ? `<button class="btn btn-xs btn-ghost" style="justify-content:flex-start;text-align:left" onclick="applyIntensify('${ex.id}')">або без ваги: ${step.label}</button>` : ''}
+    </div></div>`;
+  }
   return `<div class="overload-banner">🔥 <b>Готовий до прогресії!</b> Ти закрив ціль (${esc(v.targetReps)}${rr.fixed ? ', 2 тренування поспіль' : ''}) в усіх підходах. Обери, як ускладнити <span style="opacity:0.75">(${KIND_LABEL[exerciseKind(v)]} вправа)</span>:
     <div style="display:flex;flex-direction:column;gap:5px;margin-top:7px">
       ${step ? `<button class="btn btn-xs btn-secondary" style="justify-content:flex-start;text-align:left" onclick="applyIntensify('${ex.id}')">⬆️ ${step.label} <span style="opacity:0.7;font-weight:600">— ${step.hint}</span></button>` : `<div style="font-size:11px">Усі техніки ускладнення вже використані — переходь на іншу варіацію (🔄).</div>`}
@@ -2411,14 +2526,14 @@ function renderWorkout() {
             <button class="tip-toggle" onclick="toggleTip('${ex.id}')" title="Порада й техніка виконання">📖</button>
           </div>
         </div>
-        ${overloadReady ? progressionBannerHtml(ex, v) : ''}
+        ${overloadReady ? progressionBannerHtml(ex, v) : (allDone ? '' : coachHtml(ex, v))}
         <div class="ex-tip" id="tip-${ex.id}">${v.tip}${currentIntensifier(ex, v) ? `<br><b>⚡ Твоє ускладнення:</b> ${esc(currentIntensifier(ex, v).label)} — ${esc(currentIntensifier(ex, v).hint)}` : ''}${howtoHtml(v)}</div>
         <div class="sets-header"><span>Сет</span><span>Вага</span><span>Повт.</span><span>Ок</span></div>
         <div class="sets-table">
           ${sets.map((s, si) => `
             <div class="set-row ${s.done ? 'done' : ''}">
               <div class="set-num">${si + 1}</div>
-              <div class="input-wrap"><input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${si}, 'w', this.value)" /><span class="input-unit">кг</span></div>
+              ${(loadKind(v) !== 'weight' && !(s.w > 0)) ? `<div class="no-weight">${loadKind(v) === 'band' ? '🟣 петля' : '🧍 тіло'}</div>` : `<div class="input-wrap"><input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${si}, 'w', this.value)" /><span class="input-unit">кг</span></div>`}
               <div class="input-wrap"><input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${si}, 'r', this.value)" /><span class="input-unit">раз</span></div>
               <button class="set-check" onclick="toggleSetDone('${ex.id}', ${si})">${s.done ? '✓' : ''}</button>
             </div>
@@ -2549,6 +2664,7 @@ function finishWorkout() {
   const reduced = deload || lowSleep;
   let totalVol = 0;
   const exSummary = [], readyNow = [];
+  const logDate = t;
 
   wk.exercises.forEach(ex => {
     const v = getActiveVariant(ex);
@@ -2558,6 +2674,9 @@ function finishWorkout() {
     if (!doneList.length) return;
     const top = doneList[doneList.length - 1];
     const intens = currentIntensifier(ex, v);
+    const log = state.exLog[vKey] = (state.exLog[vKey] || []).filter(x => x.d !== logDate);
+    log.push({ d: logDate, w: doneList.map(s => s.w), r: doneList.map(s => s.r), light: reduced ? 1 : 0 });
+    if (log.length > 40) log.splice(0, log.length - 40);
     exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}${intens ? ' [' + intens.label + ']' : ''}`);
     // Полегшене тренування (deload / мало сну) не переписує «робочі» цифри і не впливає на прогресію
     if (reduced) return;
@@ -2916,6 +3035,28 @@ function computeWeightStats() {
   return { avg7, pace, eta, stall, n: ws.length, daysSinceLast };
 }
 
+function variantByKey(k) {
+  const m = /^(\w+)_(home|street)_v(\d+)$/.exec(k); if (!m) return null;
+  for (const w of Object.values(WORKOUTS)) for (const ex of w.exercises) if (ex.id === m[1]) {
+    const pool = m[2] === 'street' && ex.streetVariants ? ex.streetVariants : ex.variants;
+    return pool[+m[3]] ? { ...pool[+m[3]], vIdx: +m[3], mode: m[2] } : null;
+  }
+  return null;
+}
+function exDynamicsHtml() {
+  const keys = Object.keys(state.exLog || {}).filter(k => state.exLog[k].length && variantByKey(k))
+    .sort((a, b) => state.exLog[b][state.exLog[b].length - 1].d.localeCompare(state.exLog[a][state.exLog[a].length - 1].d));
+  if (!keys.length) return '<div class="card-sub">Ще порожньо — заверши перше тренування, і тут з\'явиться динаміка.</div>';
+  return keys.map(k => {
+    const v = variantByKey(k), log = state.exLog[k], wp = weightPlan(v), timed = exerciseKind(v) === 'timed';
+    const wTxt = w => !w ? '' : (wp.impl === 'db2' ? `по ${fmtKg(w / 2)} кг · ` : `${fmtKg(w)} кг · `);
+    const rows = log.slice(-5).reverse().map(x => `<div class="dyn-row"><span>${x.d.slice(8, 10)}.${x.d.slice(5, 7)}${x.light ? ' 🔋' : ''}</span><b>${wTxt(Math.max(...x.w))}${x.r.join('·')}${timed ? ' с' : ''}</b></div>`).join('');
+    const first = log[0], last = log[log.length - 1];
+    const vol = x => x.r.reduce((a, r, i) => a + r * (x.w[i] || 1), 0);
+    const trend = log.length > 1 ? (vol(last) > vol(first) ? '📈' : vol(last) < vol(first) ? '📉' : '➡️') : '🆕';
+    return `<div class="dyn-item"><div class="meal-name">${trend} ${esc(v.name.split('(')[0].trim())}</div>${rows}</div>`;
+  }).join('');
+}
 function renderProgress() {
   const curW = latestWeight(), startW = Number(state.goals.startWeight), targetW = Number(state.goals.targetWeight);
   const delta = curW - startW;
@@ -2956,6 +3097,7 @@ function renderProgress() {
       <button class="btn btn-xs btn-danger" style="padding:3px 7px" onclick="deleteWeight('${w.date}')">✕</button></span></div>
   `).join('');
 
+  document.getElementById('ex-dynamics').innerHTML = exDynamicsHtml();
   document.getElementById('pr-list').innerHTML = state.prs.map((pr, idx) => `
     <div class="meal-item">
       <div style="flex:1"><div class="meal-name">${esc(pr.name)}</div><div class="meal-macros">Рекорд: <b style="color:#fbbf24">${esc(pr.val)}</b></div></div>

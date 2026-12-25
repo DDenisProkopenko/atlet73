@@ -104,7 +104,7 @@ try {
     blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 8, XP збережено', s.schema === 8 && s.xp === 420);
+  check('schema = 9, XP збережено', s.schema === 9 && s.xp === 420);
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -138,7 +138,7 @@ try {
     const ex = WORKOUTS.UA.exercises[2]; const k = varKey(ex, getActiveVariant(ex));
     state.lastSets[k] = [{ w: 20, r: 11 }, { w: 20, r: 11 }, { w: 20, r: 10 }, { w: 20, r: 10 }];
     delete state.activeSession.UA; return ensureSession('UA').ex[ex.id].map(x => x.w + 'x' + x.r).join(',');`);
-  check('вага/повтори підставлені з минулого разу', s === '20x11,20x11,20x10,20x10', s);
+  check('вага з минулого разу, повтори = минулий раз +1 (стеля 12)', s === '20x12,20x12,20x11,20x11', s);
   s = await js(`selectDay('UA'); const sess = ensureSession('UA');
     WORKOUTS.UA.exercises.forEach(ex => { const hi = parseRepRange(getActiveVariant(ex).targetReps).hi; sess.ex[ex.id].forEach((st, i) => { st.r = hi; if (!st.done) toggleSetDone(ex.id, i); }); });
     ${setRpe(8)} finishWorkout();
@@ -335,7 +335,7 @@ try {
   check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
-  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 8, JSON.stringify(s));
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 9, JSON.stringify(s));
 
   section('17. Техніка виконання');
   s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
@@ -355,6 +355,63 @@ try {
   check('відео — пошук YouTube у новій вкладці', (s.href || '').startsWith('https://www.youtube.com/results?search_query=') && s.target === '_blank', s.href);
   s = await js(`const v = { name: 'Однорукі махи гирею (One-Arm KB Swing)' }; const d = document.createElement('div'); d.innerHTML = howtoHtml(v); return d.textContent`);
   check('для махів — «вибухове» дихання', s.includes('різкий видих'), s.slice(0, 80));
+
+  section('18. Тренер: що робити сьогодні');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const cards = document.querySelectorAll('.ex-card');
+    const band = cards[0], dual = cards[4];
+    return { bandCoach: band.querySelector('.coach-box')?.textContent || '', bandCell: band.querySelector('.no-weight')?.textContent, bandInputs: band.querySelectorAll('.set-row .input-wrap').length,
+      first: band.querySelector('.coach-box')?.textContent.includes('Перший раз'), dualCoach: dual.querySelector('.coach-box')?.textContent || '', dualInputs: dual.querySelectorAll('.set-row .input-wrap').length, dualRows: dual.querySelectorAll('.set-row').length }`);
+  check('вправа з петлею: «петля» замість 0 кг і порада, як підібрати натяг', (s.bandCell || '').includes('петля') && s.bandInputs === 4 && s.bandCoach.includes('натяг') && s.first, JSON.stringify(s));
+  check('гантелі 2×: «по N кг у кожній руці»', /По [\d,]+ кг у кожній руці/.test(s.dualCoach) && s.dualInputs === s.dualRows * 2, s.dualCoach);
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [{ w: 0, r: 13 }, { w: 0, r: 15 }, { w: 0, r: 12 }, { w: 0, r: 11 }]; delete state.activeSession.UA; renderWorkout();
+    return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
+  check('мета = минулий раз +1, не вище стелі (15)', s.reps === '14,15,13,12' && s.txt.includes('14 · 15 · 13 · 12'), JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 0, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; ensureSession('UA'); applyIntensify(ex.id);
+    delete state.activeSession.UA; renderWorkout();
+    return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
+  check('після нового кроку — з низу діапазону, без +1', s.reps === '12,12,12,12' && s.txt.includes('Новий крок'), JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [{ w: 30, r: 8 }, { w: 30, r: 7 }, { w: 30, r: 7 }, { w: 30, r: 6 }]; delete state.activeSession.UA; renderWorkout();
+    return document.querySelectorAll('.ex-card')[2].querySelector('.coach-box').textContent`);
+  check('замало повторів з вагою → порада зменшити вагу', s.includes('зменшити до'), s);
+  s = await js(`state.sleepLog[todayStr()] = 4; const ex = WORKOUTS.UA.exercises[0]; const k = varKey(ex, getActiveVariant(ex));
+    state.lastSets[k] = [12, 12, 12, 12].map(r => ({ w: 0, r })); delete state.activeSession.UA; renderWorkout();
+    return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
+  check('поганий сон → повтори як минулого разу, «Полегшений день»', s.reps === '12,12,12' && s.txt.includes('Полегшений'), JSON.stringify(s));
+
+  section('19. Вага по наростаючій + динаміка');
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const f = (d, i, vi) => WORKOUTS[d].exercises[i].variants[vi];
+    const sp = v => weightPlan(v).start;
+    return { row: sp(f('UA', 2, 2)), lat: sp(f('UA', 4, 0)), kb: sp(f('UA', 3, 0)), bst: sp(f('LA', 1, 0)), zp: sp(Object.values(WORKOUTS).flatMap(w => w.exercises.flatMap(e => e.variants)).find(v => v.name.startsWith('Z-Press'))), single: sp(f('UA', 1, 2)) }`);
+  check('старт: 2×15 → по 12,5 (25), 2×5 як є, гиря 16, гиря+гантель 16+12,5, одна гантель 12,5', s.row === 25 && s.lat === 10 && s.kb === 16 && s.bst === 28.5 && s.zp === 25 && s.single === 12.5, JSON.stringify(s));
+  s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; renderWorkout();
+    const ex = WORKOUTS.UA.exercises[2]; return { w: state.activeSession.UA.ex[ex.id].map(x => x.w).join(','), txt: document.querySelectorAll('.ex-card')[2].querySelector('.coach-box').textContent }`);
+  check('перший раз — по 12,5 кг у руці + план нарощування', s.w === '25,25,25,25' && s.txt.includes('По 12,5 кг у кожній руці') && s.txt.includes('нарощуємо'), JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 25, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
+    const ban = document.querySelectorAll('.ex-card')[2].querySelector('.overload-banner').textContent; applyWeightStep(ex.id);
+    return { ban, w: state.lastSets[k].map(x => x.w).join(','), r: state.lastSets[k][0].r, sess: state.activeSession.UA.ex[ex.id].map(x => x.w + 'x' + x.r).join(','), flag: !!state.overloadFlags[k] }`);
+  check('закрив верх → тренер радить +1,25 у руку', s.ban.includes('радить додати вагу') && s.ban.includes('по 13,75 кг'), s.ban);
+  check('після кроку: по 13,75 (27,5), повтори з 12, прапорець знято', s.w === '27.5,27.5,27.5,27.5' && s.r === 12 && s.sess === '27.5x12,27.5x12,27.5x12,27.5x12' && !s.flag, JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 30, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
+    return document.querySelectorAll('.ex-card')[2].querySelector('.overload-banner').textContent`);
+  check('на стелі 15 кг — далі ускладнення технікою', !s.includes('радить додати вагу') && s.includes('Обери, як ускладнити'), s.slice(0, 120));
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, season: 'home', variantChoice: { home_ua3: 2 },
+      lastSets: { ua3_home_v2: [{ w: 30, r: 12 }, { w: 30, r: 12 }], ua3_home_v0: [{ w: 20, r: 10 }], ua5_home_v0: [{ w: 10, r: 15 }] },
+      activeSession: { UA: { ex: { ua3: [{ w: 30, r: 12, done: false }, { w: 30, r: 12, done: true }] } } } }), 8);
+    return { row: m.lastSets.ua3_home_v2.map(x => x.w).join(','), manual: m.lastSets.ua3_home_v0[0].w, lat: m.lastSets.ua5_home_v0[0].w, sess: m.activeSession.UA.ex.ua3.map(x => x.w).join(','), schema: m.schema }`);
+  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 9, JSON.stringify(s));
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; ensureSession('UA'); ${tickAll('UA')} ${setRpe(8)} finishWorkout();
+    const k = varKey(WORKOUTS.UA.exercises[2], getActiveVariant(WORKOUTS.UA.exercises[2])); switchTab('progress');
+    return { log: state.exLog[k], html: document.getElementById('ex-dynamics').textContent }`);
+  check('журнал вправи записується при завершенні', s.log && s.log.length === 1 && s.log[0].w[0] === 25 && s.log[0].r.length === 4, JSON.stringify(s.log));
+  check('«Динаміка вправ» на вкладці «Прогрес»', s.html.includes('по 12,5 кг') && s.html.includes('12·12·12·12'), s.html.slice(0, 200));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
