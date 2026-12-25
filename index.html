@@ -1226,7 +1226,7 @@ const DEFAULT_PRS = [
 
 // ======================== STATE MANAGEMENT ========================
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
-const SCHEMA = 7;
+const SCHEMA = 8;
 const APP_VERSION = '2026.12.25-d';
 const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -1237,15 +1237,49 @@ const KCAL_STEP = 150;       // «сходинка» калорій з план�
 const KCAL_MAX = 3300;       // стеля, вище якої автоматично не піднімаємо
 const CYCLE_ORDER = ['UA', 'LA', 'UB', 'LB'];
 
-// Драбина ускладнень, коли закрито верх діапазону, а вагу додати нікуди (фіксований інвентар).
-// Кроки, які вже є в назві варіації (напр. «1.5-повторення»), пропускаються.
-const INTENSIFIERS = [
-  { id: 'tempo', label: 'Темп 3-1-1', hint: '3 с опускання, 1 с пауза внизу, вибухово вгору', skip: /темп|3-1-1/i },
-  { id: 'pause', label: 'Пауза 2 с у найважчій точці', hint: 'Мертва пауза 2 с у розтязі / внизу — без відскоку', skip: /пауз/i },
-  { id: 'half', label: '1.5-повторення', hint: 'Вниз → до середини → знову вниз → вгору = 1 повтор', skip: /1\.5/ },
-  { id: 'band', label: 'Тугіша петля (або + петля)', hint: 'Подвій або вкороти петлю — більше опору у верхній фазі', skip: null },
-  { id: 'myo', label: 'Myo-Reps у фінальному сеті', hint: 'Після останнього сету: 15 с пауза + 3 міні-сети по 4–5', skip: /myo/i }
-];
+// Драбини ускладнень за ТИПОМ вправи (вагу додати нікуди — інвентар фіксований).
+// reset: true  → після кроку повтори скидаються на низ діапазону (техніка робить вправу важчою)
+// addReps: n   → до цілі додається n (секунд / повторів), reset не потрібен
+// skip         → крок пропускається, якщо він уже є в назві / цілі варіації
+const LADDERS = {
+  // гантелі, гиря, петля, віджимання вдома
+  strength: [
+    { id: 'tempo', label: 'Темп 3-1-1', hint: '3 с опускання, 1 с пауза внизу, вибухово вгору', reset: true, skip: /темп|3-1-1/i },
+    { id: 'pause', label: 'Пауза 2 с у найважчій точці', hint: 'Мертва пауза 2 с у розтязі / внизу — без відскоку', reset: true, skip: /пауз/i },
+    { id: 'half', label: '1.5-повторення', hint: 'Вниз → до середини → знову вниз → вгору = 1 повтор', reset: true, skip: /1\.5|турецьк/i },
+    { id: 'band', label: 'Тугіша петля (або + петля)', hint: 'Подвій або вкороти петлю — більше опору у верхній фазі', reset: true, skip: null },
+    { id: 'myo', label: 'Myo-Reps у фінальному сеті', hint: 'Після останнього сету: 15 с пауза + 3 міні-сети по 4–5', reset: false, skip: /myo/i }
+  ],
+  // турнік і бруси: петля тут ДОПОМАГАЄ, тому замість неї — важчі техніки власної ваги
+  bars: [
+    { id: 'tempo', label: 'Темп 3-1-1', hint: '3 с опускання, 1 с пауза, вибухово вгору', reset: true, skip: /темп|3-1-1/i },
+    { id: 'pause', label: 'Пауза 2 с вгорі та у висі / внизу', hint: 'Утримай 2 с у піку і 1 с у повній амплітуді — без розгойдування', reset: true, skip: /пауз/i },
+    { id: 'half', label: '1.5-повторення', hint: 'Вгору → до середини → знову вгору → вниз = 1 повтор', reset: true, skip: /1\.5/ },
+    { id: 'neg', label: 'Повільний негатив 5 с', hint: 'Кожне опускання — 5 с під контролем, особливо в останньому сеті', reset: true, skip: /негатив/i },
+    { id: 'uni', label: 'Однобічний варіант (лучник / L-sit)', hint: 'Перенось вагу на одну руку або тримай ноги під 90° — як додати 10–15 кг', reset: true, skip: /лучник|archer|l-sit/i }
+  ],
+  // махи, ривки, комплекси з гирею: вибуховість не можна гальмувати темпом і паузами
+  ballistic: [
+    { id: 'rest', label: 'Відпочинок −15 с', hint: 'Той самий обсяг, коротші паузи — більше щільності', reset: false },
+    { id: 'onearm', label: 'Однією рукою (по черзі)', hint: 'Антиротація кору й хват борця; почни з тієї ж кількості на руку', reset: true, skip: /однорук|однією|one-arm|\/р/i },
+    { id: 'reps', label: '+2 повтори в кожному підході', hint: 'Тільки поки техніка вибухова — «поплив» таз чи спина = стоп', reset: false, addReps: 2 },
+    { id: 'emom', label: 'Формат EMOM', hint: 'Кожен підхід на початку хвилини, решта хвилини — відпочинок', reset: false }
+  ],
+  // вправи на час (Sit-Outs, Shot Drills…)
+  timed: [
+    { id: 'plus10', label: '+10 с роботи', hint: 'Подовжи підхід на 10 с у тому ж темпі', reset: false, addReps: 10 },
+    { id: 'count', label: 'Більше повторень за той самий час', hint: 'Рахуй повтори в підході й бий свій результат', reset: false },
+    { id: 'restcut', label: 'Відпочинок −15 с', hint: 'Коротші паузи між раундами', reset: false },
+    { id: 'combo', label: 'Комбо з іншою варіацією', hint: 'Половину часу — ця вправа, половину — інша з 🔄 без паузи', reset: false }
+  ]
+};
+const KIND_LABEL = { strength: 'силова', bars: 'турнік / бруси', ballistic: 'вибухова', timed: 'на час' };
+function exerciseKind(v) {
+  if (/\d+\s*сек/i.test(v.targetReps || '')) return 'timed';
+  if (/гир\S*\s+мах|мах\S*\s+гир|hardstyle|swing|ривок|snatch|clean|комплекс|armor/i.test(v.name || '')) return 'ballistic';
+  if (/турнік|бруси/i.test(v.equip || '')) return 'bars';
+  return 'strength';
+}
 
 function fmtDate(d) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1326,6 +1360,15 @@ function migrateState(m, fromSchema) {
     m.overloadFlags = {};
     m.schema = 6;
   }
+  if (m.schema >= 7 && m.schema < 8) {
+    // рівні старої «єдиної» драбини не відповідають новим драбинам для турніка / вибухових / вправ на час
+    Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => {
+      [['home', ex.variants], ['street', ex.streetVariants || []]].forEach(([mode, pool]) => pool.forEach((v, i) => {
+        const k = `${ex.id}_${mode}_v${i}`;
+        if (m.intensity && m.intensity[k] && exerciseKind(v) !== 'strength') delete m.intensity[k];
+      }));
+    }));
+  }
   if (m.schema < 7) {
     // нові поля: старт блоку (з першого тренування), кількість завершених циклів, сон з історії
     const dates = m.history.map(h => h.date).filter(Boolean).sort();
@@ -1334,6 +1377,7 @@ function migrateState(m, fromSchema) {
     m.history.forEach(h => { if (h.sleep && h.date && m.sleepLog[h.date] == null) m.sleepLog[h.date] = Number(h.sleep); });
     m.schema = 7;
   }
+  m.schema = 8;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
   if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
   if (!Array.isArray(m.kcalLog)) m.kcalLog = [];
@@ -1659,21 +1703,30 @@ function applyKcalBump() {
 function snoozeKcal() { state.kcalSnoozeUntil = shiftDateStr(todayStr(), 3); saveState(); renderAll(); }
 
 // ======================== УСКЛАДНЕННЯ ПРИ ПРОГРЕСІЇ ========================
-function intensifierSteps(v) { return INTENSIFIERS.filter(x => !x.skip || !x.skip.test(v.name)); }
+function intensifierSteps(v) {
+  const text = `${v.name || ''} ${v.targetReps || ''}`;
+  return LADDERS[exerciseKind(v)].filter(x => !x.skip || !x.skip.test(text));
+}
 function currentIntensifier(ex, v) {
   const lvl = state.intensity[varKey(ex, v)] || 0;
   return lvl ? intensifierSteps(v)[lvl - 1] || null : null;
 }
 function nextIntensifier(ex, v) { return intensifierSteps(v)[state.intensity[varKey(ex, v)] || 0] || null; }
 
-// Після ускладнення повтори скидаються на низ діапазону — далі знову набираєш до верху
-function resetRepsAfterProgress(ex, v, newWeight) {
+// Після кроку: повтори → низ діапазону (reset), або +addReps, або без змін; прапорець прогресії знімається
+function resetRepsAfterProgress(ex, v, newWeight, step) {
   const k = varKey(ex, v), lo = parseRepRange(v.targetReps).lo;
+  const newR = r => (step && step.addReps) ? r + step.addReps : (step && step.reset === false ? r : lo);
   const base = state.lastSets[k] && state.lastSets[k].length ? state.lastSets[k] : buildSets(ex, v);
-  state.lastSets[k] = base.map(s => ({ w: newWeight != null ? newWeight : s.w, r: lo }));
+  state.lastSets[k] = base.map(s => ({ w: newWeight != null ? newWeight : s.w, r: newR(s.r) }));
   delete state.overloadFlags[k]; delete state.overloadStreak[k];
   const sess = state.activeSession[state.selectedDay];
-  if (sess && sess.ex[ex.id]) sess.ex[ex.id].forEach(s => { if (!s.done) { s.r = lo; if (newWeight != null) s.w = newWeight; } });
+  if (sess && sess.ex[ex.id]) sess.ex[ex.id].forEach(s => { if (!s.done) { s.r = newR(s.r); if (newWeight != null) s.w = newWeight; } });
+}
+function stepToastText(v, step) {
+  if (step.addReps) return `⬆️ ${step.label}`;
+  if (step.reset === false) return `⬆️ ${step.label}: ${step.hint}`;
+  return `⬆️ ${step.label} — повтори з ${parseRepRange(v.targetReps).lo}`;
 }
 function applyIntensify(exId) {
   const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
@@ -1681,8 +1734,8 @@ function applyIntensify(exId) {
   if (!step) return;
   const k = varKey(ex, v);
   state.intensity[k] = (state.intensity[k] || 0) + 1;
-  resetRepsAfterProgress(ex, v);
-  saveState(); showToast(`⬆️ ${step.label} — повтори з ${parseRepRange(v.targetReps).lo}`, '#f59e0b'); renderWorkout();
+  resetRepsAfterProgress(ex, v, null, step);
+  saveState(); showToast(stepToastText(v, step), '#f59e0b'); renderWorkout();
 }
 function applyMoreWeight(exId) {
   const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
@@ -1699,7 +1752,7 @@ function applyMoreWeight(exId) {
 function progressionBannerHtml(ex, v) {
   const rr = parseRepRange(v.targetReps), step = nextIntensifier(ex, v);
   const canWeight = v.defaultWeight > 0;
-  return `<div class="overload-banner">🔥 <b>Готовий до прогресії!</b> Ти закрив ціль (${esc(v.targetReps)}${rr.fixed ? ', 2 тренування поспіль' : ''}) в усіх підходах. Обери, як ускладнити:
+  return `<div class="overload-banner">🔥 <b>Готовий до прогресії!</b> Ти закрив ціль (${esc(v.targetReps)}${rr.fixed ? ', 2 тренування поспіль' : ''}) в усіх підходах. Обери, як ускладнити <span style="opacity:0.75">(${KIND_LABEL[exerciseKind(v)]} вправа)</span>:
     <div style="display:flex;flex-direction:column;gap:5px;margin-top:7px">
       ${step ? `<button class="btn btn-xs btn-secondary" style="justify-content:flex-start;text-align:left" onclick="applyIntensify('${ex.id}')">⬆️ ${step.label} <span style="opacity:0.7;font-weight:600">— ${step.hint}</span></button>` : `<div style="font-size:11px">Усі техніки ускладнення вже використані — переходь на іншу варіацію (🔄).</div>`}
       ${canWeight ? `<button class="btn btn-xs btn-secondary" style="justify-content:flex-start" onclick="applyMoreWeight('${ex.id}')">🏋️ Додати вагу</button>` : ''}

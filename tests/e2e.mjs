@@ -104,7 +104,7 @@ try {
     blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 7, XP збережено', s.schema === 7 && s.xp === 420);
+  check('schema = 8, XP збережено', s.schema === 8 && s.xp === 420);
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -312,6 +312,30 @@ try {
   check('«Додати вагу»: нова вага, драбина з початку, повтори з низу', s.w.split(',').every(x => x === '18') && s.lvl === 0 && s.r === s.lo, JSON.stringify(s));
   s = await js(`const ex = WORKOUTS.UA.exercises[0]; ${tickAll('UA')} ${setRpe(8.5)} finishWorkout(); return state.history[0].exSummary[0]`);
   check('ускладнення записується в історію / звіт', s.includes('['), s);
+
+  section('16. Драбини ускладнень за типом вправи');
+  s = await js(`const f = (d, i, street, vi) => { const ex = WORKOUTS[d].exercises[i]; return (street ? ex.streetVariants : ex.variants)[vi]; };
+    const kinds = { pull: exerciseKind(f('UA', 0, true, 0)), swing: exerciseKind(f('LA', 2, false, 2)), lateral: exerciseKind(f('UA', 4, false, 0)), sitouts: exerciseKind(f('LB', 3, false, 0)), floor: exerciseKind(f('UB', 0, false, 0)) };
+    const ids = v => intensifierSteps(v).map(x => x.id);
+    return { kinds, pull: ids(f('UA', 0, true, 1)), swing: ids(f('LA', 2, false, 2)), onearmSwing: ids(f('LA', 2, false, 0)), tgu: ids(f('LA', 4, false, 0)) };`);
+  check('типи: турнік / вибухова / силова / на час', s.kinds.pull === 'bars' && s.kinds.swing === 'ballistic' && s.kinds.lateral === 'strength' && s.kinds.sitouts === 'timed' && s.kinds.floor === 'strength', JSON.stringify(s.kinds));
+  check('на турніку немає «+ петля» (вона полегшує)', !s.pull.includes('band') && s.pull.includes('neg'), s.pull.join());
+  check('махи гирею без темпу і пауз', !s.swing.includes('tempo') && !s.swing.includes('pause') && s.swing[0] === 'rest', s.swing.join());
+  check('«Однорукі махи» — крок «однією рукою» пропущено', !s.onearmSwing.includes('onearm'), s.onearmSwing.join());
+  check('турецький підйом без 1.5-повторень', !s.tgu.includes('half'), s.tgu.join());
+  await js(fresh + `state.season = 'home'; selectDay('LB');`);
+  s = await js(`const ex = WORKOUTS.LB.exercises[3]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [{ w: 0, r: 45 }, { w: 0, r: 45 }, { w: 0, r: 45 }]; state.overloadFlags[k] = true; delete state.activeSession.LB; renderWorkout();
+    const txt = document.querySelectorAll('.ex-card')[3].textContent; applyIntensify(ex.id);
+    return { txt: txt.includes('на час вправа') && txt.includes('+10 с'), r: state.lastSets[k].map(x => x.r).join(','), sess: state.activeSession.LB.ex[ex.id][0].r, flag: !!state.overloadFlags[k] }`);
+  check('вправа на час: «+10 с» → 45 → 55 с, прапорець знято', s.txt && s.r === '55,55,55' && s.sess === 55 && !s.flag, JSON.stringify(s));
+  s = await js(`selectDay('LA'); const ex = WORKOUTS.LA.exercises[2]; state.variantChoice['home_la3'] = 2; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [{ w: 16, r: 20 }, { w: 16, r: 20 }, { w: 16, r: 20 }, { w: 16, r: 20 }]; state.overloadFlags[k] = true; delete state.activeSession.LA; ensureSession('LA');
+    applyIntensify(ex.id); return { step: currentIntensifier(ex, v).id, r: state.lastSets[k][0].r }`);
+  check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
+    return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 8, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
