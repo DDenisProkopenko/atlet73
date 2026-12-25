@@ -170,6 +170,15 @@
       background: rgba(167, 139, 250, 0.18); border-color: rgba(167, 139, 250, 0.5); color: #ede9fe;
     }
 
+    .loc-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .loc-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 11px; padding: 8px 6px; font-size: 11.5px; font-weight: 800;
+      cursor: pointer; text-align: center; font-family: inherit;
+    }
+    .loc-btn.active-street { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); color: #a7f3d0; }
+    .loc-btn.active-home { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+
     .day-selector { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
     .day-btn {
       background: var(--surface); border: 1px solid var(--border); color: var(--muted);
@@ -466,6 +475,9 @@
 
     <!-- ==================== TAB 1: WORKOUT ==================== -->
     <section id="tab-workout" class="tab-view active">
+      <!-- QUICK LOCATION SWITCHER (OUTDOOR BARS VS HOME) -->
+      <div class="loc-strip" id="loc-strip"></div>
+
       <!-- MESOCYCLE BLOCK SWITCHER -->
       <div class="block-strip" id="block-strip"></div>
 
@@ -789,10 +801,10 @@
         <h3 class="card-title">⚙️ Режим, Сезон і Резервна копія</h3>
         <div class="form-grid mt-8">
           <div class="field">
-            <label>Сезон тренувань</label>
+            <label>Режим локації за замовчуванням</label>
             <select id="set-season">
-              <option value="winter">❄️ Зима (Дім + Батарея)</option>
-              <option value="spring">☀️ Весна (+ Турнік і Бруси)</option>
+              <option value="street">🌳 Вулиця + Дім (Турнік/Бруси)</option>
+              <option value="home">🏠 Суто дім (Батарея/Петля)</option>
             </select>
           </div>
           <div class="field">
@@ -856,8 +868,12 @@ const WORKOUTS = {
     sub: 'Частота 2×/8 дн • Без кардіо-WOD (бережемо ЦНС і калорії)',
     exercises: [
       {
-        id: 'ua1', sets: 4, capReps: 15,
-        springOverride: { name: 'Підтягування з гирею 16 кг (або темп 3-1-1)', equip: 'Турнік + Гиря 16', targetReps: '6–10', defaultWeight: 16, tip: 'Весняний апгрейд! Повний вис у розтязі внизу, груди до перекладини.' },
+        id: 'ua1', sets: 4, capReps: 12,
+        streetVariants: [
+          { name: 'Підтягування прямим хватом (+ гиря/рюкзак або 3-1-1)', equip: 'Турнік (+вага)', targetReps: '8–12', defaultWeight: 0, tip: 'Головна вправа V-силуету борця! Повний розтяг у нижній точці, груди до перекладини, контроль 3с вниз.' },
+          { name: 'Підтягування широким хватом (+ 5 LLP у нижньому висі)', equip: 'Турнік', targetReps: '8–12 + LLP', defaultWeight: 0, tip: 'У фінальному сеті після відмови зроби 5 часткових підтягувань із повного вису до середини — вибуховий стимул ширини!' },
+          { name: 'Підтягування «Лучник» (Archer) або з паузою 2с вгорі', equip: 'Турнік', targetReps: '6–8/ст', defaultWeight: 0, tip: 'Одностороннє перевантаження без додаткової ваги — тягнись підборіддям по черзі до лівої й правої кисті.' }
+        ],
         variants: [
           { name: 'Вертикальна тяга петлі лежачи від батареї', equip: 'Довга петля (батарея)', targetReps: '12–15', defaultWeight: 0, tip: 'Ляж на спину головою до батареї, петля за батареєю. Тягни лікті по підлозі до таза з паузою 2с — 100% вертикальний вектор на найширші!' },
           { name: 'Вертикальна тяга петлі 1 рукою з коліна', equip: 'Петля (двері/батарея)', targetReps: '12–15/р', defaultWeight: 0, tip: 'Одностороння робота: корпус злегка нахилений, тягни лікоть до стегна з проворотом кисті — максимальне скорочення найширшої.' },
@@ -866,6 +882,11 @@ const WORKOUTS = {
       },
       {
         id: 'ua2', sets: 4, capReps: 14,
+        streetVariants: [
+          { name: 'Глибокі віджимання на брусах (акцент на груди)', equip: 'Бруси (+вага)', targetReps: '10–14', defaultWeight: 0, tip: 'Легкий нахил корпусу вперед, лікті трохи в сторони, глибокий розтяг грудних внизу + контроль 3с вниз.' },
+          { name: 'Віджимання на брусах 1.5-повторення (розтяг!)', equip: 'Бруси', targetReps: '8–10', defaultWeight: 0, tip: 'Опустився глибоко → до середини → знову вниз → вижав повністю = 1 повт. Жорсткий stretch-mediated ріст без ваги!' },
+          { name: 'Глибокі віджимання на гантелях із петлею (вдома)', equip: 'Петля + Гантелі', targetReps: '10–14', defaultWeight: 0, tip: 'Долоні на гантелях, петля через лопатки + 5 довгих часткових у розтязі в останньому сеті.' }
+        ],
         variants: [
           { name: 'Глибокі віджимання на гантелях із петлею', equip: 'Петля + Гантелі', targetReps: '10–14', defaultWeight: 0, tip: 'Долоні на гантелях для глибокого розтягу грудних, петля через лопатки. У фінальному сеті добий +5 довгих часткових у нижній половині (LLP)!' },
           { name: 'Віджимання-лучник (Archer Push-Ups)', equip: 'Власна вага / Петля', targetReps: '8–10/ст', defaultWeight: 0, tip: 'Перенось 75% ваги на одну руку, інша пряма в сторону — дає навантаження як важкий жим штанги.' },
@@ -965,7 +986,11 @@ const WORKOUTS = {
     exercises: [
       {
         id: 'ub1', sets: 4, capReps: 14,
-        springOverride: { name: 'Віджимання на брусах з гирею 16 кг (або 3-1-1)', equip: 'Бруси + Гиря 16', targetReps: '8–12', defaultWeight: 16, tip: 'Весняний апгрейд! Глибоке контрольоване опускання в розтяг грудних і трицепса.' },
+        streetVariants: [
+          { name: 'Віджимання на брусах (темп 3-1-1 або з вагою)', equip: 'Бруси (+вага)', targetReps: '10–14', defaultWeight: 0, tip: 'Тримай корпус рівніше — більший акцент на трицепс і щільність плечового пояса; 1с пауза внизу.' },
+          { name: 'Floor Press 2×15 кг + петля через спину (вдома)', equip: '2×15 + Петля', targetReps: '10–14', defaultWeight: 30, tip: '1с мертва пауза ліктями на підлозі, вибуховий жим.' },
+          { name: 'Бруси з паузою 2с у розтязі (+ Myo-Reps в кінці)', equip: 'Бруси', targetReps: '10 + Myo', defaultWeight: 0, tip: 'Активаційний сет до 1 RIR, потім 15с пауза і ще 2–3 міні-сети по 4 повт.' }
+        ],
         variants: [
           { name: 'Floor Press 2×15 кг + петля через спину', equip: '2×15 + Петля', targetReps: '10–14', defaultWeight: 30, tip: 'Петля робить 2×15 кг реально важкими! 1с мертва пауза ліктями на підлозі (45°), вибуховий жим.' },
           { name: 'Віджимання з ногами на дивані + петля', equip: 'Петля + Диван', targetReps: '10–14', defaultWeight: 0, tip: 'Акцент на верх грудних і передні дельти — формує «броньовану» верхню полицю грудей.' },
@@ -973,7 +998,12 @@ const WORKOUTS = {
         ]
       },
       {
-        id: 'ub2', sets: 4, capReps: 15,
+        id: 'ub2', sets: 4, capReps: 12,
+        streetVariants: [
+          { name: 'Підтягування зворотним хватом (Chin-Ups, темп 3-1-1)', equip: 'Турнік (+вага)', targetReps: '8–12', defaultWeight: 0, tip: 'Вузький/середній зворотний хват: вбиває і біцепс, і нижню частину найширших!' },
+          { name: 'Підтягування L-Sit або «Командос» (поперемінно)', equip: 'Турнік', targetReps: '8–10', defaultWeight: 0, tip: 'Ноги під кутом 90° або тяга до правого/лівого плеча — божевільна робота кору й спини борця.' },
+          { name: 'Тяга петлі сидячи від батареї (вдома)', equip: 'Довга петля (батарея)', targetReps: '12–15', defaultWeight: 0, tip: 'Якщо сьогодні робиш тільки бруси на вулиці, а спину добиваєш вдома.' }
+        ],
         variants: [
           { name: 'Тяга петлі сидячи від батареї (до пояса)', equip: 'Довга петля (батарея)', targetReps: '12–15', defaultWeight: 0, tip: 'Сидячи на підлозі обличчям до батареї. Тягни до живота, пауза 2с зі зведеними лопатками + 5 LLP в розтязі в кінці!' },
           { name: 'Тяга «Ренегат» у планці (Renegade Row)', equip: '2×15 кг', targetReps: '8–10/р', defaultWeight: 30, tip: 'Стопи ширше плечей, таз не хитається, тягни гантель строго до таза.' },
@@ -1053,7 +1083,7 @@ const WORKOUTS = {
       isWod: true,
       variants: [
         { type: 'AMRAP', title: 'WOD #2: AMRAP 8 хв (Кросфіт-драйв)', desc: 'Максимум раундів за 8 хв:\n• 8 Взяти-і-штовхнути гирю 16 кг (4+4)\n• 10 глибоких присідань\n• 10 віджимань від підлоги', minutes: 8 },
-        { type: 'EMOM', title: 'WOD #2: EMOM 8 хв (Синдикат)', desc: 'Непарна хв: 12 трастерів з гантелями (2×12 кг).\nПарна хв: 12 махів гирею + 6 віджимань.', minutes: 8 },
+        { type: 'AMRAP', title: 'WOD #2: Mini-Cindy 8 хв (Турнік!)', desc: 'Класика CrossFit на майданчику (макс. раундів за 8 хв):\n• 5 підтягувань на турніку\n• 10 віджимань (або 6 на брусах)\n• 15 повітряних присідань', minutes: 8 },
         { type: 'TABATA', title: 'WOD #2: Табата 4 хв (Фініш)', desc: '8 інтервалів (20с робота / 10с відпочинок):\n• Непарні: Махи гирею 16 кг\n• Парні: Берпі / Спроли', rounds: 8, work: 20, rest: 10 }
       ]
     }
@@ -1127,7 +1157,7 @@ function todayStr() { return fmtDate(new Date()); }
 function defaultState() {
   return {
     xp: 0, streak: 0, lastActiveDate: null,
-    blockId: 0, season: 'winter',
+    blockId: 0, season: 'street',
     nextDay: 'UA', selectedDay: 'UA',
     variantChoice: {}, // exId -> 0|1|2, wod_LA -> 0|1|2
     overloadFlags: {}, // exId_vX -> true
@@ -1159,6 +1189,8 @@ function loadState() {
     if (merged.goals && merged.goals.f >= 70) {
       merged.goals.kcal = 2550; merged.goals.p = 140; merged.goals.f = 50; merged.goals.c = 385;
     }
+    if (merged.season === 'winter') merged.season = 'home';
+    if (merged.season === 'spring') merged.season = 'street';
     return merged;
   } catch { return defaultState(); }
 }
@@ -1220,28 +1252,41 @@ function switchTab(tab) {
 }
 
 // ======================== WORKOUT LOGIC ========================
+function getVariantsPool(ex) {
+  return (state.season === 'street' && ex.streetVariants) ? ex.streetVariants : ex.variants;
+}
+
 function getActiveVariant(ex) {
-  if (state.season === 'spring' && ex.springOverride) {
-    return { vIdx: 'spring', ...ex.springOverride };
-  }
-  const vIdx = state.variantChoice[ex.id] !== undefined ? state.variantChoice[ex.id] : (state.blockId % ex.variants.length);
-  return { vIdx, ...ex.variants[vIdx] };
+  const pool = getVariantsPool(ex);
+  const vKey = state.season + '_' + ex.id;
+  const vIdx = state.variantChoice[vKey] !== undefined ? state.variantChoice[vKey] : (state.blockId % pool.length);
+  return { vIdx, mode: state.season, poolLen: pool.length, ...pool[vIdx] };
+}
+
+function setLocationMode(mode) {
+  if (state.season === mode) return;
+  state.season = mode;
+  state.activeSession = {};
+  saveState();
+  showToast(mode === 'street' ? '🌳 Увімкнено: Турнік + Бруси + Дім!' : '🏠 Увімкнено: Суто дім (Батарея + Петля)!', mode === 'street' ? '#10b981' : '#0284c7');
+  renderWorkout();
 }
 
 function swapVariant(exId) {
   const wk = WORKOUTS[state.selectedDay];
   const ex = wk.exercises.find(e => e.id === exId);
   if (!ex) return;
-  const cur = state.variantChoice[exId] !== undefined ? state.variantChoice[exId] : (state.blockId % ex.variants.length);
-  const next = (cur + 1) % ex.variants.length;
-  state.variantChoice[exId] = next;
-  // Reset sets defaults for the new variant if not done yet
+  const pool = getVariantsPool(ex);
+  const vKey = state.season + '_' + exId;
+  const cur = state.variantChoice[vKey] !== undefined ? state.variantChoice[vKey] : (state.blockId % pool.length);
+  const next = (cur + 1) % pool.length;
+  state.variantChoice[vKey] = next;
   const sess = ensureSession(state.selectedDay);
-  const v = ex.variants[next];
+  const v = pool[next];
   const repNum = parseInt(v.targetReps) || 10;
   sess.ex[exId] = Array.from({ length: ex.sets }, () => ({ w: v.defaultWeight, r: repNum, done: false }));
   saveState();
-  showToast(`🔄 Варіація ${next + 1}/3: ${v.name.slice(0, 32)}...`, '#7c3aed');
+  showToast(`🔄 Варіація ${next + 1}/${pool.length}: ${v.name.slice(0, 32)}...`, '#7c3aed');
   renderWorkout();
 }
 
@@ -1282,6 +1327,12 @@ function ensureSession(dayCode) {
 function selectDay(dayCode) { state.selectedDay = dayCode; saveState(); renderWorkout(); }
 
 function renderWorkout() {
+  // Quick Location Switcher (Street Bars vs Home Only)
+  document.getElementById('loc-strip').innerHTML = `
+    <button class="loc-btn ${state.season === 'street' ? 'active-street' : ''}" onclick="setLocationMode('street')">🌳 Вулиця + Дім (Турнік/Бруси)</button>
+    <button class="loc-btn ${state.season === 'home' ? 'active-home' : ''}" onclick="setLocationMode('home')">🏠 Суто дім (Петля/Батарея)</button>
+  `;
+
   // Block selector
   document.getElementById('block-strip').innerHTML = BLOCKS.map(b => `
     <button class="block-btn ${state.blockId === b.id ? 'active' : ''}" onclick="selectBlock(${b.id})">
@@ -1315,7 +1366,7 @@ function renderWorkout() {
   }
 
   blockCueEl.style.display = 'block';
-  blockCueEl.textContent = BLOCKS[state.blockId].cue + (state.season === 'spring' ? ' • ☀️ Режим Весна (Турнік+Бруси)' : '');
+  blockCueEl.textContent = BLOCKS[state.blockId].cue + (state.season === 'street' ? ' • 🌳 Турнік і бруси активні' : ' • 🏠 Режим суто вдома');
   document.getElementById('rest-day-panel').style.display = 'none';
   document.getElementById('active-workout-panel').style.display = 'block';
 
@@ -1333,7 +1384,7 @@ function renderWorkout() {
     const v = getActiveVariant(ex);
     const sets = sess.ex[ex.id];
     const allDone = sets.every(s => s.done);
-    const vKey = `${ex.id}_v${v.vIdx}`;
+    const vKey = `${ex.id}_${v.mode}_v${v.vIdx}`;
     const prev = state.lastPerformed[vKey];
     const overloadReady = state.overloadFlags[vKey];
     return `
@@ -1348,7 +1399,7 @@ function renderWorkout() {
             </div>
           </div>
           <div class="ex-actions">
-            ${v.vIdx !== 'spring' ? `<button class="btn-swap" onclick="swapVariant('${ex.id}')" title="Інша варіація">🔄 ${v.vIdx + 1}/3</button>` : '<span class="tag green">☀️</span>'}
+            <button class="btn-swap" onclick="swapVariant('${ex.id}')" title="Інша варіація">🔄 ${v.vIdx + 1}/${v.poolLen}</button>
             <button class="tip-toggle" onclick="toggleTip('${ex.id}')">💡</button>
           </div>
         </div>
@@ -1451,7 +1502,7 @@ function finishWorkout() {
 
   wk.exercises.forEach(ex => {
     const v = getActiveVariant(ex);
-    const vKey = `${ex.id}_v${v.vIdx}`;
+    const vKey = `${ex.id}_${v.mode}_v${v.vIdx}`;
     const doneList = sess.ex[ex.id].filter(s => s.done);
     setsDone += doneList.length;
     doneList.forEach(s => { totalVol += (s.w || 0) * (s.r || 0); });
@@ -1881,7 +1932,7 @@ function generateCoachReport() {
   }
   const curW = latestWeight(), st = computeWeightStats(), r = getRankInfo(state.xp);
   let txt = `📊 ЗВІТ АТЛЕТА 73 PRO (${todayStr()})\n`;
-  txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} | Сезон: ${state.season === 'spring' ? 'Весна' : 'Зима'}\n`;
+  txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} | Локація: ${state.season === 'street' ? 'Вулиця+Дім (Турнік/Бруси)' : 'Суто дім'}\n`;
   txt += `Ранг: Рівень ${r.level} (${r.title}) | Серія: ${state.streak} дн.\n`;
   txt += `⚖️ Вага: ${curW.toFixed(1)} кг (середня 7д: ${st.avg7.toFixed(1)} кг${st.pace !== null ? `, темп ${st.pace >= 0 ? '+' : ''}${st.pace.toFixed(2)} кг/тиж` : ''}) → ціль ${state.goals.targetWeight} кг\n`;
   txt += `🥩 Харчування (${recentNutrKeys.length} дн.): середнє ${avgKcal} ккал | Б ${avgP}г | Ж ${avgF}г (ліміт ${state.goals.f}г)\n`;
