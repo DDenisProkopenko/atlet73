@@ -493,10 +493,10 @@
           <button class="btn btn-green mt-8" onclick="completeRestDay()">✅ Зарахувати день відновлення (+40 XP)</button>
         </div>
         <div class="card">
-          <h3 class="card-title">🧠 Протокол тренера (6 год сну + ЖКТ)</h3>
+          <h3 class="card-title">🧠 Протокол тренера (6 год сну + ЖКТ / №5п)</h3>
           <p class="muted" style="line-height:1.55;margin:6px 0 0">
-            • Калорії <b>не знижуємо</b> — тримаємо 2 600 ккал 5 легкими порціями + Sportetra на воді.<br>
-            • Не пали натщесерце вранці і за 30 хв до їжі — бережемо апетит і слизову ЖКТ.<br>
+            • Калорії <b>не знижуємо</b> — тримаємо 2 550 ккал 5–6 легкими <b>теплими</b> порціями (жири <b>≤ 50 г/день</b>, до 8–10 г за раз) + Sportetra на воді.<br>
+            • Не пали натщесерце вранці і за 30 хв до їжі — бережемо підшлункову й апетит.<br>
             • 2 хв дихання носом (4с вдих / 6с видих) перед сном знижують нічні пробудження.
           </p>
         </div>
@@ -560,10 +560,10 @@
       <div class="card card-green-hero">
         <div class="flex-between" style="margin-bottom:10px">
           <div>
-            <h2 class="card-title">🥩 Щадний набір (68 → 73 кг)</h2>
-            <div class="card-sub">5 легких прийомів • З молочки тільки сир • Вода</div>
+            <h2 class="card-title">🥩 Щадний набір №5п (68 → 73 кг)</h2>
+            <div class="card-sub">5–6 теплих порцій • Жири ≤ 50г (до 10г/раз) • Без жирного й гострого</div>
           </div>
-          <span class="tag green" id="nutr-bonus-tag">2600 ккал</span>
+          <span class="tag green" id="nutr-bonus-tag">2550 ккал</span>
         </div>
 
         <div class="kcal-hero">
@@ -574,7 +574,7 @@
             </svg>
             <div class="kcal-ring-text">
               <div class="kcal-num" id="nutr-kcal-now">0</div>
-              <div class="kcal-sub" id="nutr-kcal-goal">/ 2600</div>
+              <div class="kcal-sub" id="nutr-kcal-goal">/ 2550</div>
             </div>
           </div>
 
@@ -604,20 +604,23 @@
 
         <div class="macro-grid">
           <div class="macro-box">
-            <div class="macro-val" style="color:var(--green-2)" id="m-prot">0 / 135г</div>
+            <div class="macro-val" style="color:var(--green-2)" id="m-prot">0 / 140г</div>
             <div class="macro-lbl">Білки</div>
             <div class="mini-bar"><div class="mini-fill" id="m-prot-bar" style="width:0%;background:var(--green)"></div></div>
           </div>
-          <div class="macro-box">
-            <div class="macro-val" style="color:#fbbf24" id="m-fat">0 / 72г</div>
-            <div class="macro-lbl">Жири</div>
+          <div class="macro-box" id="fat-macro-box">
+            <div class="macro-val" style="color:#fbbf24" id="m-fat">0 / 50г</div>
+            <div class="macro-lbl" id="m-fat-lbl">Жири (ліміт!)</div>
             <div class="mini-bar"><div class="mini-fill" id="m-fat-bar" style="width:0%;background:var(--gold)"></div></div>
           </div>
           <div class="macro-box">
-            <div class="macro-val" style="color:var(--sky)" id="m-carb">0 / 350г</div>
+            <div class="macro-val" style="color:var(--sky)" id="m-carb">0 / 385г</div>
             <div class="macro-lbl">Вуглеводи</div>
             <div class="mini-bar"><div class="mini-fill" id="m-carb-bar" style="width:0%;background:var(--sky)"></div></div>
           </div>
+        </div>
+        <div id="fat-guard-alert" class="overload-banner" style="display:none;background:rgba(239,68,68,0.16);border-color:rgba(239,68,68,0.45);color:#fca5a5">
+          ⚠️ Обережно (підшлункова): жири перевищили денний ліміт! Добір калорій сьогодні — лише легкими вуглеводами й Sportetra Ізолятом.
         </div>
       </div>
 
@@ -1060,27 +1063,28 @@ const WORKOUTS = {
 const REST_STEPS = [
   { id: 'r1', text: 'Прогулянка 7 000 – 10 000 кроків (компенсація сидячої роботи)' },
   { id: 'r2', text: 'Мобільність спини, плечей і таза (10 хв)' },
-  { id: 'r3', text: 'Закрити 2 600 ккал (5 легких прийомів + Sportetra)' },
+  { id: 'r3', text: 'Закрити 2 550 ккал (5–6 теплих порцій, жири ≤ 50г)' },
   { id: 'r4', text: '2 хв дихання 4-6 перед сном + Магній (бережемо сон)' }
 ];
 
+// СТІЛ №5п ДЛЯ АТЛЕТА: без жирного, гострого, смаженого, червоної риби, масла. У кожній страві ≤ 8 г жиру!
 const MEAL_TEMPLATES = [
-  { cat: 'Сніданок', name: 'Розварена вівсянка на воді (75г) + банан + 2 варені яйця', kcal: 540, p: 24, f: 16, c: 75 },
-  { cat: 'Сніданок', name: 'Ніжний омлет (3 яйця) + 2 тости з твердим сиром (35г) + банан', kcal: 540, p: 31, f: 24, c: 49 },
-  { cat: 'Сніданок', name: 'Кисломолочний сир 5% (200г) + банан + мед + 2 рисові хлібці', kcal: 510, p: 36, f: 12, c: 64 },
-  { cat: 'Обід', name: 'Рис басматі (90г сух.) + індичка/курка (160г) + овочі + 1 ч.л. олії', kcal: 620, p: 44, f: 11, c: 84 },
-  { cat: 'Обід', name: 'Картопля запечена / пюре на воді (300г) + парові котлети індички (170г)', kcal: 600, p: 42, f: 14, c: 76 },
-  { cat: 'Обід', name: 'Макарони (90г сух.) + нежирна телятина/курка (150г) + 25г сиру', kcal: 640, p: 45, f: 15, c: 82 },
-  { cat: 'Шейк / Перекус', name: '⚡ Пост-трен: Sportetra Ізолят (30г на воді) + банан + ложка меду', kcal: 290, p: 27, f: 1, c: 44 },
-  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 },
-  { cat: 'Шейк / Перекус', name: 'Тости/лаваш + запечена індичка/курка (120г) + 25г сиру + банан', kcal: 470, p: 37, f: 11, c: 56 },
-  { cat: 'Шейк / Перекус', name: 'Рисова каша на воді (65г) + 1 ч.л. масла + 25г твердого сиру', kcal: 410, p: 15, f: 11, c: 62 },
-  { cat: 'Шейк / Перекус', name: '4 рисові хлібці + 40г твердого сиру + банан + мед', kcal: 440, p: 14, f: 12, c: 69 },
-  { cat: 'Вечеря', name: 'Білий рис (80г сух.) + запечена біла риба / лосось (160г) + кабачок', kcal: 580, p: 38, f: 14, c: 74 },
-  { cat: 'Вечеря', name: 'Розварена гречка (80г сух.) + філе індички (160г) + 1 ч.л. олії', kcal: 590, p: 44, f: 12, c: 74 },
-  { cat: 'Вечеря', name: 'Запечена картопля (280г) + 2 яйця + курка/тунець у власному соку (120г)', kcal: 570, p: 44, f: 12, c: 70 },
-  { cat: 'Добивка', name: 'Стиглий банан + 2 рисові хлібці з медом', kcal: 240, p: 3, f: 1, c: 56 },
-  { cat: 'Добивка', name: 'Запечене яблуко + 30г твердого сиру', kcal: 205, p: 8, f: 9, c: 22 }
+  { cat: 'Сніданок', name: 'Розварена вівсянка на воді (80г) + стиглий банан + 1 скуп Sportetra', kcal: 480, p: 35, f: 5, c: 74 },
+  { cat: 'Сніданок', name: 'Паровий омлет (1 яйце + 4 білки) + 2 підсушені тости + банан', kcal: 450, p: 28, f: 7, c: 68 },
+  { cat: 'Сніданок', name: 'Нежирний сир 0–2% (200г) + запечене яблуко/банан + 2 рисові хлібці', kcal: 440, p: 38, f: 4, c: 63 },
+  { cat: 'Обід', name: 'Розварений рис (100г сух.) + філе індички на парі (160г) + кабачок + 1 ч.л. олії', kcal: 550, p: 44, f: 8, c: 78 },
+  { cat: 'Обід', name: 'Картопляне пюре на воді (320г) + парові курячі/індичі котлети (160г) + морква', kcal: 520, p: 41, f: 8, c: 71 },
+  { cat: 'Обід', name: 'Макарони відварні (100г сух.) + філе курки/телятини (150г) + 15г легкого сиру', kcal: 560, p: 45, f: 8, c: 76 },
+  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (30г на теплій воді) + банан + 2 рисові хлібці', kcal: 310, p: 28, f: 1.5, c: 47 },
+  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (1 скуп 30г на воді кімнатної темп.)', kcal: 115, p: 26, f: 0.5, c: 1.5 },
+  { cat: 'Шейк / Перекус', name: '2 підсушені тости/лаваш + відварна індичка (110г) + 20г легкого сиру + печ. яблуко', kcal: 410, p: 34, f: 6, c: 54 },
+  { cat: 'Шейк / Перекус', name: 'Рисова каша-розмазня на воді (75г сух.) + стиглий банан', kcal: 380, p: 7, f: 1, c: 85 },
+  { cat: 'Шейк / Перекус', name: 'Галетне печиво «Марія» (50г) + нежирний сир 0–2% (150г) + банан', kcal: 420, p: 30, f: 5, c: 64 },
+  { cat: 'Вечеря', name: 'Білий рис (90г сух.) + хек / мінтай / судак на парі (170г) + кабачок + 1 ч.л. олії', kcal: 510, p: 39, f: 7, c: 72 },
+  { cat: 'Вечеря', name: 'Розварена гречка (90г сух.) + філе індички на парі (160г) + 1 ч.л. олії', kcal: 530, p: 44, f: 8, c: 70 },
+  { cat: 'Вечеря', name: 'Відварна картопля (300г) + хек / тріска на парі (170г) + 2 яєчні білки', kcal: 480, p: 42, f: 4, c: 66 },
+  { cat: 'Добивка', name: 'Стиглий банан + 2 рисові хлібці (0.5г жиру)', kcal: 200, p: 3, f: 0.5, c: 46 },
+  { cat: 'Добивка', name: 'Запечене яблуко + 3 галетних печива (без жиру)', kcal: 195, p: 3, f: 2, c: 41 }
 ];
 
 const RANKS = [
@@ -1127,7 +1131,7 @@ function defaultState() {
     nextDay: 'UA', selectedDay: 'UA',
     variantChoice: {}, // exId -> 0|1|2, wod_LA -> 0|1|2
     overloadFlags: {}, // exId_vX -> true
-    goals: { kcal: 2600, p: 135, f: 72, c: 350, startWeight: 68.0, targetWeight: 73.0 },
+    goals: { kcal: 2550, p: 140, f: 50, c: 385, startWeight: 68.0, targetWeight: 73.0 },
     activeSession: {},
     lastPerformed: {},
     history: [],
@@ -1152,6 +1156,9 @@ function loadState() {
     const merged = Object.assign(defaultState(), parsed);
     if (!WORKOUTS[merged.nextDay]) merged.nextDay = 'UA';
     if (merged.selectedDay !== 'REST' && !WORKOUTS[merged.selectedDay]) merged.selectedDay = 'UA';
+    if (merged.goals && merged.goals.f >= 70) {
+      merged.goals.kcal = 2550; merged.goals.p = 140; merged.goals.f = 50; merged.goals.c = 385;
+    }
     return merged;
   } catch { return defaultState(); }
 }
@@ -1587,6 +1594,10 @@ function renderNutrition() {
   document.getElementById('m-prot-bar').style.width = Math.min(100, Math.round((s.p / g.p) * 100)) + '%';
   document.getElementById('m-fat-bar').style.width = Math.min(100, Math.round((s.f / g.f) * 100)) + '%';
   document.getElementById('m-carb-bar').style.width = Math.min(100, Math.round((s.c / g.c) * 100)) + '%';
+  const fatOver = s.f > g.f + 5;
+  document.getElementById('m-fat').style.color = fatOver ? '#f87171' : '#fbbf24';
+  document.getElementById('m-fat-bar').style.background = fatOver ? '#ef4444' : 'var(--gold)';
+  document.getElementById('fat-guard-alert').style.display = fatOver ? 'block' : 'none';
   document.getElementById('water-val').textContent = n.water.toFixed(2);
   document.getElementById('water-fill').style.width = Math.min(100, Math.round((n.water / 3.0) * 100)) + '%';
 
@@ -1830,7 +1841,7 @@ function renderProfile() {
     { name: '💪 Сила та Механіка (2×15 + Петля)', val: Math.min(100, 30 + wks * 6 + state.prUpdates * 5), color: '#ff5722' },
     { name: '⚡ Вибух і Кондиція (Гиря 16 + WOD)', val: Math.min(100, 26 + wks * 5), color: '#f59e0b' },
     { name: '📈 Прогрес маси (68 → 73 кг)', val: Math.min(100, 12 + Math.round(massPct * 0.88)), color: '#10b981' },
-    { name: '🥩 Щадне харчування (2600 ккал)', val: Math.min(100, 15 + nutriDays * 9), color: '#38bdf8' },
+    { name: '🥩 Щадне харчування №5п (2550 ккал)', val: Math.min(100, 15 + nutriDays * 9), color: '#38bdf8' },
     { name: '🔥 Дисципліна (Режим)', val: Math.min(100, 18 + state.streak * 7), color: '#a78bfa' }
   ];
   document.getElementById('rpg-stats').innerHTML = stats.map(st => `
@@ -1856,23 +1867,24 @@ function generateCoachReport() {
   const cutoffStr = fmtDate(cutoff);
   const recentWks = state.history.filter(h => h.date >= cutoffStr);
   const recentNutrKeys = Object.keys(state.nutrition).filter(d => d >= cutoffStr);
-  let avgKcal = 0, avgP = 0;
+  let avgKcal = 0, avgP = 0, avgF = 0;
   const gi = { ok: 0, mid: 0, bad: 0 };
   if (recentNutrKeys.length) {
     recentNutrKeys.forEach(k => {
       const n = state.nutrition[k], s = sumDay(n);
-      avgKcal += s.kcal; avgP += s.p;
+      avgKcal += s.kcal; avgP += s.p; avgF += s.f;
       if (n.gi && gi[n.gi] !== undefined) gi[n.gi]++;
     });
     avgKcal = Math.round(avgKcal / recentNutrKeys.length);
     avgP = Math.round(avgP / recentNutrKeys.length);
+    avgF = Math.round(avgF / recentNutrKeys.length);
   }
   const curW = latestWeight(), st = computeWeightStats(), r = getRankInfo(state.xp);
   let txt = `📊 ЗВІТ АТЛЕТА 73 PRO (${todayStr()})\n`;
-  txt += `Контекст: 183см/29р/стаж 11р | ${BLOCKS[state.blockId].short} (${BLOCKS[state.blockId].name}) | Сезон: ${state.season === 'spring' ? 'Весна (Турнік+Бруси)' : 'Зима (Дім+Петля)'}\n`;
+  txt += `Контекст: 183см/29р/стаж 11р | Панкреатит-дієта №5п (жири ≤50г) | ${BLOCKS[state.blockId].short} | Сезон: ${state.season === 'spring' ? 'Весна' : 'Зима'}\n`;
   txt += `Ранг: Рівень ${r.level} (${r.title}) | Серія: ${state.streak} дн.\n`;
   txt += `⚖️ Вага: ${curW.toFixed(1)} кг (середня 7д: ${st.avg7.toFixed(1)} кг${st.pace !== null ? `, темп ${st.pace >= 0 ? '+' : ''}${st.pace.toFixed(2)} кг/тиж` : ''}) → ціль ${state.goals.targetWeight} кг\n`;
-  txt += `🥩 Харчування (${recentNutrKeys.length} дн.): середнє ${avgKcal} ккал / ${avgP} г білка (ціль ${state.goals.kcal}/${state.goals.p}г)\n`;
+  txt += `🥩 Харчування (${recentNutrKeys.length} дн.): середнє ${avgKcal} ккал | Б ${avgP}г | Ж ${avgF}г (ліміт ${state.goals.f}г)\n`;
   txt += `🩺 ЖКТ: Легко ${gi.ok} | Норм ${gi.mid} | Важкість ${gi.bad}\n\n`;
   txt += `🏋️ ТРЕНУВАННЯ ЗА 7 ДНІВ (${recentWks.length}):\n`;
   if (!recentWks.length) txt += `• Поки без завершених тренувань.\n`;
