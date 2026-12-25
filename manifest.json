@@ -1,0 +1,18 @@
+{
+  "name": "АТЛЕТ 73 — Трекер Борця і Кросфітера",
+  "short_name": "АТЛЕТ 73",
+  "description": "Персональний трекер тренувань вдома, щадного харчування на 2600 ккал та прогресу 68 → 73 кг",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0d12",
+  "theme_color": "#0b0d12",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230b0d12'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='%23ff5a1f' stroke-width='20'/%3E%3Ctext x='256' y='240' font-family='Arial,sans-serif' font-weight='900' font-size='150' fill='%23ff5a1f' text-anchor='middle'%3E73%3C/text%3E%3Ctext x='256' y='355' font-family='Arial,sans-serif' font-weight='800' font-size='64' fill='%23ffffff' text-anchor='middle'%3E%D0%90%D0%A2%D0%9B%D0%95%D0%A2%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

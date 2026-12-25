@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="АТЛЕТ 73" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff5722'/%3E%3Cstop offset='1' stop-color='%23ff9100'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%2307090e'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='5'/%3E%3Ctext x='50' y='66' font-family='Arial' font-weight='900' font-size='48' fill='url(%23g)' text-anchor='middle'%3E73%3C/text%3E%3C/svg%3E" />
+  <title>АТЛЕТ 73 — Борець × Кросфітер</title>
+  <style>
+    :root {
+      --bg: #07090e;
+      --surface: #101521;
+      --surface-2: #171e2e;
+      --surface-3: #1f283d;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #f4f7fc;
+      --text-2: #c6d0e1;
+      --muted: #7f8ea6;
+      --accent: #ff5722;
+      --accent-2: #ff8f1f;
+      --accent-soft: rgba(255, 87, 34, 0.15);
+      --green: #10b981;
+      --green-2: #34d399;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --sky: #38bdf8;
+      --gold: #f59e0b;
+      --violet: #a78bfa;
+      --danger: #ef4444;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-h: 70px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overscroll-behavior-y: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(255, 87, 34, 0.16), transparent 65%),
+        radial-gradient(ellipse 50% 30% at 95% 25%, rgba(16, 185, 129, 0.07), transparent 60%);
+      background-attachment: fixed;
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 26px);
+    }
+
+    /* ================= HEADER ================= */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 9, 14, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+    }
+
+    .topbar-inner { max-width: 600px; margin: 0 auto; }
+
+    .topbar-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+    .logo-badge {
+      width: 40px; height: 40px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px; color: #fff; letter-spacing: -0.5px;
+      box-shadow: 0 6px 20px rgba(255, 87, 34, 0.38), inset 0 1px 0 rgba(255,255,255,0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-info { min-width: 0; line-height: 1.18; }
+    .brand-title { font-weight: 900; font-size: 15px; letter-spacing: 0.6px; display: flex; align-items: center; gap: 6px; }
+    .brand-rank { font-size: 10.5px; color: var(--accent-2); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .pill {
+      background: rgba(23, 30, 46, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pill.fire { color: #fb923c; border-color: rgba(251,146,60,0.28); }
+    .pill.mass { color: var(--green-2); border-color: rgba(16,185,129,0.28); }
+
+    .guide-btn {
+      width: 31px; height: 31px; border-radius: 50%;
+      background: rgba(255, 87, 34, 0.14);
+      border: 1px solid rgba(255, 87, 34, 0.35);
+      color: var(--accent-2);
+      font-weight: 900; font-size: 14px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .guide-btn:active { transform: scale(0.92); }
+
+    .xp-strip {
+      margin-top: 9px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .xp-bar {
+      flex: 1; height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px; overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(255, 87, 34, 0.5);
+      transition: width 0.45s cubic-bezier(.22,1,.36,1);
+    }
+    .xp-text { font-size: 10.5px; color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* ================= LAYOUT ================= */
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .tab-view { display: none; animation: slideUp 0.22s ease; }
+    .tab-view.active { display: block; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ================= CARDS ================= */
+    .card {
+      background: linear-gradient(180deg, rgba(20, 26, 40, 0.94), rgba(14, 19, 30, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.045);
+    }
+
+    .card-hero {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255, 87, 34, 0.16), transparent 55%),
+        linear-gradient(180deg, rgba(22, 29, 45, 0.96), rgba(14, 19, 30, 0.98));
+      border-color: rgba(255, 87, 34, 0.24);
+    }
+
+    .card-green-hero {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(16, 185, 129, 0.16), transparent 55%),
+        linear-gradient(180deg, rgba(18, 28, 38, 0.96), rgba(13, 18, 28, 0.98));
+      border-color: rgba(16, 185, 129, 0.26);
+    }
+
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .card-title { font-size: 16px; font-weight: 900; margin: 0; letter-spacing: -0.2px; }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 800;
+      padding: 4px 9px; border-radius: 8px;
+      background: var(--surface-2); color: var(--text-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tag.accent { background: var(--accent-soft); color: #ff8a5b; border-color: rgba(255,87,34,0.28); }
+    .tag.green { background: var(--green-soft); color: var(--green-2); border-color: rgba(16,185,129,0.28); }
+    .tag.sky { background: rgba(56,189,248,0.14); color: var(--sky); border-color: rgba(56,189,248,0.28); }
+    .tag.gold { background: rgba(245,158,11,0.15); color: #fbbf24; border-color: rgba(245,158,11,0.28); }
+
+    /* ================= BUTTONS ================= */
+    .btn {
+      border: none; border-radius: 13px;
+      padding: 12px 16px; font-weight: 800; font-size: 13.5px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      font-family: inherit; transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; width: 100%;
+      box-shadow: 0 8px 22px rgba(255, 87, 34, 0.32), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .btn-green {
+      background: linear-gradient(135deg, #059669, var(--green));
+      color: #fff; width: 100%;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+    }
+    .btn-isolate {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: #ecfdf5; width: 100%;
+    }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--muted); border: 1px dashed var(--border-strong); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 10px; }
+    .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn-danger { background: rgba(239,68,68,0.14); color: #f87171; border: 1px solid rgba(239,68,68,0.28); }
+
+    /* ================= DAY SELECTOR ================= */
+    .day-selector {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px;
+    }
+    .day-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 14px; padding: 10px 4px;
+      font-weight: 800; font-size: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      position: relative; transition: all 0.16s; font-family: inherit;
+    }
+    .day-btn .small { font-size: 9.5px; font-weight: 700; opacity: 0.78; }
+    .day-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; border-color: transparent;
+      box-shadow: 0 6px 18px rgba(255, 87, 34, 0.36);
+    }
+    .day-btn.next-up::after {
+      content: ''; position: absolute; top: 5px; right: 6px;
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green-2);
+      box-shadow: 0 0 8px var(--green-2);
+    }
+    .day-btn.active.next-up::after { background: #fff; box-shadow: 0 0 8px #fff; }
+
+    /* ================= EXERCISE CARD ================= */
+    .ex-card {
+      background: linear-gradient(180deg, rgba(18, 24, 37, 0.96), rgba(14, 18, 29, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 11px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: border-color 0.2s;
+    }
+    .ex-card.all-done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(14, 18, 29, 0.98));
+    }
+
+    .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ex-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px;
+      background: var(--accent-soft); color: var(--accent-2);
+      font-size: 11px; font-weight: 900; margin-right: 6px; flex-shrink: 0;
+    }
+    .ex-card.all-done .ex-num { background: var(--green-soft); color: var(--green-2); }
+    .ex-name { font-size: 14.5px; font-weight: 800; line-height: 1.28; display: flex; align-items: flex-start; }
+    .ex-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; align-items: center; }
+    .prev-ref { font-size: 11px; color: var(--sky); font-weight: 700; }
+
+    .tip-toggle {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); border-radius: 9px; padding: 5px 9px;
+      font-size: 11px; font-weight: 700; cursor: pointer; flex-shrink: 0; font-family: inherit;
+    }
+    .ex-tip {
+      display: none; margin-top: 9px; padding: 10px 11px;
+      background: rgba(255, 87, 34, 0.09); border-left: 3px solid var(--accent);
+      border-radius: 9px; font-size: 12px; color: var(--text-2); line-height: 1.48;
+    }
+    .ex-tip.open { display: block; }
+
+    .sets-header {
+      display: grid; grid-template-columns: 32px 1fr 1fr 44px; gap: 7px;
+      padding: 0 8px; margin-top: 11px; margin-bottom: 4px;
+      font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; text-align: center;
+    }
+
+    .sets-table { display: flex; flex-direction: column; gap: 6px; }
+
+    .set-row {
+      display: grid; grid-template-columns: 32px 1fr 1fr 44px; gap: 7px;
+      align-items: center; padding: 6px 8px; border-radius: 11px;
+      background: rgba(25, 33, 50, 0.72); border: 1px solid rgba(255,255,255,0.04);
+      transition: all 0.16s;
+    }
+    .set-row.done {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .set-num { font-size: 12px; font-weight: 900; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+    .set-row.done .set-num { color: var(--green-2); }
+
+    .input-wrap { position: relative; display: flex; align-items: center; }
+    .input-wrap input {
+      width: 100%; background: rgba(7, 9, 14, 0.8);
+      border: 1px solid var(--border); color: var(--text);
+      border-radius: 9px; padding: 8px 26px 8px 8px;
+      font-size: 13.5px; font-weight: 800; font-family: inherit;
+      text-align: center; font-variant-numeric: tabular-nums;
+    }
+    .input-wrap input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,87,34,0.2); }
+    .input-unit { position: absolute; right: 7px; font-size: 10px; color: var(--muted); pointer-events: none; font-weight: 700; }
+
+    .set-check {
+      width: 40px; height: 35px; border-radius: 10px;
+      border: 1.5px solid var(--border-strong); background: rgba(7,9,14,0.85);
+      color: var(--muted); font-size: 16px; font-weight: 900;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .set-row.done .set-check {
+      background: linear-gradient(135deg, #059669, var(--green));
+      border-color: transparent; color: #042116;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* ================= WOD CARD ================= */
+    .wod-card {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 87, 34, 0.22), transparent 60%),
+        linear-gradient(135deg, rgba(30, 20, 22, 0.96), rgba(16, 20, 32, 0.98));
+      border: 1px solid rgba(255, 87, 34, 0.38);
+      border-radius: var(--radius); padding: 15px; margin-bottom: 12px;
+      box-shadow: 0 10px 26px rgba(255, 87, 34, 0.12);
+    }
+
+    /* ================= FLOATING TIMER DOCK ================= */
+    .timer-dock {
+      position: fixed; left: 12px; right: 12px;
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+      max-width: 576px; margin: 0 auto;
+      background: rgba(16, 22, 35, 0.96);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 87, 34, 0.55);
+      border-radius: 18px; padding: 11px 14px;
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      z-index: 45;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.72), 0 0 24px rgba(255, 87, 34, 0.18);
+    }
+    .timer-dock.show { display: flex; }
+    .timer-dock.work-phase { border-color: #ef4444; background: rgba(38, 16, 22, 0.96); }
+    .timer-dock.rest-phase { border-color: var(--green); background: rgba(12, 34, 28, 0.96); }
+    .timer-time { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; line-height: 1.05; }
+    .timer-label { font-size: 10px; color: var(--muted); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
+    .timer-actions { display: flex; gap: 6px; }
+
+    /* ================= CHECKLIST ================= */
+    .check-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 11px; border-radius: 12px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      margin-bottom: 6px; cursor: pointer; font-size: 13px; font-weight: 600;
+      user-select: none; transition: all 0.15s;
+    }
+    .check-item.checked { opacity: 0.62; text-decoration: line-through; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.28); }
+    .check-box {
+      width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--muted);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; flex-shrink: 0;
+    }
+    .check-item.checked .check-box { background: var(--green); border-color: var(--green); color: #052217; }
+
+    /* ================= NUTRITION ================= */
+    .date-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 6px 8px; margin-bottom: 12px;
+    }
+    .date-nav-lbl { font-size: 13px; font-weight: 800; }
+
+    .kcal-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .kcal-ring { width: 108px; height: 108px; position: relative; flex-shrink: 0; }
+    .kcal-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; filter: drop-shadow(0 0 10px rgba(255,87,34,0.22)); }
+    .kcal-ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .kcal-num { font-size: 21px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .kcal-sub { font-size: 10.5px; color: var(--muted); margin-top: 3px; font-weight: 700; }
+
+    .macro-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .macro-box { background: rgba(23,30,46,0.85); border: 1px solid var(--border); border-radius: 13px; padding: 10px 8px; text-align: center; }
+    .macro-val { font-size: 13.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .macro-lbl { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-weight: 700; }
+    .mini-bar { height: 6px; background: rgba(7,9,14,0.9); border-radius: 999px; overflow: hidden; margin-top: 7px; }
+    .mini-fill { height: 100%; border-radius: 999px; transition: width 0.35s cubic-bezier(.22,1,.36,1); }
+
+    .gi-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;
+    }
+    .gi-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text-2); border-radius: 11px; padding: 8px 6px;
+      font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .gi-btn.active-ok { background: rgba(16,185,129,0.2); border-color: var(--green); color: #6ee7b7; }
+    .gi-btn.active-mid { background: rgba(245,158,11,0.2); border-color: var(--gold); color: #fcd34d; }
+    .gi-btn.active-bad { background: rgba(239,68,68,0.2); border-color: var(--danger); color: #fca5a5; }
+
+    .meal-cats { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+    .meal-cats::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      padding: 7px 13px; border-radius: 999px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer; font-family: inherit;
+    }
+    .cat-pill.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; border-color: transparent; }
+
+    .meal-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px; border-radius: 13px;
+      background: rgba(23, 30, 46, 0.78); border: 1px solid var(--border);
+      margin-bottom: 7px;
+    }
+    .meal-name { font-size: 13px; font-weight: 700; line-height: 1.32; }
+    .meal-macros { font-size: 11px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .meal-add-btn {
+      width: 36px; height: 36px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-size: 20px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(255, 87, 34, 0.3);
+    }
+    .meal-add-btn:active { transform: scale(0.92); }
+
+    /* ================= FORMS ================= */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .field input, .field textarea, .field select {
+      width: 100%; background: rgba(7, 9, 14, 0.75);
+      border: 1px solid var(--border-strong); color: var(--text);
+      border-radius: 11px; padding: 10px 11px; font-size: 14px; font-weight: 700; font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--accent); }
+
+    /* ================= PROGRESS & HEATMAP ================= */
+    .chart-box {
+      width: 100%; height: 195px;
+      background: rgba(7, 9, 14, 0.65); border: 1px solid var(--border);
+      border-radius: 14px; padding: 8px; margin-top: 12px;
+    }
+
+    .heatmap {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px;
+    }
+    .hm-cell {
+      aspect-ratio: 1; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: var(--muted); position: relative;
+    }
+    .hm-cell.wk { background: linear-gradient(135deg, rgba(255,87,34,0.34), rgba(255,143,31,0.18)); border-color: rgba(255,87,34,0.55); color: #fff; }
+    .hm-cell.rest { background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.45); color: #6ee7b7; }
+    .hm-cell.today { box-shadow: 0 0 0 1.5px #fff; }
+    .hm-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--sky); position: absolute; bottom: 4px; }
+
+    /* ================= RPG & BADGES ================= */
+    .stat-row { margin-bottom: 11px; }
+    .stat-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 5px; }
+    .stat-bar { height: 8px; background: rgba(7,9,14,0.85); border-radius: 999px; overflow: hidden; }
+    .stat-fill { height: 100%; border-radius: 999px; transition: width 0.5s cubic-bezier(.22,1,.36,1); }
+
+    .badge-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .badge-card {
+      background: rgba(23,30,46,0.7); border: 1px solid var(--border);
+      border-radius: 13px; padding: 10px;
+      display: flex; align-items: center; gap: 9px; opacity: 0.42; filter: grayscale(0.85);
+    }
+    .badge-card.unlocked {
+      opacity: 1; filter: none;
+      border-color: rgba(245, 158, 11, 0.42);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(23, 30, 46, 0.9));
+    }
+    .badge-ico { font-size: 22px; flex-shrink: 0; }
+    .badge-title { font-size: 12px; font-weight: 800; line-height: 1.2; }
+    .badge-desc { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+    /* ================= MODAL (GUIDE) ================= */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(3, 5, 10, 0.8);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto;
+      background: #101624; border: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0; padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -16px 48px rgba(0,0,0,0.7);
+      animation: sheetUp 0.24s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .guide-step {
+      display: flex; gap: 11px; padding: 11px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .guide-num {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff; font-weight: 900; font-size: 13px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+
+    /* ================= BOTTOM NAV ================= */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(9, 12, 20, 0.94);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center; z-index: 50;
+    }
+
+    .nav-btn {
+      flex: 1; height: 100%; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit; position: relative;
+    }
+    .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.16s; }
+    .nav-btn.active { color: var(--accent-2); }
+    .nav-btn.active svg { transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 8px rgba(255,87,34,0.45)); }
+    .nav-btn.active::before {
+      content: ''; position: absolute; top: 0; width: 30px; height: 3px;
+      border-radius: 0 0 4px 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+
+    /* ================= TOAST & MISC ================= */
+    .toast {
+      position: fixed; top: calc(78px + env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: var(--green); color: #042116;
+      font-weight: 800; font-size: 12.5px; padding: 9px 16px; border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+      transition: all 0.24s; z-index: 99; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .report-box {
+      width: 100%; min-height: 165px; background: rgba(7,9,14,0.9); color: #cbd5e1;
+      border: 1px solid var(--border-strong); border-radius: 12px; padding: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; margin-top: 9px; display: none;
+    }
+    .report-box.show { display: block; }
+
+    .history-item { padding: 11px; border-radius: 13px; background: var(--surface-2); border: 1px solid var(--border); margin-bottom: 8px; font-size: 12px; }
+    .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .muted { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="logo-badge">73</div>
+          <div class="brand-info">
+            <div class="brand-title">АТЛЕТ 73</div>
+            <div class="brand-rank" id="hdr-rank">Рівень 1 • Повернення форми</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <div class="pill fire" title="Серія днів">🔥 <span id="hdr-streak">0</span></div>
+          <div class="pill mass" title="Поточна вага / Ціль">⚖️ <span id="hdr-weight">68.0</span>/73</div>
+          <button class="guide-btn" onclick="openGuide()" title="Інструкція: що куди фіксувати">?</button>
+        </div>
+      </div>
+      <div class="xp-strip">
+        <div class="xp-bar"><div class="xp-fill" id="hdr-xp-fill" style="width:0%"></div></div>
+        <div class="xp-text" id="hdr-xp-text">0 / 250 XP</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast" id="toast">+10 XP!</div>
+
+  <!-- FLOATING TIMER -->
+  <div class="timer-dock" id="timer-dock">
+    <div>
+      <div class="timer-label" id="timer-mode-lbl">ВІДПОЧИНОК</div>
+      <div class="timer-time" id="timer-display">01:15</div>
+    </div>
+    <div id="timer-extra" style="font-size:12px;font-weight:800;color:#e2e8f0;text-align:center;"></div>
+    <div class="timer-actions">
+      <button class="btn btn-xs btn-secondary" id="timer-round-btn" style="display:none" onclick="addAmrapRound()">+1 Раунд</button>
+      <button class="btn btn-xs btn-secondary" id="timer-pause-btn" onclick="toggleTimerPause()">⏸</button>
+      <button class="btn btn-xs btn-danger" onclick="stopTimer()">✕</button>
+    </div>
+  </div>
+
+  <!-- GUIDE MODAL -->
+  <div class="modal-backdrop" id="guide-modal" onclick="if(event.target===this) closeGuide()">
+    <div class="modal-sheet">
+      <div class="flex-between" style="margin-bottom:12px">
+        <div>
+          <h3 class="card-title">📖 Інструкція: що, коли і куди фіксувати</h3>
+          <div class="card-sub">Увесь трекінг займає 2 хвилини на день</div>
+        </div>
+        <button class="btn btn-xs btn-secondary" onclick="closeGuide()">✕</button>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">1</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Вранці (3 рази/тиждень: Пн, Ср, Сб)</div>
+          <div class="card-sub">Вкладка <b>Прогрес</b> → за 2 секунди зафіксуй ранкову вагу натщесерце (після туалету, до їжі й води).</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">2</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Протягом дня — Харчування + ЖКТ</div>
+          <div class="card-sub">Вкладка <b>Харчування</b> → натискай <b>«+»</b> на готові страви (усі під твій ЖКТ, тільки сир і вода), кнопку <b>«+1 скуп Sportetra»</b>, відмічай воду і ввечері тисни 1 кнопку <b>«Стан ЖКТ»</b> (Легко / Норм / Важкість).</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">3</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Під час тренування (через день A→B→C→D)</div>
+          <div class="card-sub">Вкладка <b>Тренування</b> → зелена крапка показує сьогоднішній день циклу. Вводь реальну вагу/повторення й тисни <b>✓</b> — одразу запуститься таймер відпочинку! У кінці вкажи складність <b>RPE (1–10)</b>, результат WOD і тисни <b>«Завершити»</b>.</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">4</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">У день відпочинку (між тренуваннями)</div>
+          <div class="card-sub">Натисни <b>«Відпоч.»</b> → відміть прогулянку, розтяжку, сон і калорії → тисни <b>«Зарахувати день відновлення»</b>, щоб не збити серію 🔥.</div>
+        </div>
+      </div>
+
+      <div class="guide-step">
+        <div class="guide-num">5</div>
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Раз на тиждень (Неділя ввечері) — Чек-ін тренеру</div>
+          <div class="card-sub">Вкладка <b>Атлет</b> → тисни <b>«📋 Скопіювати звіт за 7 днів»</b> і кидай сюди в чат. Я аналізую вагу, ЖКТ, робочі ваги і даю корекцію на новий тиждень!</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-8" onclick="closeGuide()">Зрозуміло, до роботи! 💪</button>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <!-- ==================== TAB 1: WORKOUT ==================== -->
+    <section id="tab-workout" class="tab-view active">
+      <div class="day-selector" id="day-selector"></div>
+
+      <div class="card card-hero">
+        <div class="card-header" style="margin-bottom:0">
+          <div>
+            <h2 class="card-title" id="wk-title">День A — Борцівська спина, хват, шия</h2>
+            <div class="card-sub" id="wk-sub">Цикл через день • 45–55 хв</div>
+          </div>
+          <span class="tag accent" id="wk-progress-tag">0/0 підх.</span>
+        </div>
+        <div class="mini-bar" style="height:5px;margin-top:11px"><div class="mini-fill" id="wk-progress-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div>
+      </div>
+
+      <!-- REST DAY PANEL -->
+      <div id="rest-day-panel" style="display:none">
+        <div class="card card-green-hero">
+          <h3 class="card-title">🔋 День відновлення (через день)</h3>
+          <p class="card-sub" style="margin-bottom:11px">Саме сьогодні відбувається суперкомпенсація й ріст м'язів до 73 кг.</p>
+          <div id="rest-checklist"></div>
+          <button class="btn btn-green mt-8" onclick="completeRestDay()">✅ Зарахувати день відновлення (+40 XP)</button>
+        </div>
+        <div class="card">
+          <h3 class="card-title">🧠 Режим атлета</h3>
+          <p class="muted" style="line-height:1.55;margin:6px 0 0">
+            • Калорії <b>не ріжемо</b> — спокійно закриваємо 2 600 ккал (5 легких прийомів, Sportetra на воді).<br>
+            • Не пали натщесерце вранці й за 30 хв до їжі — це зберігає апетит і спокійний ЖКТ.<br>
+            • Без кави й алкоголю твоя нервова система відновлюється вдвічі швидше — виспись 8 годин!
+          </p>
+        </div>
+      </div>
+
+      <!-- ACTIVE WORKOUT CONTENT -->
+      <div id="active-workout-panel">
+        <!-- WARMUP -->
+        <div class="card" style="padding:12px 14px">
+          <div class="flex-between" style="cursor:pointer" onclick="toggleWarmup()">
+            <div>
+              <div style="font-weight:800;font-size:13.5px">🔥 Розминка суглобів та кору (6 хв)</div>
+              <div class="card-sub" id="warmup-status">Натисни щоб відкрити (+15 XP)</div>
+            </div>
+            <span id="warmup-arrow" style="color:var(--muted);font-weight:800;font-size:12px">▼</span>
+          </div>
+          <div id="warmup-list" style="display:none;margin-top:10px"></div>
+        </div>
+
+        <!-- REST TIMER BAR -->
+        <div class="card" style="padding:10px 13px">
+          <div class="flex-between">
+            <span style="font-size:11.5px;font-weight:800;color:var(--muted)">⏱ ВІДПОЧИНОК:</span>
+            <div style="display:flex;gap:5px">
+              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(60)">60с</button>
+              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(75)">75с</button>
+              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(90)">90с</button>
+              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(120)">2хв</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- EXERCISES -->
+        <div id="exercises-container"></div>
+
+        <!-- WOD FINISHER -->
+        <div class="wod-card" id="wod-container"></div>
+
+        <!-- FINISH WORKOUT -->
+        <div class="card">
+          <h3 class="card-title">🏁 Зафіксувати тренування</h3>
+          <div class="form-grid mt-8">
+            <div class="field">
+              <label>Складність RPE (1–10): <b id="rpe-val" style="color:var(--accent-2)">8</b></label>
+              <input type="range" id="wk-rpe" min="5" max="10" value="8" oninput="document.getElementById('rpe-val').textContent=this.value" />
+            </div>
+            <div class="field">
+              <label>Результат WOD</label>
+              <input type="text" id="wk-wod-score" placeholder="напр. 6 раундів + 4" />
+            </div>
+          </div>
+          <div class="field mt-8">
+            <label>Нотатка для тренера (де запас, де важко, дихалка)</label>
+            <input type="text" id="wk-note" placeholder="напр. Горила-тяга вогонь, Floor Press вже з запасом" />
+          </div>
+          <button class="btn btn-primary mt-12" onclick="finishWorkout()">🔥 ЗАВЕРШИТИ ТРЕНУВАННЯ (+100 XP)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: NUTRITION ==================== -->
+    <section id="tab-nutrition" class="tab-view">
+      <!-- DATE SWITCHER -->
+      <div class="date-nav">
+        <button class="btn btn-xs btn-secondary" onclick="shiftNutrDate(-1)">◀</button>
+        <div class="date-nav-lbl" id="nutr-date-lbl">Сьогодні</div>
+        <button class="btn btn-xs btn-secondary" onclick="shiftNutrDate(1)">▶</button>
+      </div>
+
+      <div class="card card-green-hero">
+        <div class="flex-between" style="margin-bottom:10px">
+          <div>
+            <h2 class="card-title">🥩 Щадний набір (68 → 73 кг)</h2>
+            <div class="card-sub">5 легких прийомів • З молочки тільки сир • Вода</div>
+          </div>
+          <span class="tag green" id="nutr-bonus-tag">2600 ккал</span>
+        </div>
+
+        <div class="kcal-hero">
+          <div class="kcal-ring">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" stroke="#182032" stroke-width="8.5" fill="none" />
+              <circle id="kcal-circle" cx="50" cy="50" r="42" stroke="#ff5722" stroke-width="8.5" fill="none" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9" />
+            </svg>
+            <div class="kcal-ring-text">
+              <div class="kcal-num" id="nutr-kcal-now">0</div>
+              <div class="kcal-sub" id="nutr-kcal-goal">/ 2600</div>
+            </div>
+          </div>
+
+          <div style="flex:1">
+            <button class="btn btn-sm btn-isolate" style="margin-bottom:9px" onclick="quickAddIsolate()">
+              ⚡ +1 скуп Sportetra Ізолят (26г Б)
+            </button>
+
+            <div class="flex-between" style="margin-bottom:5px">
+              <span style="font-size:11.5px;font-weight:800">💧 Вода: <b id="water-val" style="color:var(--sky)">0.0</b> / 3.0 л</span>
+              <div style="display:flex;gap:4px">
+                <button class="btn btn-xs btn-secondary" onclick="addWater(0.25)">+0.25</button>
+                <button class="btn btn-xs btn-secondary" onclick="addWater(0.5)">+0.5</button>
+              </div>
+            </div>
+            <div class="mini-bar" style="height:6px;margin-bottom:8px"><div class="mini-fill" id="water-fill" style="width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></div></div>
+
+            <div style="display:flex;gap:5px">
+              <button class="btn btn-xs btn-secondary" id="btn-vitd" style="flex:1" onclick="toggleSupp('vitd')">☀️ D3+C</button>
+              <button class="btn btn-xs btn-secondary" id="btn-creatine" style="flex:1" onclick="toggleSupp('creatine')">⚡ Креатин 3г</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="macro-grid">
+          <div class="macro-box">
+            <div class="macro-val" style="color:var(--green-2)" id="m-prot">0 / 135г</div>
+            <div class="macro-lbl">Білки</div>
+            <div class="mini-bar"><div class="mini-fill" id="m-prot-bar" style="width:0%;background:var(--green)"></div></div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" style="color:#fbbf24" id="m-fat">0 / 72г</div>
+            <div class="macro-lbl">Жири</div>
+            <div class="mini-bar"><div class="mini-fill" id="m-fat-bar" style="width:0%;background:var(--gold)"></div></div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" style="color:var(--sky)" id="m-carb">0 / 350г</div>
+            <div class="macro-lbl">Вуглеводи</div>
+            <div class="mini-bar"><div class="mini-fill" id="m-carb-bar" style="width:0%;background:var(--sky)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GI COMFORT TRACKER -->
+      <div class="card" style="padding:12px 14px">
+        <div class="flex-between">
+          <span style="font-size:12.5px;font-weight:800">🩺 Самопочуття ЖКТ сьогодні:</span>
+          <span class="muted" id="gi-hint">піде у звіт тренеру</span>
+        </div>
+        <div class="gi-bar">
+          <button class="gi-btn" id="gi-ok" onclick="setGI('ok')">😌 Легко</button>
+          <button class="gi-btn" id="gi-mid" onclick="setGI('mid')">😐 Норм</button>
+          <button class="gi-btn" id="gi-bad" onclick="setGI('bad')">😣 Важкість</button>
+        </div>
+      </div>
+
+      <!-- MEAL CONSTRUCTOR -->
+      <div class="card">
+        <h3 class="card-title">⚡ Конструктор страв (1 клік)</h3>
+        <div class="card-sub" style="margin-bottom:10px">Адаптовано під чутливий ЖКТ: Sportetra на воді, сир, легкі каші</div>
+        <div class="meal-cats" id="meal-cats"></div>
+        <div id="meal-templates"></div>
+      </div>
+
+      <!-- CUSTOM MEAL -->
+      <div class="card">
+        <h3 class="card-title">➕ Додати свою страву</h3>
+        <div class="field mt-8">
+          <label>Назва</label>
+          <input type="text" id="cm-name" placeholder="напр. Рис + індичка + сир" />
+        </div>
+        <div class="form-grid mt-8" style="grid-template-columns:repeat(4,1fr)">
+          <div class="field"><label>Ккал</label><input type="number" id="cm-kcal" placeholder="450" /></div>
+          <div class="field"><label>Білок</label><input type="number" id="cm-p" placeholder="32" /></div>
+          <div class="field"><label>Жири</label><input type="number" id="cm-f" placeholder="12" /></div>
+          <div class="field"><label>Вугл.</label><input type="number" id="cm-c" placeholder="52" /></div>
+        </div>
+        <button class="btn btn-secondary mt-8" style="width:100%" onclick="addCustomMeal()">Додати в раціон</button>
+      </div>
+
+      <!-- DAY'S LOG -->
+      <div class="card">
+        <div class="flex-between">
+          <h3 class="card-title">📋 З'їдено за день</h3>
+          <span class="tag" id="today-meals-count">0 прийомів</span>
+        </div>
+        <div id="today-meals-list" class="mt-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PROGRESS ==================== -->
+    <section id="tab-progress" class="tab-view">
+      <div class="card card-hero">
+        <div class="flex-between">
+          <div>
+            <h2 class="card-title">⚖️ Шлях до 73.0 кг</h2>
+            <div class="card-sub">Старт: 68.0 кг • Ціль: <span id="prog-target-lbl">73.0</span> кг</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:24px;font-weight:900;color:var(--green-2);font-variant-numeric:tabular-nums" id="prog-current-w">68.0 кг</div>
+            <div class="card-sub" id="prog-delta-lbl">+0.0 кг від старту</div>
+          </div>
+        </div>
+
+        <div class="mini-bar" style="height:10px;margin-top:11px">
+          <div class="mini-fill" id="mass-progress-fill" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div>
+        </div>
+        <div class="flex-between mt-8" style="font-size:11px;color:var(--muted);font-weight:800">
+          <span>68.0 кг</span>
+          <span id="mass-pct-lbl" style="color:var(--text-2)">0% цілі</span>
+          <span id="mass-goal-end">73.0 кг</span>
+        </div>
+
+        <div class="chart-box" id="weight-chart"></div>
+      </div>
+
+      <!-- 14-DAY HEATMAP -->
+      <div class="card">
+        <div class="flex-between">
+          <div>
+            <h3 class="card-title">🔥 Календар режиму (14 днів)</h3>
+            <div class="card-sub">Помаранчевий = тренування • Зелений = відновлення • Крапка = ккал</div>
+          </div>
+        </div>
+        <div class="heatmap" id="activity-heatmap"></div>
+      </div>
+
+      <!-- LOG WEIGHT -->
+      <div class="card">
+        <h3 class="card-title">⚖️ Записати ранкову вагу (+20 XP)</h3>
+        <div class="card-sub" style="margin-bottom:10px">3 рази на тиждень вранці натщесерце — достатньо для точного тренду до 73 кг</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-secondary" style="width:50px;padding:11px 0" onclick="stepWeight(-0.1)">−0.1</button>
+          <div class="input-wrap" style="flex:1">
+            <input type="number" step="0.1" id="in-weight" placeholder="68.2" style="padding:11px 34px 11px 12px;font-size:16px" />
+            <span class="input-unit" style="right:11px;font-size:12px">кг</span>
+          </div>
+          <button class="btn btn-secondary" style="width:50px;padding:11px 0" onclick="stepWeight(0.1)">+0.1</button>
+        </div>
+        <button class="btn btn-primary mt-8" onclick="saveWeightLog()">💾 Зберегти вагу (+20 XP)</button>
+      </div>
+
+      <!-- PERSONAL RECORDS -->
+      <div class="card">
+        <h3 class="card-title">🏅 Особисті рекорди (PRs)</h3>
+        <div class="card-sub" style="margin-bottom:8px">Бий власні рекорди — за кожен новий PR +30 XP!</div>
+        <div id="pr-list"></div>
+      </div>
+
+      <!-- WORKOUT HISTORY -->
+      <div class="card">
+        <div class="flex-between">
+          <h3 class="card-title">📜 Історія тренувань</h3>
+          <span class="tag accent" id="hist-total-cnt">0 тренувань</span>
+        </div>
+        <div id="workout-history-list" class="mt-8"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: PROFILE / COACH ==================== -->
+    <section id="tab-profile" class="tab-view">
+      <div class="card card-hero">
+        <div class="flex-between">
+          <div>
+            <h2 class="card-title" id="prof-rank-title">Рівень 1 • Повернення форми</h2>
+            <div class="card-sub">183 см • 29 років • Досвідчений атлет • Без кави/алкоголю</div>
+          </div>
+          <div class="tag gold" id="prof-xp-total">0 XP</div>
+        </div>
+
+        <div class="mt-12" id="rpg-stats"></div>
+      </div>
+
+      <!-- COACH SYNC -->
+      <div class="card" style="border-color:rgba(255,87,34,0.42)">
+        <h3 class="card-title">🤖 Звіт для тренера (у чат)</h3>
+        <p class="card-sub" style="margin:4px 0 11px;line-height:1.45">
+          Раз на тиждень (або після тренування) натисни кнопку і встав текст у чат. У звіт автоматично потрапляють вага, калорії, <b>стан ЖКТ</b>, усі підходи, WOD і нотатки.
+        </p>
+        <button class="btn btn-primary" onclick="copyCoachReport()">📋 Скопіювати звіт за 7 днів</button>
+        <textarea id="coach-report-box" class="report-box" readonly></textarea>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:10px">
+          <h3 class="card-title">🏆 Досягнення атлета</h3>
+          <span class="tag green" id="badges-count">0 / 8</span>
+        </div>
+        <div class="badge-grid" id="badges-grid"></div>
+      </div>
+
+      <!-- SETTINGS & BACKUP -->
+      <div class="card">
+        <h3 class="card-title">⚙️ Цілі та резервна копія</h3>
+        <div class="form-grid mt-8">
+          <div class="field"><label>Ціль калорій (ккал)</label><input type="number" id="set-kcal" /></div>
+          <div class="field"><label>Ціль білка (г)</label><input type="number" id="set-prot" /></div>
+          <div class="field"><label>Цільова вага (кг)</label><input type="number" step="0.5" id="set-goal-w" /></div>
+          <div class="field"><label>Наступний день циклу</label>
+            <select id="set-next-day">
+              <option value="A">День A (Спина/Хват)</option>
+              <option value="B">День B (Жим/Плечі)</option>
+              <option value="C">День C (Ноги/Вибух)</option>
+              <option value="D">День D (Кросфіт/Руки)</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-secondary mt-8" style="width:100%" onclick="saveSettings()">Зберегти налаштування</button>
+
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-sm btn-secondary" style="flex:1" onclick="exportBackup()">⬇️ Експорт JSON</button>
+          <button class="btn btn-sm btn-secondary" style="flex:1" onclick="document.getElementById('import-file').click()">⬆️ Імпорт JSON</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)" />
+        </div>
+        <button class="btn btn-sm btn-ghost mt-8" style="width:100%" onclick="openGuide()">📖 Відкрити інструкцію «Що куди фіксувати»</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION (SVG ICONS) -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="workout" onclick="switchTab('workout')">
+      <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M4 10v4M20 10v4M7 7v10M17 7v10M7 12h10"/></svg>
+      <span>Тренування</span>
+    </button>
+    <button class="nav-btn" data-tab="nutrition" onclick="switchTab('nutrition')">
+      <svg viewBox="0 0 24 24"><path d="M12 2c3.5 2.5 5 5.8 5 9a5 5 0 0 1-10 0c0-3.2 1.5-6.5 5-9Z"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>
+      <span>Харчування</span>
+    </button>
+    <button class="nav-btn" data-tab="progress" onclick="switchTab('progress')">
+      <svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+      <span>Прогрес</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">
+      <svg viewBox="0 0 24 24"><path d="M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path d="M8.2 13.9 7 22l5-2.8L17 22l-1.2-8.1"/></svg>
+      <span>Атлет</span>
+    </button>
+  </nav>
+
+<script>
+// ======================== DATA DEFINITIONS ========================
+const WORKOUTS = {
+  A: {
+    code: 'A', short: 'Спина',
+    title: 'День A — Борцівська спина, хват, шия',
+    sub: 'Товщина спини, задня лінія, трапеції, хват + EMOM 8 хв',
+    exercises: [
+      { id: 'a1', name: 'Горила-тяга (Gorilla Row)', equip: 'Гиря 16 + Гантель 15', sets: 4, targetReps: '10/руку', defaultWeight: 16, tip: 'Широка борцівська стійка, спина рівна як дошка. Вибухово тягни до пояса з паузою 1 сек у верху. Якщо легко — додай темп 3-1-1.' },
+      { id: 'a2', name: 'Румунська тяга + резинка під стопами', equip: '2×15 кг + Резинка', sets: 4, targetReps: '10–12', defaultWeight: 30, tip: 'Наступи на резинку й накинь петлі на кисті з гантелями — отримаєш додатковий опір у верхній точці. Таз максимально назад.' },
+      { id: 'a3', name: 'Тяга гантелей у нахилі (темп 3-1-1)', equip: '2×15 кг', sets: 3, targetReps: '12–15', defaultWeight: 30, tip: '3 сек негатив, 1 сек жорстке зведення лопаток. Останній підхід можна добити Myo-reps (15с пауза + 5 повт).' },
+      { id: 'a4', name: 'Пуловер на підлозі + Розведення резинки', equip: 'Гиря 16 + Резинка', sets: 3, targetReps: '12 + 20', defaultWeight: 16, tip: 'Суперсет без паузи: пуловер розтягує найширші, резинка формує задні дельти й борцівську поставу.' },
+      { id: 'a5', name: 'Шраги (пауза 2с) + Ізометрія шиї (4 ст.)', equip: '2×15 кг + Резинка', sets: 3, targetReps: '15 + 4×15с', defaultWeight: 30, tip: 'Шраги з резинкою під стопами + 2 сек пік вгорі. Шия: плавний контрольований тиск головою в долоню/рушник у 4 сторони.' },
+      { id: 'a6', name: 'Молотки на біцепс + Статика хвата гирі', equip: '2×15 + Гиря 16', sets: 3, targetReps: '12 + 35с', defaultWeight: 15, tip: 'Нейтральний хват на біцепс/брахіаліс, одразу тримай гирю за дужку знизу або за тіло на залізний хват.' }
+    ],
+    wod: {
+      type: 'EMOM',
+      title: 'WOD-фінішер: EMOM 8 хвилин',
+      desc: 'Непарна хвилина (1,3,5,7): 15 вибухових махів гирею 16 кг.\nПарна хвилина (2,4,6,8): 10 борцівських спролів або берпі.\nЗалишок хвилини — відновлення дихання.',
+      minutes: 8
+    }
+  },
+  B: {
+    code: 'B', short: 'Жим',
+    title: 'День B — Жимова міць, 3D-плечі + Кор',
+    sub: 'Щільні груди, круглі дельти, турецький підйом + AMRAP 6 хв',
+    exercises: [
+      { id: 'b1', name: 'Жим гантелей з підлоги (Floor Press)', equip: '2×15 кг (+резинка)', sets: 4, targetReps: '12–15', defaultWeight: 30, tip: '3 сек вниз, 1 сек мертва пауза ліктями на підлозі (під 45°), вибуховий жим. Якщо 15 повт легко — накинь резинку через спину!' },
+      { id: 'b2', name: 'Армійський жим гирі 1 рукою стоячи', equip: 'Гиря 16 кг', sets: 4, targetReps: '8–10/руку', defaultWeight: 16, tip: 'Сідниці й прес затиснуті, жодного прогину попереку. Королівська вправа на силу плеча і кор.' },
+      { id: 'b3', name: 'Віджимання з резинкою на спині', equip: 'Резинка + гантелі', sets: 4, targetReps: '12–15', defaultWeight: 0, tip: 'Руки на гантелях для глибокого розтягу грудних, резинка через лопатки. Останній підхід — до відмови.' },
+      { id: 'b4', name: 'Віджимання «куточком» (ноги на дивані)', equip: 'Власна вага / 2×12', sets: 3, targetReps: '10–12', defaultWeight: 0, tip: 'Або жим Арнольда сидячи (2×12 кг). Повний контроль, без інерції.' },
+      { id: 'b5', name: 'Махи в сторони + Трицепс з резинкою', equip: '2×9–10 + Резинка', sets: 4, targetReps: '15 + 15', defaultWeight: 10, tip: 'Суперсет: підйом через сторони в площині лопаток (будуємо ширину) + памп трицепса резинкою.' },
+      { id: 'b6', name: 'Турецький підйом (Turkish Get-Up)', equip: 'Гиря 16 кг', sets: 3, targetReps: '3/руку', defaultWeight: 16, tip: 'Борцівська база стабільності: погляд завжди на гирю, лікоть заблокований, кожна фаза під повним контролем.' }
+    ],
+    wod: {
+      type: 'AMRAP',
+      title: 'WOD-фінішер: AMRAP 6 хвилин',
+      desc: 'Максимум раундів за 6 хв:\n• 6 трастерів з гантелями (2×12 кг)\n• 8 віджимань з відривом долонь\n• 10 V-складок на прес',
+      minutes: 6
+    }
+  },
+  C: {
+    code: 'C', short: 'Ноги',
+    title: 'День C — Ноги борця, тазовий вибух',
+    sub: 'Одностороннє перевантаження, Hardstyle махи + Табата 4 хв',
+    exercises: [
+      { id: 'c1', name: 'Болгарські спліт-присідання', equip: '2×15 кг', sets: 4, targetReps: '10–12/ногу', defaultWeight: 30, tip: 'Задня нога на дивані/стільці, легкий нахил корпусу. 30 кг на одну ногу в темпі 3-1-1 = потужний стимул для росту ніг.' },
+      { id: 'c2', name: 'Махи гирею (Hardstyle KB Swing)', equip: 'Гиря 16 кг', sets: 5, targetReps: '18–20', defaultWeight: 16, tip: 'Потужний «постріл» тазом вперед, різкий видих у піку, сідниці й кор камʼяні.' },
+      { id: 'c3', name: 'Фронтальні присідання (пауза 2с внизу)', equip: '2×15 кг', sets: 4, targetReps: '12', defaultWeight: 30, tip: 'Гантелі на плечах, повна пауза 2 сек у нижній точці (прибираємо відскок — мʼязи горять).' },
+      { id: 'c4', name: 'Козацькі присідання (Cossack Squats)', equip: 'Гиря 16 кг', sets: 3, targetReps: '8–10/ногу', defaultWeight: 16, tip: 'Борцівська сила й мобільність таза + привідні мʼязи стегна.' },
+      { id: 'c5', name: 'Одноногий сідничний місток', equip: 'Гиря 16 кг', sets: 3, targetReps: '12–15/ногу', defaultWeight: 16, tip: 'Гиря на тазі, 1–2 сек жорстке стискання у верху.' },
+      { id: 'c6', name: 'Планка з перетягуванням гирі + Носки', equip: 'Гиря 16 кг', sets: 3, targetReps: '14 + 15/н', defaultWeight: 16, tip: 'Антиротація: таз взагалі не крутиться при перетягуванні гирі! Одразу підйом на носок на 1 нозі.' }
+    ],
+    wod: {
+      type: 'TABATA',
+      title: 'WOD-фінішер: Табата 4 хвилини',
+      desc: '8 інтервалів (20 сек максимум / 10 сек відпочинок):\n• Непарні: Присідання з вистрибуванням\n• Парні: Швидкі скелелази (Mountain Climbers)',
+      rounds: 8, work: 20, rest: 10
+    }
+  },
+  D: {
+    code: 'D', short: 'Кросфіт',
+    title: 'День D — Кросфіт-Атлет & Борцівський драйв',
+    sub: 'Гирьові комплекси, антиротація, руки + AMRAP 8 хв',
+    exercises: [
+      { id: 'd1', name: 'Комплекс: Clean + Squat + Push Press', equip: 'Гиря 16 кг', sets: 5, targetReps: '5+5/руку', defaultWeight: 16, tip: '1 повт = взяти на груди + присісти + виштовхнути вгору. 5 лівою + 5 правою без зупинки, відпочинок 90 сек.' },
+      { id: 'd2', name: 'Тяга «Ренегат» у планці (Renegade Row)', equip: '2×15 кг', sets: 4, targetReps: '8–10/руку', defaultWeight: 30, tip: 'Стопи ширше плечей, кор камʼяний, тягни гантель строго до таза.' },
+      { id: 'd3', name: 'Тяга резинки сидячи + Face Pulls', equip: 'Резинка', sets: 4, targetReps: '15 + 15', defaultWeight: 0, tip: 'Товщина середини спини + задні дельти й профілактика травм плеча.' },
+      { id: 'd4', name: 'Згинання Зоттмана + Французький жим', equip: '2×12 кг', sets: 3, targetReps: '12 + 12', defaultWeight: 24, tip: 'У Зоттмані підйом долонями вгору, розворот і повільне опускання пронацією — потужні передпліччя.' },
+      { id: 'd5', name: 'Борцівські Sit-Outs + Ведмежа хода', equip: 'Власна вага', sets: 3, targetReps: '45 сек', defaultWeight: 0, tip: '25 сек динамічні Sit-Outs + 20 сек низька ведмежа хода — вибух, координація і плечі.' }
+    ],
+    wod: {
+      type: 'AMRAP',
+      title: 'WOD-фінішер: AMRAP 8 хвилин',
+      desc: 'Максимум раундів за 8 хв:\n• 8 Взяти-і-штовхнути гирю 16 кг (4+4)\n• 10 глибоких присідань\n• 10 віджимань від підлоги',
+      minutes: 8
+    }
+  }
+};
+
+const WARMUP_STEPS = [
+  'Суглобова розминка зверху вниз (2 хв)',
+  '20 розведень резинки перед грудьми + плечі',
+  '15 глибоких присідань + обертання грудного відділу',
+  '15 легких махів гирею / нахилів для розігріву спини'
+];
+
+const REST_STEPS = [
+  { id: 'r1', text: 'Прогулянка 7 000 – 10 000 кроків' },
+  { id: 'r2', text: 'Мобільність спини, плечей і таза (10 хв)' },
+  { id: 'r3', text: 'Закрити 2 600 ккал (5 легких прийомів + Sportetra)' },
+  { id: 'r4', text: 'Сон 7.5 – 8.5 годин + 3 л води' }
+];
+
+// З молочки ТІЛЬКИ сир! Без молока, кефіру, йогурту. Усі каші та Sportetra на воді.
+const MEAL_TEMPLATES = [
+  { cat: 'Сніданок', name: 'Розварена вівсянка на воді (75г) + банан + 2 варені яйця', kcal: 540, p: 24, f: 16, c: 75 },
+  { cat: 'Сніданок', name: 'Ніжний омлет (3 яйця) + 2 тости з твердим сиром (35г) + банан', kcal: 540, p: 31, f: 24, c: 49 },
+  { cat: 'Сніданок', name: 'Кисломолочний сир 5% (200г) + банан + мед + 2 рисові хлібці', kcal: 510, p: 36, f: 12, c: 64 },
+  { cat: 'Обід', name: 'Рис басматі (90г сух.) + індичка/курка (160г) + тушковані овочі + 1 ч.л. олії', kcal: 620, p: 44, f: 11, c: 84 },
+  { cat: 'Обід', name: 'Картопля запечена / пюре на воді (300г) + парові котлети індички (170г)', kcal: 600, p: 42, f: 14, c: 76 },
+  { cat: 'Обід', name: 'Макарони (90г сух.) + нежирна телятина/курка (150г) + 25г сиру', kcal: 640, p: 45, f: 15, c: 82 },
+  { cat: 'Шейк / Перекус', name: '⚡ Пост-трен: Sportetra Ізолят (30г на воді) + банан + ложка меду', kcal: 290, p: 27, f: 1, c: 44 },
+  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 },
+  { cat: 'Шейк / Перекус', name: 'Тости/лаваш + запечена індичка/курка (120г) + 25г сиру + банан', kcal: 470, p: 37, f: 11, c: 56 },
+  { cat: 'Шейк / Перекус', name: 'Рисова каша на воді (65г) + 1 ч.л. масла + 25г твердого сиру', kcal: 410, p: 15, f: 11, c: 62 },
+  { cat: 'Шейк / Перекус', name: '4 рисові хлібці + 40г твердого сиру + банан + мед', kcal: 440, p: 14, f: 12, c: 69 },
+  { cat: 'Вечеря', name: 'Білий рис (80г сух.) + запечена біла риба / лосось (160г) + кабачок', kcal: 580, p: 38, f: 14, c: 74 },
+  { cat: 'Вечеря', name: 'Розварена гречка (80г сух.) + філе індички (160г) + 1 ч.л. олії', kcal: 590, p: 44, f: 12, c: 74 },
+  { cat: 'Вечеря', name: 'Запечена картопля (280г) + 2 яйця + курка/тунець у власному соку (120г)', kcal: 570, p: 44, f: 12, c: 70 },
+  { cat: 'Добивка', name: 'Стиглий банан + 2 рисові хлібці з медом', kcal: 240, p: 3, f: 1, c: 56 },
+  { cat: 'Добивка', name: 'Запечене яблуко + 30г твердого сиру', kcal: 205, p: 8, f: 9, c: 22 }
+];
+
+// Жодного «Новачка» — ти досвідчений атлет!
+const RANKS = [
+  { minXp: 0, title: 'Атлет • Повернення' },
+  { minXp: 250, title: 'Спаринг-Про' },
+  { minXp: 650, title: 'Борець' },
+  { minXp: 1200, title: 'Кросфіт-Атлет' },
+  { minXp: 2000, title: 'Гладіатор' },
+  { minXp: 3200, title: 'Машина 73 кг' },
+  { minXp: 5000, title: 'Чемпіон' }
+];
+
+const BADGES = [
+  { id: 'first_wk', ico: '🥊', title: 'У строю', desc: 'Заверши 1-ше тренування циклу', check: s => s.history.length >= 1 },
+  { id: 'full_cycle', ico: '🔄', title: 'Повний цикл', desc: 'Пройди дні A, B, C і D', check: s => ['A','B','C','D'].every(d => s.history.some(h => h.day === d)) },
+  { id: 'streak_7', ico: '🔥', title: 'Залізний режим', desc: 'Серія 7 активних днів', check: s => s.streak >= 7 },
+  { id: 'mass_70', ico: '📈', title: 'Рубіж 70 кг', desc: 'Зафіксуй вагу ≥ 70.0 кг', check: s => latestWeight(s) >= 70 },
+  { id: 'mass_73', ico: '👑', title: 'Ціль 73 кг!', desc: 'Поверни свої 73.0 кг', check: s => latestWeight(s) >= 73 },
+  { id: 'kcal_hit', ico: '🥩', title: 'Паливо без важкості', desc: 'Набери ≥ 2500 ккал за день', check: s => Object.values(s.nutrition).some(n => sumDay(n).kcal >= 2500) },
+  { id: 'ten_wks', ico: '💀', title: '10 битв позаду', desc: 'Виконай 10 тренувань', check: s => s.history.length >= 10 },
+  { id: 'pr_breaker', ico: '🏅', title: 'Рекордсмен', desc: 'Онови хоча б 2 рекорди PR', check: s => s.prUpdates >= 2 }
+];
+
+const DEFAULT_PRS = [
+  { id: 'pr1', name: 'Махи гирею 16 кг (за 1 підхід)', val: '20 повт' },
+  { id: 'pr2', name: 'Жим гирі 16 кг однією рукою', val: '8 повт' },
+  { id: 'pr3', name: 'Болгарські спліт-присідання (10 повт)', val: '2×15 кг' },
+  { id: 'pr4', name: 'Жим гантелей з підлоги (2×15 кг)', val: '12 повт' },
+  { id: 'pr5', name: 'WOD AMRAP 8 хв (День D)', val: '—' }
+];
+
+// ======================== STATE MANAGEMENT ========================
+const STORE_KEY = 'atlet73_state_v3';
+
+function fmtDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+function todayStr() { return fmtDate(new Date()); }
+
+function defaultState() {
+  return {
+    xp: 0,
+    streak: 0,
+    lastActiveDate: null,
+    nextDay: 'A',
+    selectedDay: 'A',
+    goals: { kcal: 2600, p: 135, f: 72, c: 350, startWeight: 68.0, targetWeight: 73.0 },
+    activeSession: {},
+    lastPerformed: {}, // exId -> "16 кг × 10"
+    history: [],
+    nutrition: {},
+    weights: [{ date: todayStr(), weight: 68.0, waist: '', chest: '', arms: '' }],
+    prs: JSON.parse(JSON.stringify(DEFAULT_PRS)),
+    prUpdates: 0,
+    restDaysDone: []
+  };
+}
+
+let state = loadState();
+let selectedMealCat = 'Сніданок';
+let nutrDate = todayStr();
+let warmupOpen = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY) || localStorage.getItem('atlet73_state_v2');
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return Object.assign(defaultState(), parsed);
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function latestWeight(s = state) {
+  if (!s.weights || !s.weights.length) return 68.0;
+  return Number(s.weights[s.weights.length - 1].weight) || 68.0;
+}
+
+function touchActivity() {
+  const t = todayStr();
+  if (state.lastActiveDate === t) return;
+  if (state.lastActiveDate) {
+    const prev = new Date(state.lastActiveDate + 'T00:00:00');
+    const cur = new Date(t + 'T00:00:00');
+    const diffDays = Math.round((cur - prev) / 86400000);
+    if (diffDays === 1) state.streak += 1;
+    else if (diffDays > 1) state.streak = 1;
+  } else {
+    state.streak = 1;
+  }
+  state.lastActiveDate = t;
+}
+
+function addXP(amount, msg) {
+  state.xp += amount;
+  touchActivity();
+  saveState();
+  renderHeader();
+  showToast(msg || `+${amount} XP!`);
+}
+
+function showToast(msg, bg = '#10b981') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.background = bg;
+  el.style.color = bg === '#10b981' ? '#042116' : '#fff';
+  el.classList.add('show');
+  clearTimeout(window._toastT);
+  window._toastT = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function beep(freq = 880, dur = 0.13) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = freq; osc.type = 'sine'; gain.gain.value = 0.14;
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch {}
+  if (navigator.vibrate) navigator.vibrate(55);
+}
+
+function openGuide() { document.getElementById('guide-modal').classList.add('open'); }
+function closeGuide() { document.getElementById('guide-modal').classList.remove('open'); }
+
+// ======================== HEADER & NAV ========================
+function getRankInfo(xp) {
+  let idx = 0;
+  for (let i = 0; i < RANKS.length; i++) { if (xp >= RANKS[i].minXp) idx = i; }
+  const cur = RANKS[idx];
+  const next = RANKS[idx + 1] || { minXp: cur.minXp + 1500, title: 'Легенда' };
+  const pct = Math.min(100, Math.round(((xp - cur.minXp) / (next.minXp - cur.minXp)) * 100));
+  return { level: idx + 1, title: cur.title, nextXp: next.minXp, pct };
+}
+
+function renderHeader() {
+  const r = getRankInfo(state.xp);
+  document.getElementById('hdr-rank').textContent = `Рівень ${r.level} • ${r.title}`;
+  document.getElementById('hdr-streak').textContent = state.streak;
+  document.getElementById('hdr-weight').textContent = latestWeight().toFixed(1);
+  document.getElementById('hdr-xp-fill').style.width = r.pct + '%';
+  document.getElementById('hdr-xp-text').textContent = `${state.xp} / ${r.nextXp} XP`;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'workout') renderWorkout();
+  if (tab === 'nutrition') renderNutrition();
+  if (tab === 'progress') renderProgress();
+  if (tab === 'profile') renderProfile();
+}
+
+// ======================== WORKOUT TAB ========================
+function ensureSession(dayCode) {
+  if (!state.activeSession[dayCode]) {
+    const wk = WORKOUTS[dayCode];
+    const exState = {};
+    if (wk) {
+      wk.exercises.forEach(ex => {
+        const repNum = parseInt(ex.targetReps) || 10;
+        exState[ex.id] = Array.from({ length: ex.sets }, () => ({ w: ex.defaultWeight, r: repNum, done: false }));
+      });
+    }
+    state.activeSession[dayCode] = { ex: exState, warmup: WARMUP_STEPS.map(() => false), warmupAwarded: false };
+  }
+  return state.activeSession[dayCode];
+}
+
+function selectDay(dayCode) { state.selectedDay = dayCode; saveState(); renderWorkout(); }
+
+function renderWorkout() {
+  const days = [
+    { code: 'A', label: 'День A', small: 'Спина' },
+    { code: 'B', label: 'День B', small: 'Жим' },
+    { code: 'C', label: 'День C', small: 'Ноги' },
+    { code: 'D', label: 'День D', small: 'Кросфіт' },
+    { code: 'REST', label: 'Відпоч.', small: 'Режим' }
+  ];
+
+  document.getElementById('day-selector').innerHTML = days.map(d => `
+    <button class="day-btn ${state.selectedDay === d.code ? 'active' : ''} ${state.nextDay === d.code ? 'next-up' : ''}" onclick="selectDay('${d.code}')">
+      <span>${d.label}</span><span class="small">${d.small}</span>
+    </button>
+  `).join('');
+
+  if (state.selectedDay === 'REST') {
+    document.getElementById('wk-title').textContent = 'День відновлення (через день)';
+    document.getElementById('wk-sub').textContent = `Наступне силове за циклом: День ${state.nextDay}`;
+    document.getElementById('wk-progress-tag').textContent = 'Режим';
+    document.getElementById('wk-progress-bar').style.width = '100%';
+    document.getElementById('rest-day-panel').style.display = 'block';
+    document.getElementById('active-workout-panel').style.display = 'none';
+    renderRestChecklist();
+    return;
+  }
+
+  document.getElementById('rest-day-panel').style.display = 'none';
+  document.getElementById('active-workout-panel').style.display = 'block';
+
+  const wk = WORKOUTS[state.selectedDay];
+  const sess = ensureSession(state.selectedDay);
+
+  document.getElementById('wk-title').textContent = wk.title;
+  document.getElementById('wk-sub').textContent = wk.sub + (state.nextDay === wk.code ? ' • ⚡ Сьогодні за циклом' : '');
+
+  let totalSets = 0, doneSets = 0;
+  wk.exercises.forEach(ex => { (sess.ex[ex.id] || []).forEach(s => { totalSets++; if (s.done) doneSets++; }); });
+  document.getElementById('wk-progress-tag').textContent = `${doneSets}/${totalSets} підх.`;
+  document.getElementById('wk-progress-bar').style.width = totalSets ? Math.round((doneSets / totalSets) * 100) + '%' : '0%';
+
+  const wDone = sess.warmup.filter(Boolean).length;
+  document.getElementById('warmup-status').textContent = wDone === WARMUP_STEPS.length
+    ? '✅ Розминка виконана!' : `Виконано ${wDone}/${WARMUP_STEPS.length} (натисни щоб відкрити)`;
+  document.getElementById('warmup-list').style.display = warmupOpen ? 'block' : 'none';
+  document.getElementById('warmup-arrow').textContent = warmupOpen ? '▲' : '▼';
+  document.getElementById('warmup-list').innerHTML = WARMUP_STEPS.map((st, idx) => `
+    <div class="check-item ${sess.warmup[idx] ? 'checked' : ''}" onclick="toggleWarmupStep(${idx})">
+      <div class="check-box">${sess.warmup[idx] ? '✓' : ''}</div><span>${st}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('exercises-container').innerHTML = wk.exercises.map((ex, i) => {
+    const sets = sess.ex[ex.id];
+    const allDone = sets.every(s => s.done);
+    const prev = state.lastPerformed && state.lastPerformed[ex.id];
+    return `
+      <div class="ex-card ${allDone ? 'all-done' : ''}">
+        <div class="ex-top">
+          <div style="min-width:0">
+            <div class="ex-name"><span class="ex-num">${i + 1}</span><span>${ex.name}</span></div>
+            <div class="ex-meta">
+              <span class="tag accent">${sets.length} × ${ex.targetReps}</span>
+              <span class="tag">${ex.equip}</span>
+              ${prev ? `<span class="prev-ref">Минулий раз: ${prev}</span>` : ''}
+            </div>
+          </div>
+          <button class="tip-toggle" onclick="toggleTip('${ex.id}')">💡 Техніка</button>
+        </div>
+        <div class="ex-tip" id="tip-${ex.id}">${ex.tip}</div>
+        <div class="sets-header"><span>Сет</span><span>Вага</span><span>Повт.</span><span>Ок</span></div>
+        <div class="sets-table">
+          ${sets.map((s, si) => `
+            <div class="set-row ${s.done ? 'done' : ''}">
+              <div class="set-num">${si + 1}</div>
+              <div class="input-wrap">
+                <input type="number" step="0.5" value="${s.w}" onchange="updateSet('${ex.id}', ${si}, 'w', this.value)" />
+                <span class="input-unit">кг</span>
+              </div>
+              <div class="input-wrap">
+                <input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${si}, 'r', this.value)" />
+                <span class="input-unit">раз</span>
+              </div>
+              <button class="set-check" onclick="toggleSetDone('${ex.id}', ${si})">${s.done ? '✓' : ''}</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="btn btn-xs btn-ghost" onclick="addExtraSet('${ex.id}')">+ Підхід</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const wod = wk.wod;
+  let timerBtn = '';
+  if (wod.type === 'EMOM') timerBtn = `<button class="btn btn-primary btn-sm" onclick="startEmom(${wod.minutes})">▶ Старт EMOM ${wod.minutes} хв</button>`;
+  if (wod.type === 'AMRAP') timerBtn = `<button class="btn btn-primary btn-sm" onclick="startAmrap(${wod.minutes})">▶ Старт AMRAP ${wod.minutes} хв</button>`;
+  if (wod.type === 'TABATA') timerBtn = `<button class="btn btn-primary btn-sm" onclick="startTabata(${wod.rounds}, ${wod.work}, ${wod.rest})">▶ Старт Табата 4 хв</button>`;
+
+  document.getElementById('wod-container').innerHTML = `
+    <div class="flex-between">
+      <div style="font-size:15px;font-weight:900;color:#ff9466">🔥 ${wod.title}</div>
+      <span class="tag accent">${wod.type}</span>
+    </div>
+    <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${wod.desc}</div>
+    <div style="margin-top:11px">${timerBtn}</div>
+  `;
+}
+
+function toggleWarmup() { warmupOpen = !warmupOpen; renderWorkout(); }
+function toggleWarmupStep(idx) {
+  const sess = ensureSession(state.selectedDay);
+  sess.warmup[idx] = !sess.warmup[idx];
+  if (sess.warmup.every(Boolean) && !sess.warmupAwarded) {
+    sess.warmupAwarded = true; beep(920, 0.14); addXP(15, '🔥 Розминка виконана! +15 XP');
+  } else { saveState(); }
+  renderWorkout();
+}
+function toggleTip(exId) { document.getElementById('tip-' + exId).classList.toggle('open'); }
+function updateSet(exId, setIdx, field, val) {
+  ensureSession(state.selectedDay).ex[exId][setIdx][field] = Number(val) || 0;
+  saveState();
+}
+function addExtraSet(exId) {
+  const arr = ensureSession(state.selectedDay).ex[exId];
+  const last = arr[arr.length - 1] || { w: 15, r: 10 };
+  arr.push({ w: last.w, r: last.r, done: false });
+  saveState(); renderWorkout();
+}
+function toggleSetDone(exId, setIdx) {
+  const s = ensureSession(state.selectedDay).ex[exId][setIdx];
+  s.done = !s.done;
+  if (s.done) {
+    beep(740, 0.08); addXP(10, '💪 Підхід зараховано! +10 XP'); startRestTimer(75);
+  } else { saveState(); }
+  renderWorkout();
+}
+
+function renderRestChecklist() {
+  const k = 'REST_' + todayStr();
+  if (!state.activeSession[k]) state.activeSession[k] = {};
+  const map = state.activeSession[k];
+  document.getElementById('rest-checklist').innerHTML = REST_STEPS.map(item => `
+    <div class="check-item ${map[item.id] ? 'checked' : ''}" onclick="toggleRestItem('${item.id}')">
+      <div class="check-box">${map[item.id] ? '✓' : ''}</div><span>${item.text}</span>
+    </div>
+  `).join('');
+}
+function toggleRestItem(id) {
+  const k = 'REST_' + todayStr();
+  if (!state.activeSession[k]) state.activeSession[k] = {};
+  state.activeSession[k][id] = !state.activeSession[k][id];
+  saveState(); renderRestChecklist();
+}
+function completeRestDay() {
+  const t = todayStr();
+  if (state.restDaysDone.includes(t)) { showToast('День відновлення вже зараховано сьогодні!', '#f59e0b'); return; }
+  state.restDaysDone.push(t); beep(880, 0.14); addXP(40, '🔋 Відновлення зараховано! +40 XP');
+}
+
+function finishWorkout() {
+  const day = state.selectedDay;
+  const wk = WORKOUTS[day];
+  const sess = ensureSession(day);
+  let setsDone = 0, totalVol = 0;
+  const exSummary = [];
+  if (!state.lastPerformed) state.lastPerformed = {};
+
+  wk.exercises.forEach(ex => {
+    const doneList = sess.ex[ex.id].filter(s => s.done);
+    setsDone += doneList.length;
+    doneList.forEach(s => { totalVol += (s.w || 0) * (s.r || 0); });
+    if (doneList.length) {
+      const top = doneList[doneList.length - 1];
+      state.lastPerformed[ex.id] = `${top.w ? top.w + ' кг × ' : ''}${top.r} (${doneList.length} підх.)`;
+      exSummary.push(`${ex.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}`);
+    }
+  });
+
+  if (setsDone === 0) { showToast('Відміть хоча б 1 підхід перед завершенням!', '#ef4444'); return; }
+
+  const rpe = Number(document.getElementById('wk-rpe').value) || 8;
+  const wodScore = document.getElementById('wk-wod-score').value.trim();
+  const note = document.getElementById('wk-note').value.trim();
+
+  state.history.unshift({
+    date: todayStr(), day, title: wk.title, setsDone,
+    totalVolume: Math.round(totalVol), wodScore, rpe, note, exSummary
+  });
+
+  const order = ['A', 'B', 'C', 'D'];
+  state.nextDay = order[(order.indexOf(day) + 1) % order.length];
+
+  wk.exercises.forEach(ex => { sess.ex[ex.id].forEach(s => { s.done = false; }); });
+  sess.warmup = WARMUP_STEPS.map(() => false);
+  sess.warmupAwarded = false;
+  document.getElementById('wk-wod-score').value = '';
+  document.getElementById('wk-note').value = '';
+  stopTimer();
+
+  beep(1046, 0.25);
+  addXP(100, `🏆 День ${day} закрито! +100 XP! Наступний: День ${state.nextDay}`);
+  renderWorkout();
+}
+
+// ======================== TIMER ENGINE ========================
+let timerState = { active: false, paused: false, mode: '', secsLeft: 0, totalSecs: 0, round: 1, maxRounds: 0, tabataWork: 20, tabataRest: 10, phase: 'work', amrapRounds: 0, interval: null };
+
+function fmtTime(s) {
+  const m = Math.floor(Math.max(0, s) / 60);
+  const sec = Math.max(0, s) % 60;
+  return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function updateTimerUI() {
+  const dock = document.getElementById('timer-dock');
+  if (!timerState.active) { dock.classList.remove('show', 'work-phase', 'rest-phase'); return; }
+  dock.classList.add('show');
+  dock.classList.remove('work-phase', 'rest-phase');
+  document.getElementById('timer-display').textContent = fmtTime(timerState.secsLeft);
+  document.getElementById('timer-pause-btn').textContent = timerState.paused ? '▶' : '⏸';
+  document.getElementById('timer-round-btn').style.display = timerState.mode === 'AMRAP' ? 'inline-flex' : 'none';
+
+  const lbl = document.getElementById('timer-mode-lbl');
+  const ext = document.getElementById('timer-extra');
+  if (timerState.mode === 'REST') {
+    lbl.textContent = 'ВІДПОЧИНОК'; ext.textContent = 'Дихай рівно';
+  } else if (timerState.mode === 'EMOM') {
+    const curMin = Math.floor((timerState.totalSecs - timerState.secsLeft) / 60) + 1;
+    lbl.textContent = `EMOM • ХВ ${Math.min(curMin, timerState.maxRounds)}/${timerState.maxRounds}`;
+    ext.textContent = curMin % 2 === 1 ? '🔥 Непарна: Махи!' : '⚡ Парна: Спроли!';
+    dock.classList.add('work-phase');
+  } else if (timerState.mode === 'AMRAP') {
+    lbl.textContent = 'AMRAP WOD'; ext.textContent = `Раундів: ${timerState.amrapRounds}`;
+    dock.classList.add('work-phase');
+  } else if (timerState.mode === 'TABATA') {
+    lbl.textContent = `ТАБАТА ${timerState.round}/${timerState.maxRounds}`;
+    ext.textContent = timerState.phase === 'work' ? '🔥 РОБОТА!' : '😮‍💨 ПАУЗА';
+    dock.classList.add(timerState.phase === 'work' ? 'work-phase' : 'rest-phase');
+  }
+}
+
+function runTimerTick() {
+  if (timerState.paused) return;
+  timerState.secsLeft--;
+  if (timerState.secsLeft <= 3 && timerState.secsLeft > 0) beep(660, 0.08);
+  if (timerState.mode === 'EMOM' && timerState.secsLeft > 0 && timerState.secsLeft % 60 === 0) beep(1040, 0.24);
+
+  if (timerState.secsLeft <= 0) {
+    if (timerState.mode === 'TABATA') {
+      if (timerState.phase === 'work') {
+        timerState.phase = 'rest'; timerState.secsLeft = timerState.tabataRest; beep(520, 0.2);
+      } else {
+        if (timerState.round >= timerState.maxRounds) { beep(1100, 0.35); showToast('🔥 Табата завершена!'); stopTimer(); return; }
+        timerState.round++; timerState.phase = 'work'; timerState.secsLeft = timerState.tabataWork; beep(980, 0.2);
+      }
+    } else {
+      beep(1100, 0.35);
+      if (timerState.mode === 'AMRAP') {
+        document.getElementById('wk-wod-score').value = `${timerState.amrapRounds} раундів`;
+        showToast(`🔥 AMRAP стоп! Раундів: ${timerState.amrapRounds}`);
+      } else if (timerState.mode === 'EMOM') {
+        document.getElementById('wk-wod-score').value = `EMOM ${timerState.maxRounds} хв`;
+        showToast('🔥 EMOM завершено!');
+      } else {
+        showToast('⏱ Час вийшов — на наступний підхід!', '#ff5722');
+      }
+      stopTimer(); return;
+    }
+  }
+  updateTimerUI();
+}
+
+function startTimerCore() { clearInterval(timerState.interval); timerState.active = true; timerState.paused = false; updateTimerUI(); timerState.interval = setInterval(runTimerTick, 1000); }
+function startRestTimer(secs) { timerState = { ...timerState, mode: 'REST', secsLeft: secs, totalSecs: secs }; startTimerCore(); }
+function startEmom(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'EMOM', secsLeft: mins * 60, totalSecs: mins * 60, maxRounds: mins }; startTimerCore(); }
+function startAmrap(mins) { beep(960, 0.2); timerState = { ...timerState, mode: 'AMRAP', secsLeft: mins * 60, totalSecs: mins * 60, amrapRounds: 0 }; startTimerCore(); }
+function startTabata(rounds, work, rest) { beep(960, 0.2); timerState = { ...timerState, mode: 'TABATA', round: 1, maxRounds: rounds, tabataWork: work, tabataRest: rest, phase: 'work', secsLeft: work }; startTimerCore(); }
+function addAmrapRound() { timerState.amrapRounds++; beep(840, 0.08); updateTimerUI(); }
+function toggleTimerPause() { timerState.paused = !timerState.paused; updateTimerUI(); }
+function stopTimer() { clearInterval(timerState.interval); timerState.active = false; updateTimerUI(); }
+
+// ======================== NUTRITION TAB ========================
+function getDayNutr(dateKey = nutrDate) {
+  if (!state.nutrition[dateKey]) {
+    state.nutrition[dateKey] = { meals: [], water: 0, creatine: false, vitd: false, gi: '', bonusAwarded: false };
+  }
+  return state.nutrition[dateKey];
+}
+
+function shiftNutrDate(delta) {
+  const d = new Date(nutrDate + 'T00:00:00');
+  d.setDate(d.getDate() + delta);
+  nutrDate = fmtDate(d);
+  renderNutrition();
+}
+
+function sumDay(n) {
+  return (n.meals || []).reduce((acc, m) => ({
+    kcal: acc.kcal + (m.kcal || 0),
+    p: Math.round((acc.p + (m.p || 0)) * 10) / 10,
+    f: Math.round((acc.f + (m.f || 0)) * 10) / 10,
+    c: Math.round((acc.c + (m.c || 0)) * 10) / 10
+  }), { kcal: 0, p: 0, f: 0, c: 0 });
+}
+
+function renderNutrition() {
+  const n = getDayNutr();
+  const g = state.goals;
+  const s = sumDay(n);
+
+  const isToday = nutrDate === todayStr();
+  document.getElementById('nutr-date-lbl').textContent = isToday ? `Сьогодні • ${nutrDate}` : nutrDate;
+  document.getElementById('nutr-kcal-now').textContent = Math.round(s.kcal);
+  document.getElementById('nutr-kcal-goal').textContent = `/ ${g.kcal}`;
+  document.getElementById('nutr-bonus-tag').textContent = s.kcal >= g.kcal - 150 && s.p >= g.p - 15 ? '✅ План виконано!' : `Ціль: ${g.kcal} ккал`;
+
+  const circ = 263.9;
+  const pct = Math.min(1, s.kcal / g.kcal);
+  const circle = document.getElementById('kcal-circle');
+  circle.style.strokeDashoffset = circ * (1 - pct);
+  circle.style.stroke = pct >= 0.94 ? '#10b981' : '#ff5722';
+
+  document.getElementById('m-prot').textContent = `${Math.round(s.p)} / ${g.p}г`;
+  document.getElementById('m-fat').textContent = `${Math.round(s.f)} / ${g.f}г`;
+  document.getElementById('m-carb').textContent = `${Math.round(s.c)} / ${g.c}г`;
+  document.getElementById('m-prot-bar').style.width = Math.min(100, Math.round((s.p / g.p) * 100)) + '%';
+  document.getElementById('m-fat-bar').style.width = Math.min(100, Math.round((s.f / g.f) * 100)) + '%';
+  document.getElementById('m-carb-bar').style.width = Math.min(100, Math.round((s.c / g.c) * 100)) + '%';
+
+  document.getElementById('water-val').textContent = n.water.toFixed(2);
+  document.getElementById('water-fill').style.width = Math.min(100, Math.round((n.water / 3.0) * 100)) + '%';
+
+  const bc = document.getElementById('btn-creatine');
+  bc.style.background = n.creatine ? 'rgba(16,185,129,0.2)' : '';
+  bc.style.borderColor = n.creatine ? '#10b981' : '';
+  bc.textContent = n.creatine ? '✅ Креатин 3г' : '⚡ Креатин 3г';
+
+  const bv = document.getElementById('btn-vitd');
+  bv.style.background = n.vitd ? 'rgba(245,158,11,0.2)' : '';
+  bv.style.borderColor = n.vitd ? '#f59e0b' : '';
+  bv.textContent = n.vitd ? '✅ Віт D3+C' : '☀️ D3+C';
+
+  // GI buttons
+  document.getElementById('gi-ok').className = 'gi-btn' + (n.gi === 'ok' ? ' active-ok' : '');
+  document.getElementById('gi-mid').className = 'gi-btn' + (n.gi === 'mid' ? ' active-mid' : '');
+  document.getElementById('gi-bad').className = 'gi-btn' + (n.gi === 'bad' ? ' active-bad' : '');
+
+  const cats = ['Сніданок', 'Обід', 'Шейк / Перекус', 'Вечеря', 'Добивка'];
+  document.getElementById('meal-cats').innerHTML = cats.map(c => `
+    <button class="cat-pill ${selectedMealCat === c ? 'active' : ''}" onclick="selectedMealCat='${c}';renderNutrition()">${c}</button>
+  `).join('');
+
+  const list = MEAL_TEMPLATES.filter(m => m.cat === selectedMealCat);
+  document.getElementById('meal-templates').innerHTML = list.map((m, idx) => `
+    <div class="meal-item">
+      <div>
+        <div class="meal-name">${m.name}</div>
+        <div class="meal-macros"><b style="color:var(--text-2)">${m.kcal} ккал</b> • Б ${m.p}г • Ж ${m.f}г • В ${m.c}г</div>
+      </div>
+      <button class="meal-add-btn" onclick="addTemplateMeal('${selectedMealCat}', ${idx})">+</button>
+    </div>
+  `).join('');
+
+  document.getElementById('today-meals-count').textContent = `${n.meals.length} прийомів`;
+  const logEl = document.getElementById('today-meals-list');
+  if (!n.meals.length) {
+    logEl.innerHTML = `<div class="muted">Поки порожньо. Тисни «+» на готові страви або кнопку Sportetra Ізолят вище!</div>`;
+  } else {
+    logEl.innerHTML = n.meals.map((m, idx) => `
+      <div class="meal-item">
+        <div>
+          <div class="meal-name">${m.name}</div>
+          <div class="meal-macros">${m.kcal} ккал • Б ${m.p} / Ж ${m.f} / В ${m.c}</div>
+        </div>
+        <button class="btn btn-xs btn-danger" onclick="removeMeal(${idx})">✕</button>
+      </div>
+    `).join('');
+  }
+}
+
+function checkNutritionBonus() {
+  const n = getDayNutr();
+  const s = sumDay(n);
+  if (!n.bonusAwarded && s.kcal >= state.goals.kcal - 150 && s.p >= state.goals.p - 15) {
+    n.bonusAwarded = true; beep(960, 0.2); addXP(50, '🥩 Денну норму закрито! +50 XP!');
+  } else { saveState(); }
+}
+
+function quickAddIsolate() {
+  const n = getDayNutr();
+  n.meals.push({ name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 });
+  touchActivity(); beep(820, 0.08);
+  addXP(10, '⚡ +26г білка (Sportetra Ізолят)! +10 XP');
+  checkNutritionBonus(); renderNutrition();
+}
+
+function addTemplateMeal(cat, idx) {
+  const item = MEAL_TEMPLATES.filter(m => m.cat === cat)[idx];
+  getDayNutr().meals.push({ ...item });
+  touchActivity(); addXP(10, `+${item.kcal} ккал додано! (+10 XP)`);
+  checkNutritionBonus(); renderNutrition();
+}
+
+function addCustomMeal() {
+  const name = document.getElementById('cm-name').value.trim() || 'Прийом їжі';
+  const kcal = Number(document.getElementById('cm-kcal').value) || 0;
+  const p = Number(document.getElementById('cm-p').value) || 0;
+  const f = Number(document.getElementById('cm-f').value) || 0;
+  const c = Number(document.getElementById('cm-c').value) || 0;
+  if (kcal <= 0) { showToast('Вкажи калорії!', '#ef4444'); return; }
+  getDayNutr().meals.push({ name, kcal, p, f, c });
+  ['cm-name','cm-kcal','cm-p','cm-f','cm-c'].forEach(id => document.getElementById(id).value = '');
+  addXP(10, `+${kcal} ккал додано!`);
+  checkNutritionBonus(); renderNutrition();
+}
+
+function removeMeal(idx) { getDayNutr().meals.splice(idx, 1); saveState(); renderNutrition(); }
+function addWater(liters) {
+  const n = getDayNutr();
+  n.water = Math.round((n.water + liters) * 100) / 100;
+  touchActivity(); saveState();
+  showToast(`💧 Вода: ${n.water.toFixed(2)} л`, '#0284c7'); renderNutrition();
+}
+function toggleSupp(key) {
+  const n = getDayNutr(); n[key] = !n[key];
+  if (n[key]) addXP(10, key === 'creatine' ? '⚡ Креатин 3г (після їжі)! +10 XP' : '☀️ Вітаміни D3+C! +10 XP');
+  else saveState();
+  renderNutrition();
+}
+function setGI(status) {
+  getDayNutr().gi = status; saveState();
+  const labels = { ok: '😌 ЖКТ: Легко зафіксовано', mid: '😐 ЖКТ: Норм зафіксовано', bad: '😣 ЖКТ: Важкість — врахую у звіті!' };
+  showToast(labels[status], status === 'bad' ? '#f59e0b' : '#10b981');
+  renderNutrition();
+}
+
+// ======================== PROGRESS TAB ========================
+function renderProgress() {
+  const curW = latestWeight();
+  const startW = state.goals.startWeight;
+  const targetW = state.goals.targetWeight;
+  const delta = curW - startW;
+  const pct = Math.max(0, Math.min(100, Math.round(((curW - startW) / (targetW - startW)) * 100)));
+
+  document.getElementById('prog-target-lbl').textContent = targetW.toFixed(1);
+  document.getElementById('mass-goal-end').textContent = targetW.toFixed(1) + ' кг';
+  document.getElementById('prog-current-w').textContent = curW.toFixed(1) + ' кг';
+  document.getElementById('prog-delta-lbl').textContent = `${delta >= 0 ? '+' : ''}${delta.toFixed(1)} кг від старту`;
+  document.getElementById('mass-progress-fill').style.width = pct + '%';
+  document.getElementById('mass-pct-lbl').textContent = `${pct}% цілі`;
+  const wInput = document.getElementById('in-weight');
+  if (!wInput.value) wInput.value = curW.toFixed(1);
+
+  renderWeightChart();
+  renderHeatmap();
+
+  document.getElementById('pr-list').innerHTML = state.prs.map((pr, idx) => `
+    <div class="meal-item">
+      <div style="flex:1">
+        <div class="meal-name">${pr.name}</div>
+        <div class="meal-macros">Рекорд: <b style="color:#fbbf24">${pr.val}</b></div>
+      </div>
+      <button class="btn btn-xs btn-secondary" onclick="editPR(${idx})">✏️ Оновити</button>
+    </div>
+  `).join('');
+
+  document.getElementById('hist-total-cnt').textContent = `${state.history.length} тренувань`;
+  const hEl = document.getElementById('workout-history-list');
+  if (!state.history.length) {
+    hEl.innerHTML = `<div class="muted">Тут з'явиться історія після першого завершеного тренування!</div>`;
+  } else {
+    hEl.innerHTML = state.history.slice(0, 15).map(h => `
+      <div class="history-item">
+        <div class="flex-between">
+          <b>День ${h.day} • ${h.date}</b>
+          <span class="tag green">RPE ${h.rpe}/10</span>
+        </div>
+        <div class="muted mt-8">Підходів: ${h.setsDone}${h.totalVolume ? ` • Тоннаж: ${h.totalVolume} кг` : ''}${h.wodScore ? ` • WOD: ${h.wodScore}` : ''}</div>
+        ${h.note ? `<div style="margin-top:5px;color:#cbd5e1">💬 ${h.note}</div>` : ''}
+      </div>
+    `).join('');
+  }
+}
+
+function renderHeatmap() {
+  const cells = [];
+  const now = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now); d.setDate(now.getDate() - i);
+    const key = fmtDate(d);
+    const wk = state.history.find(h => h.date === key);
+    const rest = state.restDaysDone.includes(key);
+    const nutr = state.nutrition[key];
+    const kcalOk = nutr && sumDay(nutr).kcal >= state.goals.kcal - 250;
+    const cls = ['hm-cell', wk ? 'wk' : (rest ? 'rest' : ''), i === 0 ? 'today' : ''].join(' ');
+    const lbl = wk ? wk.day : (rest ? '✓' : d.getDate());
+    cells.push(`<div class="${cls}" title="${key}"><span>${lbl}</span>${kcalOk ? '<span class="hm-dot"></span>' : ''}</div>`);
+  }
+  document.getElementById('activity-heatmap').innerHTML = cells.join('');
+}
+
+function renderWeightChart() {
+  const box = document.getElementById('weight-chart');
+  const data = state.weights.slice(-14);
+  const target = state.goals.targetWeight;
+  const vals = data.map(d => Number(d.weight));
+  const minW = Math.min(...vals, state.goals.startWeight - 0.5) - 0.5;
+  const maxW = Math.max(...vals, target + 0.5) + 0.5;
+
+  const W = 330, H = 170, padL = 34, padR = 16, padT = 18, padB = 26;
+  const xOf = i => data.length === 1 ? padL + (W - padL - padR) / 2 : padL + (i / (data.length - 1)) * (W - padL - padR);
+  const yOf = v => padT + ((maxW - v) / (maxW - minW)) * (H - padT - padB);
+
+  const targetY = yOf(target);
+  const ptsArr = data.map((d, i) => [xOf(i), yOf(d.weight)]);
+  const points = ptsArr.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaPoints = data.length > 1
+    ? `${ptsArr[0][0].toFixed(1)},${H - padB} ${points} ${ptsArr[ptsArr.length-1][0].toFixed(1)},${H - padB}`
+    : '';
+
+  const dots = data.map((d, i) => {
+    const cx = ptsArr[i][0].toFixed(1), cy = ptsArr[i][1].toFixed(1);
+    return `
+      <circle cx="${cx}" cy="${cy}" r="5" fill="#ff5722" stroke="#07090e" stroke-width="2" />
+      <text x="${cx}" y="${Number(cy) - 9}" fill="#f4f7fc" font-size="9.5" font-weight="800" text-anchor="middle">${Number(d.weight).toFixed(1)}</text>
+      ${(i === 0 || i === data.length - 1 || data.length <= 6) ? `<text x="${cx}" y="${H - 7}" fill="#7f8ea6" font-size="8.5" text-anchor="middle">${d.date.slice(5)}</text>` : ''}
+    `;
+  }).join('');
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">
+      <defs>
+        <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ff5722" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#ff5722" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <line x1="${padL}" y1="${targetY.toFixed(1)}" x2="${W - padR}" y2="${targetY.toFixed(1)}" stroke="#10b981" stroke-dasharray="4 4" stroke-width="1.5" />
+      <text x="${padL + 3}" y="${targetY - 5}" fill="#34d399" font-size="9" font-weight="800">Ціль ${target} кг</text>
+      <text x="4" y="${padT + 4}" fill="#7f8ea6" font-size="9">${maxW.toFixed(0)}</text>
+      <text x="4" y="${H - padB}" fill="#7f8ea6" font-size="9">${minW.toFixed(0)}</text>
+      ${areaPoints ? `<polygon points="${areaPoints}" fill="url(#areaGrad)" />` : ''}
+      ${data.length > 1 ? `<polyline fill="none" stroke="#ff5722" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" points="${points}" />` : ''}
+      ${dots}
+    </svg>
+  `;
+}
+
+function stepWeight(delta) {
+  const inp = document.getElementById('in-weight');
+  const cur = Number(inp.value) || latestWeight();
+  inp.value = (Math.round((cur + delta) * 10) / 10).toFixed(1);
+}
+
+function saveWeightLog() {
+  const w = Number(document.getElementById('in-weight').value);
+  if (!w || w < 40 || w > 150) { showToast('Введи коректну вагу в кг!', '#ef4444'); return; }
+  const entry = { date: todayStr(), weight: w };
+  const existing = state.weights.findIndex(x => x.date === entry.date);
+  if (existing >= 0) state.weights[existing] = entry; else state.weights.push(entry);
+  beep(880, 0.14); addXP(20, `⚖️ Вагу ${w.toFixed(1)} кг збережено! +20 XP`);
+  renderProgress();
+}
+
+function editPR(idx) {
+  const pr = state.prs[idx];
+  const val = prompt(`Новий рекорд для:\n${pr.name}`, pr.val);
+  if (val !== null && val.trim() !== '') {
+    state.prs[idx].val = val.trim();
+    state.prUpdates = (state.prUpdates || 0) + 1;
+    beep(1020, 0.2); addXP(30, '🏅 Новий особистий рекорд! +30 XP');
+    renderProgress();
+  }
+}
+
+// ======================== PROFILE & COACH REPORT ========================
+function renderProfile() {
+  const r = getRankInfo(state.xp);
+  document.getElementById('prof-rank-title').textContent = `Рівень ${r.level} • ${r.title}`;
+  document.getElementById('prof-xp-total').textContent = `${state.xp} XP`;
+
+  const wks = state.history.length;
+  const strength = Math.min(100, 25 + wks * 6 + state.prUpdates * 5);
+  const explos = Math.min(100, 22 + state.history.filter(h => h.wodScore).length * 8 + wks * 3);
+  const massPct = Math.max(0, Math.min(100, Math.round(((latestWeight() - state.goals.startWeight) / (state.goals.targetWeight - state.goals.startWeight)) * 100)));
+  const massStat = Math.min(100, 12 + Math.round(massPct * 0.88));
+  const discipline = Math.min(100, 18 + state.streak * 7);
+  const nutriDays = Object.values(state.nutrition).filter(n => sumDay(n).kcal >= state.goals.kcal - 250).length;
+  const fuel = Math.min(100, 15 + nutriDays * 9);
+
+  const stats = [
+    { name: '💪 Сила (База & Гантелі)', val: strength, color: '#ff5722' },
+    { name: '⚡ Вибух і Кондиція (Гиря & WOD)', val: explos, color: '#f59e0b' },
+    { name: '📈 Прогрес маси (68 → 73 кг)', val: massStat, color: '#10b981' },
+    { name: '🥩 Щадне харчування (2600 ккал)', val: fuel, color: '#38bdf8' },
+    { name: '🔥 Дисципліна (Режим)', val: discipline, color: '#a78bfa' }
+  ];
+
+  document.getElementById('rpg-stats').innerHTML = stats.map(st => `
+    <div class="stat-row">
+      <div class="stat-head"><span>${st.name}</span><span style="color:${st.color}">${st.val}/100</span></div>
+      <div class="stat-bar"><div class="stat-fill" style="width:${st.val}%;background:${st.color}"></div></div>
+    </div>
+  `).join('');
+
+  let unlockedCnt = 0;
+  document.getElementById('badges-grid').innerHTML = BADGES.map(b => {
+    const ok = b.check(state); if (ok) unlockedCnt++;
+    return `
+      <div class="badge-card ${ok ? 'unlocked' : ''}">
+        <div class="badge-ico">${b.ico}</div>
+        <div><div class="badge-title">${b.title}</div><div class="badge-desc">${b.desc}</div></div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('badges-count').textContent = `${unlockedCnt} / ${BADGES.length}`;
+
+  document.getElementById('set-kcal').value = state.goals.kcal;
+  document.getElementById('set-prot').value = state.goals.p;
+  document.getElementById('set-goal-w').value = state.goals.targetWeight;
+  document.getElementById('set-next-day').value = state.nextDay;
+}
+
+function generateCoachReport() {
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 7);
+  const cutoffStr = fmtDate(cutoff);
+
+  const recentWks = state.history.filter(h => h.date >= cutoffStr);
+  const recentNutrKeys = Object.keys(state.nutrition).filter(d => d >= cutoffStr);
+  let avgKcal = 0, avgP = 0;
+  const giSummary = { ok: 0, mid: 0, bad: 0 };
+
+  if (recentNutrKeys.length) {
+    recentNutrKeys.forEach(k => {
+      const n = state.nutrition[k];
+      const s = sumDay(n);
+      avgKcal += s.kcal; avgP += s.p;
+      if (n.gi && giSummary[n.gi] !== undefined) giSummary[n.gi]++;
+    });
+    avgKcal = Math.round(avgKcal / recentNutrKeys.length);
+    avgP = Math.round(avgP / recentNutrKeys.length);
+  }
+
+  const curW = latestWeight();
+  const delta = (curW - state.goals.startWeight).toFixed(1);
+  const r = getRankInfo(state.xp);
+
+  let txt = `📊 ЗВІТ АТЛЕТА ДЛЯ ТРЕНЕРА (${todayStr()})\n`;
+  txt += `Ранг: Рівень ${r.level} (${r.title}) | XP: ${state.xp} | Серія: ${state.streak} дн.\n`;
+  txt += `⚖️ Вага: ${curW.toFixed(1)} кг (${Number(delta) >= 0 ? '+' : ''}${delta} кг від 68.0 → ціль ${state.goals.targetWeight} кг)\n`;
+  txt += `🥩 Харчування (${recentNutrKeys.length} дн.): середнє ${avgKcal} ккал / ${avgP} г білка (ціль ${state.goals.kcal} / ${state.goals.p} г)\n`;
+  txt += `🩺 Стан ЖКТ за тиждень: Легко ${giSummary.ok} | Норм ${giSummary.mid} | Важкість ${giSummary.bad}\n\n`;
+
+  txt += `🏋️ ТРЕНУВАННЯ ЗА ОСТАННІ 7 ДНІВ (${recentWks.length}):\n`;
+  if (!recentWks.length) {
+    txt += `• Поки не зафіксовано завершених тренувань.\n`;
+  } else {
+    recentWks.forEach(w => {
+      txt += `• ${w.date} — День ${w.day} | Підходів: ${w.setsDone} | RPE: ${w.rpe}/10${w.wodScore ? ` | WOD: ${w.wodScore}` : ''}\n`;
+      if (w.exSummary && w.exSummary.length) txt += `  Вправи: ${w.exSummary.slice(0, 4).join('; ')}\n`;
+      if (w.note) txt += `  Нотатка: ${w.note}\n`;
+    });
+  }
+  txt += `\nНаступне за циклом: День ${state.nextDay}. Чекаю розбір і корекцію, тренере!`;
+  return txt;
+}
+
+function copyCoachReport() {
+  const txt = generateCoachReport();
+  const box = document.getElementById('coach-report-box');
+  box.value = txt; box.classList.add('show');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast('📋 Звіт скопійовано! Встав його в чат тренеру'))
+      .catch(() => { box.select(); showToast('Текст відкрито нижче — скопіюй', '#f59e0b'); });
+  } else {
+    box.select(); showToast('Текст відкрито нижче — скопіюй', '#f59e0b');
+  }
+}
+
+function saveSettings() {
+  state.goals.kcal = Number(document.getElementById('set-kcal').value) || 2600;
+  state.goals.p = Number(document.getElementById('set-prot').value) || 135;
+  state.goals.targetWeight = Number(document.getElementById('set-goal-w').value) || 73;
+  state.nextDay = document.getElementById('set-next-day').value;
+  saveState(); renderHeader(); showToast('⚙️ Налаштування збережено!');
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `atlet73-backup-${todayStr()}.json`; a.click();
+  showToast('⬇️ Резервну копію збережено!');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = Object.assign(defaultState(), JSON.parse(reader.result));
+      saveState(); renderHeader(); renderProfile(); showToast('⬆️ Дані відновлено!');
+    } catch { showToast('Помилка формату файлу!', '#ef4444'); }
+  };
+  reader.readAsText(file);
+}
+
+// ======================== INIT ========================
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+renderHeader();
+renderWorkout();
+</script>
+</body>
+</html>
