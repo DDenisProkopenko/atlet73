@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atlet73-v4';
+const CACHE_NAME = 'atlet73-pro-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
