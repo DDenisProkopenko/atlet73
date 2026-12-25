@@ -71,7 +71,7 @@ let pass = 0, fail = 0;
 const check = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓', name); } else { fail++; console.log('  ✗', name, extra); } };
 const section = t => console.log('\n' + t);
 // чистий старт з новим станом
-const fresh = `window.confirm = () => true; localStorage.clear(); state = defaultState(); state.seenVersion = APP_VERSION; state.lastOpenDate = todayStr(); saveState(); closeGuide(); switchTab('workout');`;
+const fresh = `window.confirm = () => true; localStorage.clear(); state = defaultState(); state.seenVersion = APP_VERSION; state.lastOpenDate = todayStr(); state.blockStart = shiftDateStr(todayStr(), -8); saveState(); closeGuide(); switchTab('workout');`;
 const tickAll = day => `{ const s = ensureSession('${day}'); WORKOUTS['${day}'].exercises.forEach(ex => s.ex[ex.id].forEach((st, i) => { if (!st.done) toggleSetDone(ex.id, i); })); }`;
 const setRpe = v => `{ const el = document.getElementById('wk-rpe'); el.value = ${v}; onRpeInput(el); }`;
 
@@ -104,7 +104,7 @@ try {
     blockStart: state.blockStart, cycles: state.cyclesDone, sleepY: state.sleepLog['${Y}'] }`);
   check('season winter → home', s.season === 'home');
   check('хибні прапорці прогресії скинуто', s.flags === 0);
-  check('schema = 9, XP збережено', s.schema === 9 && s.xp === 420);
+  check('schema = 10, XP збережено', s.schema === 10 && s.xp === 420);
   check('старі чек-листи відновлення прибрано', !s.rest.includes('REST_2025-01-01'));
   check('PR відновлено, гід відкрито', s.prs === 5 && s.guide);
   check('blockStart = дата першого тренування', s.blockStart === await js(`return shiftDateStr('${Y}', -10)`), s.blockStart);
@@ -335,7 +335,7 @@ try {
   check('вибухова: «Відпочинок −15 с» не скидає повтори', s.step === 'rest' && s.r === 20, JSON.stringify(s));
   s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, intensity: { 'la3_home_v2': 2, 'ua2_home_v0': 1 } }), 7);
     return { swing: m.intensity['la3_home_v2'], floor: m.intensity['ua2_home_v0'], schema: m.schema }`);
-  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 9, JSON.stringify(s));
+  check('міграція скидає старі рівні лише для не-силових вправ', s.swing === undefined && s.floor === 1 && s.schema === 10, JSON.stringify(s));
 
   section('17. Техніка виконання');
   s = await js(`const all = []; Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => [...(ex.variants || []), ...(ex.streetVariants || [])].forEach(v => all.push(v))));
@@ -351,7 +351,7 @@ try {
     card.querySelector('.tip-toggle').click(); const a = tip.querySelector('.howto-video');
     return { before, after: getComputedStyle(tip).display, btn: card.querySelector('.tip-toggle').textContent, steps: tip.querySelectorAll('.howto li').length,
       breath: tip.textContent.includes('Дихання'), href: a && a.href, target: a && a.target }`);
-  check('кнопка 📖 відкриває техніку з кроками й диханням', s.btn === '📖' && s.before === 'none' && s.after === 'block' && s.steps >= 2 && s.breath, JSON.stringify(s));
+  check('кнопка 📖 відкриває техніку з кроками й диханням', s.btn.includes('📖') && s.before === 'none' && s.after === 'block' && s.steps >= 2 && s.breath, JSON.stringify(s));
   check('відео — пошук YouTube у новій вкладці', (s.href || '').startsWith('https://www.youtube.com/results?search_query=') && s.target === '_blank', s.href);
   s = await js(`const v = { name: 'Однорукі махи гирею (One-Arm KB Swing)' }; const d = document.createElement('div'); d.innerHTML = howtoHtml(v); return d.textContent`);
   check('для махів — «вибухове» дихання', s.includes('різкий видих'), s.slice(0, 80));
@@ -360,10 +360,10 @@ try {
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`const cards = document.querySelectorAll('.ex-card');
     const band = cards[0], dual = cards[4];
-    return { bandCoach: band.querySelector('.coach-box')?.textContent || '', bandCell: band.querySelector('.no-weight')?.textContent, bandInputs: band.querySelectorAll('.set-row .input-wrap').length,
-      first: band.querySelector('.coach-box')?.textContent.includes('Перший раз'), dualCoach: dual.querySelector('.coach-box')?.textContent || '', dualInputs: dual.querySelectorAll('.set-row .input-wrap').length, dualW: dual.querySelector('.w-btn')?.textContent, dualRows: dual.querySelectorAll('.set-row').length }`);
-  check('вправа з петлею: «петля» замість 0 кг і порада, як підібрати натяг', (s.bandCell || '').includes('петля') && s.bandInputs === 4 && s.bandCoach.includes('натяг') && s.first, JSON.stringify(s));
-  check('гантелі 2×: «по N кг у кожній руці»', /По [\d,]+ кг у кожній руці/.test(s.dualCoach) && s.dualInputs === s.dualRows && s.dualW === '2×5кг', s.dualCoach);
+    return { bandCoach: band.querySelector('.coach-box')?.textContent || '', bandCell: band.querySelector('.no-weight')?.textContent, bandInputs: band.querySelectorAll('.set-row .rep-step input').length, bandTip: band.querySelector('.ex-tip').textContent, dualTarget: dual.querySelector('.ex-target').textContent,
+      first: band.querySelector('.coach-box')?.textContent.includes('Сьогодні: по 12'), dualCoach: dual.querySelector('.coach-box')?.textContent || '', dualInputs: dual.querySelectorAll('.set-row .rep-step input').length, dualW: dual.querySelector('.w-btn')?.textContent, dualRows: dual.querySelectorAll('.set-row').length }`);
+  check('вправа з петлею: «петля» замість 0 кг і порада, як підібрати натяг', (s.bandCell || '').includes('петля') && s.bandInputs === 4 && s.bandTip.includes('натяг') && s.bandCoach.includes('Шлях') && s.first, JSON.stringify(s));
+  check('гантелі 2×: «по N кг у кожній руці»', s.dualTarget.includes('2×5 кг') && s.dualInputs === s.dualRows && s.dualW === '2×5кг', s.dualCoach);
   s = await js(`const ex = WORKOUTS.UA.exercises[0]; const v = getActiveVariant(ex); const k = varKey(ex, v);
     state.lastSets[k] = [{ w: 0, r: 13 }, { w: 0, r: 15 }, { w: 0, r: 12 }, { w: 0, r: 11 }]; delete state.activeSession.UA; renderWorkout();
     return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
@@ -380,17 +380,17 @@ try {
   s = await js(`state.sleepLog[todayStr()] = 4; const ex = WORKOUTS.UA.exercises[0]; const k = varKey(ex, getActiveVariant(ex));
     state.lastSets[k] = [12, 12, 12, 12].map(r => ({ w: 0, r })); delete state.activeSession.UA; renderWorkout();
     return { reps: state.activeSession.UA.ex[ex.id].map(x => x.r).join(','), txt: document.querySelectorAll('.ex-card')[0].querySelector('.coach-box').textContent }`);
-  check('поганий сон → повтори як минулого разу, «Полегшений день»', s.reps === '12,12,12' && s.txt.includes('Полегшений'), JSON.stringify(s));
+  check('поганий сон → повтори як минулого разу, «Легкий день», 3 підходи', s.reps === '12,12,12' && s.txt.includes('Легкий день: 12 · 12 · 12 —'), JSON.stringify(s));
 
   section('19. Вага по наростаючій + динаміка');
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`const f = (d, i, vi) => WORKOUTS[d].exercises[i].variants[vi];
     const sp = v => weightPlan(v).start;
     return { row: sp(f('UA', 2, 2)), lat: sp(f('UA', 4, 0)), kb: sp(f('UA', 3, 0)), bst: sp(f('LA', 1, 0)), zp: sp(Object.values(WORKOUTS).flatMap(w => w.exercises.flatMap(e => e.variants)).find(v => v.name.startsWith('Z-Press'))), single: sp(f('UA', 1, 2)) }`);
-  check('старт: 2×15 → по 12,5 (25), 2×5 як є, гиря 16, гиря+гантель 16+12,5, одна гантель 12,5', s.row === 25 && s.lat === 10 && s.kb === 16 && s.bst === 28.5 && s.zp === 25 && s.single === 12.5, JSON.stringify(s));
+  check('старт: 2×15 → 2×12,5, 2×5 як є, гиря → гантель 12,5, гиря+гантель → 2×12,5, одна гантель 12,5', s.row === 25 && s.lat === 10 && s.kb === 12.5 && s.bst === 25 && s.zp === 25 && s.single === 12.5, JSON.stringify(s));
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; renderWorkout();
-    const ex = WORKOUTS.UA.exercises[2]; return { w: state.activeSession.UA.ex[ex.id].map(x => x.w).join(','), txt: document.querySelectorAll('.ex-card')[2].querySelector('.coach-box').textContent }`);
-  check('перший раз — по 12,5 кг у руці + план нарощування', s.w === '25,25,25,25' && s.txt.includes('По 12,5 кг у кожній руці') && s.txt.includes('нарощуємо'), JSON.stringify(s));
+    const ex = WORKOUTS.UA.exercises[2]; return { w: state.activeSession.UA.ex[ex.id].map(x => x.w).join(','), txt: document.querySelectorAll('.ex-card')[2].querySelector('.coach-box').textContent, target: document.querySelectorAll('.ex-card')[2].querySelector('.ex-target').textContent }`);
+  check('перший раз — по 12,5 кг у руці + план нарощування', s.w === '25,25,25,25' && s.txt.includes('+1,25 кг у руку') && s.target.includes('2×12,5 кг'), JSON.stringify(s));
   s = await js(`const ex = WORKOUTS.UA.exercises[2]; const v = getActiveVariant(ex); const k = varKey(ex, v);
     state.lastSets[k] = [15, 15, 15, 15].map(r => ({ w: 25, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
     const ban = document.querySelectorAll('.ex-card')[2].querySelector('.overload-banner').textContent; applyWeightStep(ex.id);
@@ -405,7 +405,7 @@ try {
       lastSets: { ua3_home_v2: [{ w: 30, r: 12 }, { w: 30, r: 12 }], ua3_home_v0: [{ w: 20, r: 10 }], ua5_home_v0: [{ w: 10, r: 15 }] },
       activeSession: { UA: { ex: { ua3: [{ w: 30, r: 12, done: false }, { w: 30, r: 12, done: true }] } } } }), 8);
     return { row: m.lastSets.ua3_home_v2.map(x => x.w).join(','), manual: m.lastSets.ua3_home_v0[0].w, lat: m.lastSets.ua5_home_v0[0].w, sess: m.activeSession.UA.ex.ua3.map(x => x.w).join(','), schema: m.schema }`);
-  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 9, JSON.stringify(s));
+  check('міграція: старий дефолт 30 → 25, ручні ваги й відмічені підходи не чіпає', s.row === '25,25' && s.manual === 20 && s.lat === 10 && s.sess === '25,30' && s.schema === 10, JSON.stringify(s));
   await js(fresh + `state.season = 'home'; selectDay('UA');`);
   s = await js(`state.variantChoice['home_ua3'] = 2; delete state.activeSession.UA; ensureSession('UA'); ${tickAll('UA')} ${setRpe(8)} finishWorkout();
     const k = varKey(WORKOUTS.UA.exercises[2], getActiveVariant(WORKOUTS.UA.exercises[2])); switchTab('progress');
@@ -428,6 +428,30 @@ try {
     window.fetch = async () => new Response("const APP_VERSION = '9999.01.01-z';"); const diff = await checkForUpdate(true); const again = await checkForUpdate(true);
     window.fetch = of; return { same, diff, again, reloaded }`);
   check('нова версія на сайті → перезавантаження (один раз, без циклу)', !s.same && s.diff && !s.again && s.reloaded === 1, JSON.stringify(s));
+
+  section('21. Новий екран: гирі з 12,5, перший тиждень, «Як пройшло?»');
+  s = await js(`const m = migrateState(Object.assign(defaultState(), { history: [], nutrition: {}, season: 'home', lastSets: { ua4_home_v0: [{ w: 16, r: 8 }], la2_home_v0: [{ w: 28.5, r: 10 }] } }), 9);
+    return { kb: m.lastSets.ua4_home_v0[0].w, bst: m.lastSets.la2_home_v0[0].w }`);
+  check('міграція: гиря 16 → гантель 12,5; B-stance 28,5 → 2×12,5', s.kb === 12.5 && s.bst === 25, JSON.stringify(s));
+  await js(fresh + `state.season = 'home'; selectDay('UA');`);
+  s = await js(`const c = document.querySelectorAll('.ex-card')[3]; const ex = WORKOUTS.UA.exercises[3]; const v = getActiveVariant(ex);
+    return { target: c.querySelector('.ex-target').textContent, w: c.querySelector('.w-btn').textContent, plan: weightPlan(v) }`);
+  check('жим гирі: «гантель 12,5 кг» замість гирі 16', s.target.includes('гантель 12,5 кг') && s.w === '12,5кг' && s.plan.cap === 16, JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[3]; const v = getActiveVariant(ex); const k = varKey(ex, v);
+    state.lastSets[k] = [10, 10, 10, 10].map(r => ({ w: 15, r })); state.overloadFlags[k] = true; delete state.activeSession.UA; renderWorkout();
+    const ban = document.querySelectorAll('.ex-card')[3].querySelector('.overload-banner').textContent; applyWeightStep(ex.id); return { ban, w: state.lastSets[k][0].w }`);
+  check('після 15 кг — «Переходь на гирю 16 кг»', s.ban.includes('Переходь на гирю 16 кг') && s.w === 16, JSON.stringify(s));
+  s = await js(`state.blockStart = todayStr(); delete state.activeSession.UA; renderWorkout(); const ex = WORKOUTS.UA.exercises[0];
+    return { n: state.activeSession.UA.ex[ex.id].length, sets: ex.sets, sub: document.getElementById('wk-sub').textContent }`);
+  check('перший тиждень етапу — на 1 підхід менше', s.n === s.sets - 1 && s.sub.includes('на 1 підхід менше'), JSON.stringify(s));
+  s = await js(`const ex = WORKOUTS.UA.exercises[0]; const r0 = state.activeSession.UA.ex[ex.id][0].r; stepReps(ex.id, 0, 1); const r1 = state.activeSession.UA.ex[ex.id][0].r; stepReps(ex.id, 0, -2);
+    return { r0, r1, r2: state.activeSession.UA.ex[ex.id][0].r }`);
+  check('кнопки − / + змінюють повтори', s.r1 === s.r0 + 1 && s.r2 === s.r0 - 1, JSON.stringify(s));
+  s = await js(`document.querySelector('#rpe-pick button[data-rpe="8"]').click();
+    return { v: document.getElementById('wk-rpe').value, active: document.querySelector('#rpe-pick button.active')?.dataset.rpe, touched: rpeTouched }`);
+  check('«Як пройшло?» → кнопка «Нормально» ставить RPE 8', s.v === '8' && s.active === '8' && s.touched, JSON.stringify(s));
+  s = await js(`const p = document.getElementById('day-picker'); const before = p.classList.contains('open'); toggleDayPicker(); return { before, after: p.classList.contains('open'), title: document.getElementById('wk-title').textContent }`);
+  check('вибір дня/місця схований під кнопкою; заголовок — просто «Верх A»', !s.before && s.after && s.title === 'Верх A', JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }

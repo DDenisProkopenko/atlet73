@@ -420,6 +420,57 @@
     .mt-8 { margin-top: 8px; }
     .mt-12 { margin-top: 12px; }
     .muted { color: var(--muted); font-size: 12px; }
+    /* ===== Редизайн екрана тренування ===== */
+    .today-kicker { font-size: 10.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--accent-2); margin-bottom: 4px; }
+    .today-title { font-size: 26px; font-weight: 900; line-height: 1.1; margin: 0; }
+    .link-btn { background: none; border: 0; color: var(--sky); font-weight: 700; font-size: 12px; padding: 8px 0 0; cursor: pointer; font-family: inherit; }
+    .day-picker { display: none; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); }
+    .day-picker.open { display: block; }
+    .picker-label { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin: 10px 0 6px; }
+    .day-picker .loc-strip, .day-picker .block-strip, .day-picker .day-selector { margin: 0; }
+    #cycle-card { margin-top: 11px; }
+    .rules-card summary { font-weight: 800; font-size: 14px; cursor: pointer; list-style: none; }
+    .rules-card summary::-webkit-details-marker { display: none; }
+    .rules-card summary::after { content: '›'; float: right; transition: transform .2s; color: var(--muted); }
+    .rules-card[open] summary::after { transform: rotate(90deg); }
+    .rule { display: flex; gap: 10px; margin-top: 11px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
+    .rule b { color: var(--text); }
+    .rule-ico { width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .ex-head { display: flex; align-items: flex-start; gap: 9px; }
+    .ex-head .ex-num { width: 28px; height: 28px; border-radius: 9px; font-size: 13px; margin: 0; }
+    .ex-title { flex: 1; min-width: 0; }
+    .ex-head .ex-name { font-size: 16px; font-weight: 900; line-height: 1.25; display: block; }
+    .ex-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+    .ex-head .tip-toggle { flex-shrink: 0; }
+    .ex-target { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--text); }
+    .ex-target .dot { color: var(--muted); }
+    .ex-done-n { margin-left: auto; font-size: 11.5px; font-weight: 800; color: var(--green-2); }
+    .coach-box { gap: 7px; }
+    .coach-warn { color: #fde68a; }
+    .path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 11.5px; }
+    .path i { font-style: normal; color: var(--muted); }
+    .path-lbl { color: var(--muted); font-weight: 700; margin-right: 2px; }
+    .path-line { font-size: 11.5px; color: var(--text-2); }
+    .pchip { min-width: 24px; text-align: center; padding: 3px 6px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .pchip.past { opacity: .45; }
+    .pchip.now { background: var(--sky); border-color: var(--sky); color: #04131f; }
+    .pchip.goal { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.45); color: #fde68a; }
+    .set-row { grid-template-columns: 30px 1fr 1.15fr 46px; }
+    .rep-step { display: flex; align-items: center; background: rgba(7, 9, 14, 0.8); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
+    .rep-step input { width: 100%; min-width: 0; background: none; border: 0; color: var(--text); text-align: center; font-size: 15px; font-weight: 900; font-family: inherit; padding: 8px 0; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+    .rep-step input::-webkit-outer-spin-button, .rep-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .rep-step input:focus { outline: none; }
+    .rs-btn { width: 32px; flex-shrink: 0; align-self: stretch; background: rgba(255,255,255,0.04); border: 0; color: var(--text-2); font-size: 18px; font-weight: 800; cursor: pointer; font-family: inherit; }
+    .rs-btn:active { background: rgba(255,255,255,0.12); }
+    .set-row.done .rep-step { border-color: rgba(16,185,129,0.35); }
+    .ex-foot { display: flex; gap: 6px; justify-content: space-between; margin-top: 9px; flex-wrap: wrap; }
+    .rpe-pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .rpe-pick button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 2px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 800; font-size: 12px; cursor: pointer; font-family: inherit; }
+    .rpe-pick button span { font-size: 22px; }
+    .rpe-pick button small { font-size: 9.5px; color: var(--muted); font-weight: 600; text-align: center; }
+    .rpe-pick button.active { border-color: var(--accent); background: var(--accent-soft); }
+    .note-details { margin-top: 10px; }
+    .note-details summary { font-size: 12.5px; font-weight: 700; color: var(--sky); cursor: pointer; }
   </style>
 </head>
 <body>
@@ -480,13 +531,10 @@
         <div>
           <div style="font-weight:800;font-size:13.5px">Що нового в цій версії</div>
           <div class="card-sub">
-            • <b>Вагу ставить тренер:</b> у полі «Вага» вже стоїть, з чим працювати (для двох гантелей — «2×12,5»). Нічого вписувати не треба; змінити — натисни на вагу.<br>
-            • <b>🎯 Тренер у кожній вправі:</b> блакитний блок каже, скільки повторів робити сьогодні (минулий раз +1), яку вагу брати (по скільки кг у руці) або як підібрати петлю. Повтори вже вписані — зробив інакше, виправ число.<br>
-            • <b>🏋️ Вага з 12,5 кг:</b> гантелі стартують з 12,5 кг у руці (де за планом легше — як є). Закрив усі підходи по верху — тренер запропонує +1,25 кг у кожну руку, і так до 15 кг.<br>
-            • <b>📈 Динаміка вправ</b> на вкладці «Прогрес»: вага × повтори по кожній вправі за останні тренування.<br>
-            • <b>📖 Техніка до кожної вправи:</b> натисни 📖 біля вправи — старт, кроки, дихання, типові помилки й кнопка «🎬 Відео техніки».<br>
-            • <b>Ускладнення за типом вправи:</b> турнік і бруси — повільний негатив і «лучник» замість петлі; махи й ривки гирею — менше відпочинку, одна рука, EMOM; вправи на час — +10 с.<br>
-            • «Сьогодні: …» за циклом, калорії сходинками, тиждень блоку, розвантаження, правило сну.
+            • <b>Новий екран тренування:</b> зверху — що сьогодні, у кожній вправі — одна ціль і «шлях»: 12 › 13 › 14 › 15 › +1,25 кг. Повтори — кнопками − / +.<br>
+            • <b>Вага з 12,5 кг:</b> гантелі й навіть гирьові вправи стартують з 12,5 кг (гантель замість гирі), далі 13,75 → 15 → гиря 16. Коли додавати — підкаже тренер.<br>
+            • <b>Підходи:</b> перший тиждень етапу — на 1 менше, далі повністю. Усі правила — у блоці «📈 Як ростимуть вага, повтори й підходи».<br>
+            • Наприкінці — просто «Як пройшло?»: 😌 🙂 😤 🥵.
           </div>
         </div>
       </div>
@@ -549,44 +597,59 @@
       <!-- PLAN BANNERS: незавершене тренування, кінець блоку, deload -->
       <div id="plan-banners"></div>
 
-      <!-- QUICK LOCATION SWITCHER (OUTDOOR BARS VS HOME) -->
-      <div class="loc-strip" id="loc-strip"></div>
-
-      <!-- MESOCYCLE BLOCK SWITCHER -->
-      <div class="block-strip" id="block-strip"></div>
-
-      <!-- DAY SELECTOR -->
-      <!-- ЯКИЙ ДЕНЬ СЬОГОДНІ: підказка по циклу -->
-      <div class="card" id="cycle-card" style="padding:11px 13px"></div>
-
-      <div class="day-selector" id="day-selector"></div>
-
-      <div class="card card-hero">
-        <div class="card-header" style="margin-bottom:0">
+      <!-- СЬОГОДНІ -->
+      <div class="card card-hero today-hero">
+        <div class="today-kicker" id="today-kicker"></div>
+        <div class="card-header" style="margin-bottom:0;align-items:flex-start">
           <div>
-            <h2 class="card-title" id="wk-title">Верх A — Силова вертикаль + Жим</h2>
-            <div class="card-sub" id="wk-sub">Частота 2×/8 дн • Без WOD (бережемо ЦНС)</div>
+            <h2 class="today-title" id="wk-title">Верх A</h2>
+            <div class="card-sub" id="wk-sub"></div>
           </div>
-          <span class="tag accent" id="wk-progress-tag">0/0 підх.</span>
+          <span class="tag accent" id="wk-progress-tag">0/0</span>
         </div>
-        <div id="block-focus-cue" style="font-size:11.5px;color:#ddd6fe;margin-top:8px;padding:6px 9px;border-radius:9px;background:rgba(167,139,250,0.12);border:1px solid rgba(167,139,250,0.25)"></div>
-        <div class="mini-bar" style="height:5px;margin-top:10px"><div class="mini-fill" id="wk-progress-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div>
+        <div class="mini-bar" style="height:6px;margin-top:11px"><div class="mini-fill" id="wk-progress-bar" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--green))"></div></div>
+        <div id="cycle-card"></div>
+        <button class="link-btn" onclick="toggleDayPicker()">⚙️ Інший день, місце чи етап</button>
+        <div class="day-picker" id="day-picker">
+          <div class="picker-label">Де тренуєшся</div>
+          <div class="loc-strip" id="loc-strip"></div>
+          <div class="picker-label">День</div>
+          <div class="day-selector" id="day-selector"></div>
+          <div class="picker-label">Етап програми (вправи міняються раз на 3 тижні)</div>
+          <div class="block-strip" id="block-strip"></div>
+          <div class="picker-label">Таймер вручну</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-xs btn-secondary" onclick="startRestTimer(15, 'MYO-REPS ПАУЗА')">15 с</button>
+            <button class="btn btn-xs btn-secondary" onclick="startRestTimer(60)">1 хв</button>
+            <button class="btn btn-xs btn-secondary" onclick="startRestTimer(90)">1,5 хв</button>
+            <button class="btn btn-xs btn-secondary" onclick="startRestTimer(120)">2 хв</button>
+          </div>
+        </div>
       </div>
+
+      <!-- ЯК РОСТЕ НАВАНТАЖЕННЯ -->
+      <details class="card rules-card" id="rules-card">
+        <summary>📈 Як ростимуть вага, повтори й підходи</summary>
+        <div class="rule"><div class="rule-ico">🔁</div><div><b>Повтори — щоразу +1.</b> У кожній вправі є діапазон, напр. 12–15. Починаєш з 12, наступного разу 13, потім 14, 15.</div></div>
+        <div class="rule"><div class="rule-ico">🏋️</div><div><b>Вага — коли дійшов до верху.</b> Зробив 15 у всіх підходах → <b>+1,25 кг</b> у кожну руку, і повтори знову з 12. Старт <b>12,5 кг</b> → 13,75 → 15 (гиря 16 — після 15).</div></div>
+        <div class="rule"><div class="rule-ico">➕</div><div><b>Підходи.</b> Перший тиждень кожного етапу — на 1 підхід менше (втягуємось), далі повністю. Кожен 4-й цикл — легкий тиждень.</div></div>
+        <div class="rule"><div class="rule-ico">✅</div><div><b>Рахувати нічого не треба.</b> У кожній вправі вже стоїть, скільки робити сьогодні. Зробив підхід — тисни ✓. Вийшло менше — зменш число кнопкою −.</div></div>
+      </details>
 
       <!-- REST DAY PANEL -->
       <div id="rest-day-panel" style="display:none">
         <div class="card card-green-hero">
-          <h3 class="card-title">🔋 День відновлення (через день)</h3>
-          <p class="card-sub" style="margin-bottom:11px">При ~6 год сну відновлення між тренуваннями вирішує 50% росту до 73 кг.</p>
+          <h3 class="card-title">🔋 День відновлення</h3>
+          <p class="card-sub" style="margin-bottom:11px">Між тренуваннями — день відпочинку. Саме зараз м'язи ростуть.</p>
           <div id="rest-checklist"></div>
           <button class="btn btn-green mt-8" onclick="completeRestDay()">✅ Зарахувати день відновлення (+40 XP)</button>
         </div>
         <div class="card">
-          <h3 class="card-title">🧠 Протокол тренера (6 год сну + ЖКТ / №5п)</h3>
+          <h3 class="card-title">🧠 Поради на день відпочинку</h3>
           <p class="muted" style="line-height:1.55;margin:6px 0 0">
-            • Калорії <b>не знижуємо</b> — тримаємо 2 550 ккал 5–6 легкими <b>теплими</b> порціями (жири <b>≤ 50 г/день</b>, до 8–10 г за раз) + Sportetra на воді.<br>
+            • Калорії <b>не знижуємо</b> — 5–6 легких <b>теплих</b> порцій (жири <b>≤ 50 г/день</b>, до 8–10 г за раз).<br>
             • Не пали натщесерце вранці і за 30 хв до їжі — бережемо підшлункову й апетит.<br>
-            • 2 хв дихання носом (4с вдих / 6с видих) перед сном знижують нічні пробудження.
+            • 2 хв дихання носом (4 с вдих / 6 с видих) перед сном — краще спиш.
           </p>
         </div>
       </div>
@@ -596,7 +659,7 @@
         <!-- SLEEP CHECK-IN (правило плану: < 5 год → −1 підхід і без WOD) -->
         <div class="card" id="sleep-card" style="padding:10px 13px">
           <div class="flex-between">
-            <span style="font-size:12.5px;font-weight:800">😴 Сон минулої ночі:</span>
+            <span style="font-size:12.5px;font-weight:800">😴 Скільки спав?</span>
             <div style="display:flex;gap:6px;align-items:center">
               <button class="btn btn-xs btn-secondary" style="width:34px" onclick="stepSleep(-0.5)">−</button>
               <b id="sleep-val" style="min-width:74px;text-align:center;font-variant-numeric:tabular-nums">не вказано</b>
@@ -606,19 +669,6 @@
           <div id="sleep-note" class="muted" style="margin-top:6px;line-height:1.4"></div>
         </div>
 
-        <!-- REST & MYO-REPS TIMER BAR -->
-        <div class="card" style="padding:10px 13px">
-          <div class="flex-between" style="flex-wrap:wrap;gap:6px">
-            <span style="font-size:11px;font-weight:800;color:var(--muted)">⏱ ТАЙМЕР:</span>
-            <div style="display:flex;gap:5px;flex-wrap:wrap">
-              <button class="btn btn-xs btn-swap" onclick="startRestTimer(15, 'MYO-REPS ПАУЗА')">15с Myo</button>
-              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(60)">60с</button>
-              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(90)">90с</button>
-              <button class="btn btn-xs btn-secondary" onclick="startRestTimer(120)">2хв</button>
-            </div>
-          </div>
-        </div>
-
         <!-- EXERCISES -->
         <div id="exercises-container"></div>
 
@@ -626,21 +676,27 @@
         <div id="finisher-container"></div>
 
         <!-- FINISH WORKOUT -->
-        <div class="card">
-          <h3 class="card-title">🏁 Зафіксувати тренування</h3>
-          <div class="field mt-8">
-            <label>Складність RPE: <b id="rpe-val" style="color:var(--accent-2)">—</b>/10</label>
-            <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="onRpeInput(this)" />
-            <div class="rpe-hint" id="rpe-hint">Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова</div>
+        <div class="card finish-card">
+          <h3 class="card-title">🏁 Як пройшло тренування?</h3>
+          <div class="rpe-pick" id="rpe-pick">
+            <button onclick="pickRpe(7)" data-rpe="7"><span>😌</span>Легко<small>міг би ще 3+</small></button>
+            <button onclick="pickRpe(8)" data-rpe="8"><span>🙂</span>Нормально<small>ще 2 в запасі</small></button>
+            <button onclick="pickRpe(9)" data-rpe="9"><span>😤</span>Важко<small>ще 1 в запасі</small></button>
+            <button onclick="pickRpe(10)" data-rpe="10"><span>🥵</span>На межі<small>більше ні разу</small></button>
           </div>
-          <div class="field mt-8">
-            <label>Результат WOD / фінішера</label>
-            <input type="text" id="wk-wod-score" placeholder="напр. 6 раундів + 4 або Фінішер 3 кола ок" />
-          </div>
-          <div class="field mt-8">
-            <label>Нотатка для тренера (де вже легко, де супер-памп)</label>
-            <input type="text" id="wk-note" placeholder="напр. Тяга від батареї зайшла бомба, болгарські важкі" />
-          </div>
+          <input type="range" id="wk-rpe" min="6" max="10" step="0.5" value="8.5" oninput="onRpeInput(this)" style="display:none" />
+          <div class="rpe-hint" id="rpe-hint">Обери, як почувався в останніх підходах — від цього залежить, коли додавати вагу.</div><b id="rpe-val" style="display:none">—</b>
+          <details class="note-details">
+            <summary>✍️ Додати нотатку</summary>
+            <div class="field mt-8">
+              <label>Результат фінішера / WOD</label>
+              <input type="text" id="wk-wod-score" placeholder="напр. 6 раундів або 3 кола ок" />
+            </div>
+            <div class="field mt-8">
+              <label>Нотатка (що було легко чи важко)</label>
+              <input type="text" id="wk-note" placeholder="напр. болгарські важкі, тяга зайшла" />
+            </div>
+          </details>
           <button class="btn btn-primary mt-12" onclick="finishWorkout()">🔥 ЗАВЕРШИТИ ТРЕНУВАННЯ (+100 XP)</button>
         </div>
       </div>
@@ -1025,7 +1081,7 @@ const WORKOUTS = {
     finisher: {
       isWod: false,
       title: 'Фінішер борця (без кардіо): Шия + Трапеція + Хват',
-      desc: '3 кола без поспіху (бережемо ЦНС):\n• 15 шрагів (2×15 кг + петля під стопами, 2с пауза вгорі)\n• Ізометрія шиї в 4 сторони по 15 сек (тиск у долоню/рушник)\n• 40 сек утримання гирі 16 кг за дужку на сталевий хват\n• Заминка: 2 хв дихання носом (4с вдих / 6с видих)'
+      desc: '3 кола без поспіху (бережемо ЦНС):\n• 15 шрагів (2×12,5 кг + петля під стопами, 2 с пауза вгорі)\n• Ізометрія шиї в 4 сторони по 15 сек (тиск у долоню/рушник)\n• 40 с утримання гантелі 12,5 кг (або гирі) на хват\n• Заминка: 2 хв дихання носом (4с вдих / 6с видих)'
     }
   },
   LA: {
@@ -1077,7 +1133,7 @@ const WORKOUTS = {
     finisher: {
       isWod: true,
       variants: [
-        { type: 'EMOM', title: 'WOD #1: EMOM 8 хв (Вибух)', desc: 'Непарна хв (1,3,5,7): 16 вибухових махів гирею (або 10 ривків 5+5).\nПарна хв (2,4,6,8): 10 борцівських спролів.\nЗалишок хвилини — відновлення дихання.', minutes: 8 },
+        { type: 'EMOM', title: 'WOD #1: EMOM 8 хв (Вибух)', desc: 'Непарна хв (1,3,5,7): 16 вибухових махів гантеллю 12,5 кг або гирею (або 10 ривків 5+5).\nПарна хв (2,4,6,8): 10 борцівських спролів.\nЗалишок хвилини — відновлення дихання.', minutes: 8 },
         { type: 'TABATA', title: 'WOD #1: Табата 4 хв (Ноги+Дихалка)', desc: '8 інтервалів (20с робота / 10с пауза):\n• Непарні: Присідання з вистрибуванням\n• Парні: Швидкі скелелази (Mountain Climbers)', rounds: 8, work: 20, rest: 10 },
         { type: 'AMRAP', title: 'WOD #1: AMRAP 6 хв (Трастери)', desc: 'Максимум раундів за 6 хв:\n• 6 трастерів з гантелями (2×12 кг)\n• 8 спролів\n• 10 V-складок на прес', minutes: 6 }
       ]
@@ -1186,9 +1242,9 @@ const WORKOUTS = {
     finisher: {
       isWod: true,
       variants: [
-        { type: 'AMRAP', title: 'WOD #2: AMRAP 8 хв (Кросфіт-драйв)', desc: 'Максимум раундів за 8 хв:\n• 8 Взяти-і-штовхнути гирю 16 кг (4+4)\n• 10 глибоких присідань\n• 10 віджимань від підлоги', minutes: 8 },
+        { type: 'AMRAP', title: 'WOD #2: AMRAP 8 хв (Кросфіт-драйв)', desc: 'Максимум раундів за 8 хв:\n• 8 взяти-і-штовхнути гантель 12,5 кг (4+4)\n• 10 глибоких присідань\n• 10 віджимань від підлоги', minutes: 8 },
         { type: 'AMRAP', title: 'WOD #2: Mini-Cindy 8 хв (Турнік!)', desc: 'Класика CrossFit на майданчику (макс. раундів за 8 хв):\n• 5 підтягувань на турніку\n• 10 віджимань (або 6 на брусах)\n• 15 повітряних присідань', minutes: 8 },
-        { type: 'TABATA', title: 'WOD #2: Табата 4 хв (Фініш)', desc: '8 інтервалів (20с робота / 10с відпочинок):\n• Непарні: Махи гирею 16 кг\n• Парні: Берпі / Спроли', rounds: 8, work: 20, rest: 10 }
+        { type: 'TABATA', title: 'WOD #2: Табата 4 хв (Фініш)', desc: '8 інтервалів (20с робота / 10с відпочинок):\n• Непарні: махи гантеллю 12,5 кг (або гирею)\n• Парні: Берпі / Спроли', rounds: 8, work: 20, rest: 10 }
       ]
     }
   }
@@ -1625,6 +1681,7 @@ function howtoHtml(v) {
   </div>`;
 }
 
+const DAY_FOCUS = { UA: 'Спина · груди · плечі', LA: 'Ноги · сідниці · прес', UB: 'Спина · плечі · руки', LB: 'Ноги · гиря · витривалість' };
 const REST_STEPS = [
   { id: 'r1', text: 'Прогулянка 7 000 – 10 000 кроків (компенсація сидячої роботи)' },
   { id: 'r2', text: 'Мобільність спини, плечей і таза (10 хв)' },
@@ -1683,9 +1740,9 @@ const DEFAULT_PRS = [
 
 // ======================== STATE MANAGEMENT ========================
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
-const SCHEMA = 9;
+const SCHEMA = 10;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 1.25; // гантелі: старт, стеля, крок (кг на одну гантель)
-const APP_VERSION = '2026.12.25-g';
+const APP_VERSION = '2026.12.25-h';
 const BLOCK_WEEKS = 3;       // кожен блок — 3 тижні
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
 const LOW_SLEEP_H = 5;       // сон менше 5 год → −1 підхід у кожній вправі, без WOD
@@ -1836,23 +1893,24 @@ function migrateState(m, fromSchema) {
     m.history.forEach(h => { if (h.sleep && h.date && m.sleepLog[h.date] == null) m.sleepLog[h.date] = Number(h.sleep); });
     m.schema = 7;
   }
-  if (m.schema < 9) {
+  if (m.schema < 10) {
     // старт ваги тепер 12,5 кг на гантель: якщо стоїть старий дефолт (не змінений вручну) — знижуємо
     Object.values(WORKOUTS).forEach(w => w.exercises.forEach(ex => {
       [['home', ex.variants], ['street', ex.streetVariants || ex.variants]].forEach(([mode, pool]) => pool.forEach((v, i) => {
         const start = weightPlan(v).start, k = `${ex.id}_${mode}_v${i}`;
         if (!(start < v.defaultWeight)) return;
         const ls = m.lastSets[k];
-        if (Array.isArray(ls) && ls.length && ls.every(x => x.w === v.defaultWeight)) ls.forEach(x => { x.w = start; });
+        const kbm = (v.equip || '').match(/Гиря (\d+)/), old9 = kbm && /Гантел/i.test(v.equip) && v.defaultWeight > +kbm[1] ? +kbm[1] + Math.min(v.defaultWeight - kbm[1], DB_START) : null;
+        if (Array.isArray(ls) && ls.length && ls.every(x => x.w === v.defaultWeight || x.w === old9)) ls.forEach(x => { x.w = start; });
         const pick = m.variantChoice[`${mode}_${ex.id}`] !== undefined ? m.variantChoice[`${mode}_${ex.id}`] : (m.blockId % pool.length);
         if (m.season === mode && pick === i) Object.values(m.activeSession).forEach(sess => {
           const arr = sess && sess.ex && sess.ex[ex.id];
-          if (Array.isArray(arr)) arr.forEach(x => { if (!x.done && x.w === v.defaultWeight) x.w = start; });
+          if (Array.isArray(arr)) arr.forEach(x => { if (!x.done && (x.w === v.defaultWeight || x.w === old9)) x.w = start; });
         });
       }));
     }));
   }
-  m.schema = 9;
+  m.schema = 10;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(m.blockStart || '')) m.blockStart = todayStr();
   if (!(m.cyclesDone >= 0)) m.cyclesDone = 0;
   if (!Array.isArray(m.kcalLog)) m.kcalLog = [];
@@ -2021,8 +2079,10 @@ function weightPlan(v) {
   if (/^2×/.test(eq)) return { impl: 'db2', start: 2 * Math.min(dw / 2, DB_START), cap: 2 * DB_MAX, step: 2 * DB_STEP };
   if (/^\d+(?:[.,]\d+)?\s*кг/.test(eq)) return { impl: 'db1', start: Math.min(dw, DB_START), cap: DB_MAX, step: DB_STEP };
   const kb = eq.match(/Гиря (\d+)/);
-  if (kb && /Гантел/i.test(eq) && dw > +kb[1]) return { impl: 'combo', start: +kb[1] + Math.min(dw - kb[1], DB_START), cap: +kb[1] + DB_MAX, step: DB_STEP };
-  return { impl: 'kb', start: dw, cap: dw, step: 0 };
+  // гиря + гантель в обох руках (напр. 16 + 15) → дві гантелі, як 2×
+  if (kb && /Гантел/i.test(eq) && dw > +kb[1]) return { impl: 'db2', start: 2 * DB_START, cap: 2 * DB_MAX, step: 2 * DB_STEP };
+  // гиря: починаємо з гантелі 12,5 → 13,75 → 15 → гиря
+  return { impl: 'kb', start: Math.min(dw, DB_START), cap: dw, step: dw > DB_START ? DB_STEP : 0 };
 }
 function canAddWeightStep(v, w) { const wp = weightPlan(v); return wp.step > 0 && w < wp.cap; }
 function loadKind(v) {
@@ -2030,38 +2090,90 @@ function loadKind(v) {
   return /петл/i.test(v.equip || '') && !/власна вага \/ петля/i.test(v.equip || '') ? 'band' : 'body';
 }
 function fmtKg(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
-function coachHtml(ex, v) {
-  const p = coachPlan(ex, v), rr = p.rr, lk = loadKind(v), timed = exerciseKind(v) === 'timed';
-  const eq = v.equip || '';
-  let load;
-  if (lk === 'band') load = '🟣 <b>Ваги немає — опір дає петля.</b> Натяг такий, щоб останні 2 повтори давались важко. Легко → більше натягу (далі від батареї або петля вдвоє), не виходить → менше.';
-  else if (lk === 'body') load = '🧍 <b>Власна вага</b> — у поле нічого вписувати не треба.';
-  else if (/^2×/.test(eq)) load = `🏋️ <b>По ${fmtKg(p.w / 2)} кг у кожній руці.</b>`;
-  else if (/^Гиря \d+ \+ Гантель \d+/i.test(eq)) { const m = eq.match(/Гиря (\d+) \+ Гантель (\d+)/i); load = `🏋️ <b>Гиря ${m[1]} кг в одній руці, гантель ${m[2]} кг — в іншій.</b>`; }
-  else if (/^Гиря/i.test(eq) && !/гантел/i.test(eq)) load = `🏋️ <b>Гиря ${fmtKg(p.w)} кг.</b>`;
-  else load = `🏋️ <b>${esc(eq)}</b> <span style="opacity:.7">(разом ${fmtKg(p.w)} кг)</span>.`;
-  const list = p.reps.map(r => timed ? r + ' с' : r).join(' · ');
-  let goal;
-  if (p.reduced && p.mode !== 'first') goal = `🔋 <b>Полегшений день:</b> ${list} — як минулого разу, без відмови.`;
-  else if (p.mode === 'first') goal = timed
-    ? `🎯 <b>Перший раз:</b> по ${rr.lo} с роботи. Темп такий, щоб витримати весь час.`
-    : `🎯 <b>Перший раз:</b> по ${rr.lo} повторів${rr.fixed ? '' : `. Останні 2 — важко, але чисто. Дуже легко → роби більше, до ${rr.hi}, і впиши, скільки вийшло`}.`;
-  else if (p.mode === 'reset') goal = `🎯 <b>Новий крок — починаємо спочатку:</b> ${list}.`;
-  else if (p.mode === 'hold') goal = timed ? `🎯 <b>${list}</b> роботи, без зупинок.` : `🎯 <b>По ${rr.lo}</b> у кожному підході, техніка чиста.`;
-  else if (p.reps.every(r => r >= rr.hi)) goal = `🎯 <b>Мета: ${list}</b> — закриєш усі по ${rr.hi}, і я дам наступний крок.`;
-  else goal = `🎯 <b>Мета: ${list}</b> — на 1 повтор більше, ніж минулого разу.`;
+function plural(n, one, few, many) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : (a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many); }
+// Назва для екрана: без кілограмів (вагу показуємо окремо), без жаргону; гиря → гантель, поки працюємо з гантеллю
+const JARGON = [[/\bLLP\b/g, 'дотискання внизу'], [/Myo-Reps!?/g, 'міні-підходи'], [/темп 3-1-1/g, 'повільно 3 с вниз'], [/Stretch!/g, 'розтяг']];
+function exTitleParts(v, w) {
+  const name = v.name || '', m = /^(.*?)\s*\(([^)]*)\)\s*(.*)$/.exec(name);
+  let title = m ? (m[1] + (m[3] ? ' ' + m[3] : '')) : name, note = m ? m[2] : '';
+  const clean = x => x.replace(/\s*(?:2×)?\d+(?:[.,]\d+)?(?:–\d+)?\s*кг/g, '').replace(/\s+/g, ' ').replace(/^[\s+,]+|[\s+,]+$/g, '').trim();
+  title = clean(title); note = clean(note);
+  JARGON.forEach(([re, t]) => { title = title.replace(re, t); note = note.replace(re, t); });
   const wp = weightPlan(v);
-  if (lk === 'weight' && wp.step && p.w < wp.cap && !timed) {
-    const capTxt = wp.impl === 'db2' ? `${fmtKg(wp.cap / 2)} кг у руці` : `${fmtKg(wp.cap)} кг`;
-    const stepTxt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку` : `+${fmtKg(wp.step)} кг`;
-    load += ` <span style="opacity:.8">Вагу нарощуємо поступово до ${capTxt}: ${stepTxt}, коли закриєш усі підходи по ${rr.hi} — я підкажу.</span>`;
+  if (wp.impl === 'kb' && w != null && w < wp.cap) title = title.replace(/гирею/g, 'гантеллю').replace(/гирі/g, 'гантелі').replace(/гирю/g, 'гантель').replace(/Гиря/g, 'Гантель');
+  return { title, note };
+}
+// Коротко: чим працюємо сьогодні
+function loadText(v, w) {
+  const lk = loadKind(v), wp = weightPlan(v);
+  if (lk === 'band') return '🟣 петля';
+  if (lk === 'body') return '🧍 власна вага';
+  if (wp.impl === 'db2') return `🏋️ 2×${fmtKg(w / 2)} кг`;
+  if (wp.impl === 'kb') return w < wp.cap ? `🏋️ гантель ${fmtKg(w)} кг` : `🏋️ гиря ${fmtKg(w)} кг`;
+  return `🏋️ ${fmtKg(w)} кг`;
+}
+function weightStepText(v, w) {
+  const wp = weightPlan(v), nw = Math.min(wp.cap, w + wp.step);
+  if (wp.impl === 'db2') return `+${fmtKg(wp.step / 2)} кг у руку`;
+  if (wp.impl === 'kb' && nw >= wp.cap && wp.cap > DB_MAX) return `гиря ${fmtKg(wp.cap)} кг`;
+  return `+${fmtKg(nw - w)} кг`;
+}
+// Що буде далі: доріжка повторів → наступний крок (вага або ускладнення)
+function nextGoalLabel(ex, v, w) {
+  if (canAddWeightStep(v, w)) return '🏋️ ' + weightStepText(v, w);
+  const st = nextIntensifier(ex, v);
+  return st ? '⬆️ ' + st.label : '🔄 інша вправа';
+}
+function pathHtml(ex, v, p) {
+  const rr = p.rr, timed = exerciseKind(v) === 'timed', goal = nextGoalLabel(ex, v, p.w);
+  if (rr.fixed || timed) {
+    return `<div class="path-line">Що далі: 2 тренування поспіль по ${rr.lo}${timed ? ' с' : ''} → <b>${esc(goal)}</b></div>`;
   }
-  if (lk === 'weight' && wp.impl === 'kb' && exerciseKind(v) === 'strength' && (p.mode === 'first' || (p.last && p.last.some(x => x.r < rr.lo))))
-    load += ` <span style="opacity:.8">Не виходить ${rr.lo} чисто з гирею — візьми гантель ${fmtKg(DB_START)} кг і впиши ${fmtKg(DB_START)}.</span>`;
+  const now = Math.min(...p.reps), chips = [];
+  for (let r = rr.lo; r <= rr.hi; r++) chips.push(`<span class="pchip ${r < now ? 'past' : r === now ? 'now' : ''}">${r}</span>`);
+  return `<div class="path"><span class="path-lbl">Шлях:</span>${chips.join('<i>›</i>')}<i>›</i><span class="pchip goal">${esc(goal)}</span></div>`;
+}
+function coachGoalText(v, p) {
+  const rr = p.rr, timed = exerciseKind(v) === 'timed';
+  const list = p.reps.map(r => timed ? r + ' с' : r).join(' · ');
+  if (p.reduced && p.mode !== 'first') return `🔋 <b>Легкий день:</b> ${list} — як минулого разу, без відмови.`;
+  if (p.mode === 'first') return timed ? `🎯 <b>Сьогодні: по ${rr.lo} с</b> роботи.`
+    : rr.fixed ? `🎯 <b>Сьогодні: по ${rr.lo}</b> у кожному підході.`
+    : `🎯 <b>Сьогодні: по ${rr.lo} повторів.</b> Легко — роби більше (до ${rr.hi}) і постав, скільки вийшло.`;
+  if (p.mode === 'reset') return `🎯 <b>Новий крок — знову з ${rr.lo}:</b> ${list}.`;
+  if (p.mode === 'hold') return timed ? `🎯 <b>Сьогодні: ${list}</b> роботи.` : `🎯 <b>Сьогодні: по ${rr.lo}</b> у кожному підході.`;
+  if (p.reps.every(r => r >= rr.hi)) return `🎯 <b>Сьогодні: усі по ${rr.hi}</b> — і отримаєш наступний крок!`;
+  return `🎯 <b>Сьогодні: ${list}</b> — на 1 більше, ніж минулого разу.`;
+}
+function coachHtml(ex, v, n) {
+  const p = coachPlan(ex, v);
+  if (n) { p.reps = p.reps.slice(0, n); while (p.reps.length < n) p.reps.push(p.reps[p.reps.length - 1]); }
+  const rr = p.rr, lk = loadKind(v), timed = exerciseKind(v) === 'timed';
   let warn = '';
   if (lk === 'weight' && p.last && !rr.fixed && !timed && !p.reduced && p.last.some(x => x.r < rr.lo) && p.mode !== 'reset')
-    warn = `<div>⚠️ Минулого разу було менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.round(p.w * 0.85))} кг або набирати повтори з цією.</div>`;
-  return `<div class="coach-box"><div>${goal}</div><div>${load}</div>${warn}<div class="coach-rule">Вага й повтори вже стоять — просто зроби підхід і натисни ✓. Вийшло менше повторів — спершу виправ число. Вага не підходить — натисни на неї.</div></div>`;
+    warn = `<div class="coach-warn">⚠️ Минулого разу менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.max(DB_START / 2, Math.round(p.w * 0.85)))} кг (натисни на вагу).</div>`;
+  return `<div class="coach-box"><div>${coachGoalText(v, p)}</div>${pathHtml(ex, v, p)}${warn}</div>`;
+}
+// Деталі для панелі 📖: як підібрати опір / вагу
+function loadAdviceHtml(ex, v) {
+  const p = coachPlan(ex, v), lk = loadKind(v), wp = weightPlan(v), eq = v.equip || '';
+  let t;
+  if (lk === 'band') t = '🟣 <b>Опір дає петля.</b> Натяг такий, щоб останні 2 повтори давались важко. Легко → більше натягу (далі від батареї або петля вдвоє), не виходить → менше.';
+  else if (lk === 'body') t = '🧍 <b>Власна вага</b> — нічого брати не треба.';
+  else if (wp.impl === 'db2') t = `🏋️ <b>Дві гантелі по ${fmtKg(p.w / 2)} кг.</b> Нарощуємо до ${fmtKg(wp.cap / 2)} кг у руці кроком +${fmtKg(wp.step / 2)} кг.`;
+  else if (wp.impl === 'kb') t = p.w < wp.cap ? `🏋️ <b>Поки гантель ${fmtKg(p.w)} кг замість гирі.</b> Кроком +${fmtKg(wp.step)} кг дійдемо до 15, потім — гиря ${fmtKg(wp.cap)} кг (${esc(eq)}).` : `🏋️ <b>Гиря ${fmtKg(p.w)} кг.</b>`;
+  else t = `🏋️ <b>${fmtKg(p.w)} кг</b> (${esc(eq)}).`;
+  const prev = state.lastPerformed[varKey(ex, v)];
+  return `<div style="margin-bottom:6px">${t}${prev ? `<br>🕘 Минулого разу: ${esc(prev)}` : ''}</div>`;
+}
+function stepReps(exId, setIdx, d) {
+  const arr = ensureSession(state.selectedDay).ex[exId]; if (!arr || !arr[setIdx]) return;
+  arr[setIdx].r = Math.max(0, (Number(arr[setIdx].r) || 0) + d);
+  saveState(); renderWorkout();
+}
+function toggleDayPicker() { document.getElementById('day-picker').classList.toggle('open'); }
+function pickRpe(v) {
+  const el = document.getElementById('wk-rpe'); el.value = v; onRpeInput(el);
 }
 
 function countDoneSets(onlyDay) {
@@ -2175,25 +2287,23 @@ function renderCycleCard() {
   const next = WORKOUTS[state.nextDay];
   const nextIdx = CYCLE_ORDER.indexOf(state.nextDay);
   let head;
-  if (plan === 'DONE') head = `✅ <b>Сьогодні вже відпрацьовано.</b> Далі — <b>${next.short}</b> післязавтра (між тренуваннями день відпочинку).`;
-  else if (plan === 'REST') head = `💤 <b>Сьогодні відпочинок</b> — вчора було тренування. Завтра: <b>${next.short}</b>.`;
-  else head = `🧭 <b>Сьогодні: ${next.short}</b> — тренування ${nextIdx + 1} з 4 у циклі ${currentCycleNo()}${isDeload() ? ' (розвантажувальний)' : ''}.`;
+  if (plan === 'DONE') head = `✅ Сьогодні вже відпрацьовано. Далі — <b>${next.short}</b> післязавтра.`;
+  else if (plan === 'REST') head = `💤 Сьогодні відпочинок. Завтра: <b>${next.short}</b>.`;
+  else head = `🧭 Сьогодні: <b>${next.short}</b> — тренування ${nextIdx + 1} з 4 у циклі ${currentCycleNo()}${isDeload() ? ' (легкий)' : ''}.`;
   const steps = CYCLE_ORDER.map((c, i) => {
     const cls = i < nextIdx ? 'done' : (i === nextIdx && plan !== 'REST' && plan !== 'DONE' ? 'now' : '');
     return `<div class="cycle-step ${cls}">${i < nextIdx ? '✓ ' : ''}${WORKOUTS[c].short}</div>`;
   }).join('');
   document.getElementById('cycle-card').innerHTML = `
-    <div style="font-size:12.5px;line-height:1.45">${head}</div>
     <div class="cycle-steps">${steps}</div>
-    <a href="#" onclick="document.getElementById('cycle-explain').classList.toggle('open');return false" style="display:inline-block;margin-top:7px;font-size:11.5px;color:var(--sky);font-weight:700">Як обрати день? A чи B?</a>
+    <div style="font-size:12px;line-height:1.45;margin-top:7px;color:var(--text-2)">${head} <a href="#" onclick="document.getElementById('cycle-explain').classList.toggle('open');return false" style="color:var(--sky);font-weight:700">Як це працює?</a></div>
     <div class="cycle-explain" id="cycle-explain">
       • Тренуєшся <b>через день</b> по колу: <b>Верх A → Низ A → Верх B → Низ B</b> → і знову Верх A.<br>
-      • <b>A і B</b> — дві різні версії тренування верху / низу з різними вправами. Так кожна група м'язів працює раз на 4 дні і не звикає до одного й того самого.<br>
-      • <b>Обирати нічого не треба:</b> додаток сам відкриває потрібний день (позначка «▶ наступне»). Після «Завершити» черга сама зсувається на наступний.<br>
-      • Пропустив кілька днів — не страшно: просто роби той, що «▶ наступне». Інший день обирай, лише якщо свідомо міняєш порядок — тоді цикл продовжиться від нього.
+      • <b>A і B</b> — дві версії тренування з різними вправами, щоб м'язи не звикали.<br>
+      • <b>Обирати нічого не треба:</b> додаток сам відкриває потрібний день. Після «Завершити» черга сама зсувається.<br>
+      • Пропустив кілька днів — просто роби той, що «▶ наступне».
     </div>`;
 }
-
 // ======================== КАЛОРІЇ «СХОДИНКАМИ» (правило з плану харчування) ========================
 // Вага стоїть 2 тижні + ЖКТ спокійний → +150 ккал лише з легких вуглеводів (жири не чіпаємо)
 function kcalAdvice() {
@@ -2300,7 +2410,7 @@ function progressionBannerHtml(ex, v) {
   const k = varKey(ex, v), curW = (state.lastSets[k] && state.lastSets[k][0]) ? state.lastSets[k][0].w : weightPlan(v).start;
   if (canAddWeightStep(v, curW)) {
     const wp = weightPlan(v), nw = Math.min(wp.cap, curW + wp.step);
-    const txt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку → по ${fmtKg(nw / 2)} кг` : `+${fmtKg(nw - curW)} кг → ${fmtKg(nw)} кг`;
+    const txt = wp.impl === 'db2' ? `+${fmtKg(wp.step / 2)} кг у кожну руку → по ${fmtKg(nw / 2)} кг` : (wp.impl === 'kb' && nw >= wp.cap && wp.cap > DB_MAX ? `Переходь на гирю ${fmtKg(nw)} кг` : `+${fmtKg(nw - curW)} кг → ${fmtKg(nw)} кг`);
     return `<div class="overload-banner">🔥 <b>Готовий до прогресії!</b> Ти закрив ціль (${esc(v.targetReps)}) в усіх підходах. <b>Тренер радить додати вагу:</b>
     <div style="display:flex;flex-direction:column;gap:5px;margin-top:7px">
       <button class="btn btn-xs btn-secondary" style="justify-content:flex-start;text-align:left;border-color:rgba(245,158,11,.6)" onclick="applyWeightStep('${ex.id}')">🏋️ ${txt} <span style="opacity:0.7;font-weight:600">— повтори знову з ${rr.lo}</span></button>
@@ -2326,12 +2436,14 @@ function isDeload() {
 }
 function todaySleep() { const v = state.sleepLog[todayStr()]; return v == null ? null : Number(v); }
 function isLowSleep() { const s = todaySleep(); return s !== null && s < LOW_SLEEP_H && state.lowSleepIgnoreDate !== todayStr(); }
-function volumeMode() { return (isDeload() ? 'D' : '') + (isLowSleep() ? 'S' : ''); }
+function isRampWeek() { return blockWeek() === 1 && !isDeload(); }
+function volumeMode() { return (isDeload() ? 'D' : '') + (isLowSleep() ? 'S' : '') + (isRampWeek() ? 'W' : ''); }
 
 // Скільки підходів планується з урахуванням deload (−30%) і поганого сну (−1)
 function plannedSets(ex) {
   let n = ex.sets;
   if (isDeload()) n = Math.round(n * 0.7);
+  else if (isRampWeek()) n -= 1; // перший тиждень етапу — втягуємось
   if (isLowSleep()) n -= 1;
   return Math.max(2, Math.min(ex.sets, n));
 }
@@ -2466,39 +2578,41 @@ function renderWorkout() {
   }).join('');
   renderCycleCard();
 
-  const blockCueEl = document.getElementById('block-focus-cue');
   if (state.selectedDay === 'REST') {
-    document.getElementById('wk-title').textContent = 'День відновлення (через день)';
+    document.getElementById('wk-title').textContent = 'Відпочинок';
     document.getElementById('wk-sub').textContent = `Наступне силове за циклом: ${WORKOUTS[state.nextDay].short}`;
     document.getElementById('wk-progress-tag').textContent = 'Режим';
     document.getElementById('wk-progress-bar').style.width = '100%';
-    blockCueEl.style.display = 'none';
+    document.getElementById('today-kicker').textContent = '🔋 День відновлення';
     document.getElementById('rest-day-panel').style.display = 'block';
     document.getElementById('active-workout-panel').style.display = 'none';
     renderRestChecklist(); return;
   }
 
-  blockCueEl.style.display = 'block';
-  blockCueEl.textContent = (isDeload() ? '🧘 Розвантаження: −30% підходів, RPE ~7, без відмови. ' : BLOCKS[state.blockId].cue)
-    + (isLowSleep() ? ' • 😴 Мало сну: −1 підхід, без WOD' : '')
-    + (state.season === 'street' ? ' • 🌳 Турнік і бруси активні' : ' • 🏠 Режим суто вдома');
   document.getElementById('rest-day-panel').style.display = 'none';
   document.getElementById('active-workout-panel').style.display = 'block';
 
   const wk = WORKOUTS[state.selectedDay];
   const sess = ensureSession(state.selectedDay);
   renderSleepCard();
-  document.getElementById('wk-title').textContent = wk.title + ` • Цикл ${currentCycleNo()}`;
+  document.getElementById('wk-title').textContent = wk.short;
   const plan = planForToday();
-  let planNote = '';
+  let kicker;
   if (state.nextDay === wk.code) {
-    if (plan === 'DONE') planNote = ' • ✅ Сьогодні вже відпрацьовано — це наступне (через день)';
-    else if (plan === 'REST') planNote = ' • 💤 За планом сьогодні відпочинок — це наступне';
-    else planNote = ' • ⚡ Сьогодні за циклом';
-  } else if (!countDoneSets(wk.code)) {
-    planNote = ` • ⚠️ Не за циклом: зараз черга «${WORKOUTS[state.nextDay].short}». Якщо зробиш цей день, цикл продовжиться від нього.`;
-  }
-  document.getElementById('wk-sub').textContent = wk.sub + planNote;
+    if (plan === 'DONE') kicker = '✅ Сьогодні вже відпрацьовано · це наступне';
+    else if (plan === 'REST') kicker = '💤 За планом сьогодні відпочинок · це наступне';
+    else kicker = `⚡ Сьогодні за планом · ${CYCLE_ORDER.indexOf(wk.code) + 1}/4 у циклі`;
+  } else kicker = '↪️ Не за чергою';
+  const wkNo = Math.min(blockWeek(), BLOCK_WEEKS);
+  kicker += ` · етап ${state.blockId + 1}, тиждень ${wkNo}${isDeload() ? ' · 🧘 легкий' : ''}`;
+  document.getElementById('today-kicker').textContent = kicker;
+  const planned = wk.exercises.reduce((n, ex) => n + (sess.ex[ex.id] || []).length, 0);
+  let sub = `${DAY_FOCUS[wk.code] || ''} · ${wk.exercises.length} вправ · ≈${Math.round((planned * 2.5 + 12) / 5) * 5} хв`;
+  if (state.nextDay !== wk.code && !countDoneSets(wk.code)) sub += ` · ⚠️ Не за циклом: зараз черга «${WORKOUTS[state.nextDay].short}». Якщо зробиш цей день, цикл продовжиться від нього.`;
+  if (isRampWeek()) sub += '. Перший тиждень етапу — на 1 підхід менше';
+  document.getElementById('wk-sub').textContent = sub;
+  const rc = document.getElementById('rules-card');
+  if (rc && !rc.dataset.init) { rc.dataset.init = '1'; rc.open = state.history.length < 3; }
 
   let totalSets = 0, doneSets = 0;
   wk.exercises.forEach(ex => { (sess.ex[ex.id] || []).forEach(s => { totalSets++; if (s.done) doneSets++; }); });
@@ -2510,46 +2624,50 @@ function renderWorkout() {
     const sets = sess.ex[ex.id];
     const allDone = sets.every(s => s.done);
     const vKey = varKey(ex, v);
-    const prev = state.lastPerformed[vKey];
     const overloadReady = state.overloadFlags[vKey];
-    const rr = parseRepRange(v.targetReps);
+    const timed = exerciseKind(v) === 'timed';
+    const intens = currentIntensifier(ex, v);
+    const w0 = (sets.find(s => !s.done) || sets[0] || { w: 0 }).w;
+    const tp = exTitleParts(v, w0);
+    const doneN = sets.filter(s => s.done).length;
+    const myo = /myo/i.test(v.name + ' ' + v.targetReps);
+    const dR = timed ? 5 : 1;
     return `
       <div class="ex-card ${allDone ? 'all-done' : ''} ${overloadReady ? 'overload-ready' : ''}">
-        <div class="ex-top">
-          <div style="min-width:0">
-            <div class="ex-name"><span class="ex-num">${i + 1}</span><span>${v.name}</span></div>
-            <div class="ex-meta">
-              <span class="tag accent">${sets.length} × ${v.targetReps}</span>
-              <span class="tag">${v.equip}</span>
-              ${currentIntensifier(ex, v) ? `<span class="intens-tag" title="${esc(currentIntensifier(ex, v).hint)}">⚡ ${esc(currentIntensifier(ex, v).label)}</span>` : ''}
-              ${prev ? `<span class="prev-ref">Минулий раз: ${esc(prev)}</span>` : ''}
-            </div>
+        <div class="ex-head">
+          <span class="ex-num">${allDone ? '✓' : i + 1}</span>
+          <div class="ex-title">
+            <div class="ex-name">${esc(tp.title)}</div>
+            ${tp.note || intens ? `<div class="ex-sub">${intens ? `<span class="intens-tag" title="${esc(intens.hint)}">⚡ ${esc(intens.label)}</span> ` : ''}${esc(tp.note)}</div>` : ''}
           </div>
-          <div class="ex-actions">
-            <button class="btn-swap" onclick="swapVariant('${ex.id}')" title="Інша варіація">🔄 ${v.vIdx + 1}/${v.poolLen}</button>
-            <button class="tip-toggle" onclick="toggleTip('${ex.id}')" title="Порада й техніка виконання">📖</button>
-          </div>
+          <button class="tip-toggle" onclick="toggleTip('${ex.id}')" title="Як виконувати">📖 Як</button>
         </div>
-        ${overloadReady ? progressionBannerHtml(ex, v) : (allDone ? '' : coachHtml(ex, v))}
-        <div class="ex-tip" id="tip-${ex.id}">${v.tip}${currentIntensifier(ex, v) ? `<br><b>⚡ Твоє ускладнення:</b> ${esc(currentIntensifier(ex, v).label)} — ${esc(currentIntensifier(ex, v).hint)}` : ''}${howtoHtml(v)}</div>
-        <div class="sets-header"><span>Сет</span><span>Вага</span><span>Повт.</span><span>Ок</span></div>
+        <div class="ex-target"><span><b>${sets.length} ${plural(sets.length, 'підхід', 'підходи', 'підходів')}</b></span><span class="dot">·</span><span><b>${loadText(v, w0)}</b></span>${doneN && !allDone ? `<span class="ex-done-n">${doneN}/${sets.length} ✓</span>` : ''}</div>
+        ${overloadReady ? progressionBannerHtml(ex, v) : (allDone ? '' : coachHtml(ex, v, sets.length))}
+        <div class="ex-tip" id="tip-${ex.id}">${loadAdviceHtml(ex, v)}💡 ${v.tip}${intens ? `<br><b>⚡ Твоє ускладнення:</b> ${esc(intens.label)} — ${esc(intens.hint)}` : ''}${howtoHtml(v)}</div>
+        <div class="sets-header"><span>Підхід</span><span>Вага</span><span>${timed ? 'Секунди' : 'Повтори'}</span><span>✓</span></div>
         <div class="sets-table">
           ${sets.map((s, si) => `
             <div class="set-row ${s.done ? 'done' : ''}">
               <div class="set-num">${si + 1}</div>
               ${(loadKind(v) !== 'weight' && !(s.w > 0)) ? `<div class="no-weight">${loadKind(v) === 'band' ? '🟣 петля' : '🧍 тіло'}</div>` : `<button class="w-btn" onclick="editWeight('${ex.id}', ${si})" title="Вагу ставить тренер. Натисни, щоб змінити">${weightLabel(v, s.w)}</button>`}
-              <div class="input-wrap"><input type="number" value="${s.r}" onchange="updateSet('${ex.id}', ${si}, 'r', this.value)" /><span class="input-unit">раз</span></div>
-              <button class="set-check" onclick="toggleSetDone('${ex.id}', ${si})">${s.done ? '✓' : ''}</button>
+              <div class="rep-step">
+                <button class="rs-btn" onclick="stepReps('${ex.id}', ${si}, -${dR})" aria-label="менше">−</button>
+                <input type="number" inputmode="numeric" value="${s.r}" onchange="updateSet('${ex.id}', ${si}, 'r', this.value)" />
+                <button class="rs-btn" onclick="stepReps('${ex.id}', ${si}, ${dR})" aria-label="більше">+</button>
+              </div>
+              <button class="set-check" onclick="toggleSetDone('${ex.id}', ${si})" aria-label="Підхід зроблено">${s.done ? '✓' : ''}</button>
             </div>
           `).join('')}
         </div>
-        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+        <div class="ex-foot">
+          <button class="btn btn-xs btn-ghost btn-swap" onclick="swapVariant('${ex.id}')" title="Інша вправа на ту саму групу м'язів">🔄 Інша вправа ${v.vIdx + 1}/${v.poolLen}</button>
+          ${myo ? `<button class="btn btn-xs btn-ghost" onclick="startRestTimer(15, 'MYO-REPS ПАУЗА')">⏱ 15 с</button>` : ''}
           <button class="btn btn-xs btn-ghost" onclick="addExtraSet('${ex.id}')">+ Підхід</button>
         </div>
       </div>
     `;
   }).join('');
-
   // Finisher (WOD or Wrestler Specialization)
   const fin = wk.finisher;
   const finEl = document.getElementById('finisher-container');
@@ -2583,7 +2701,7 @@ function renderWorkout() {
       <div class="spec-card">
         <div class="flex-between">
           <div style="font-size:15px;font-weight:900;color:var(--green-2)">🛡️ ${fin.title}</div>
-          <span class="tag green">SFR+</span>
+          <span class="tag green">фінішер</span>
         </div>
         <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${fin.desc}</div>
       </div>
@@ -2636,6 +2754,7 @@ function onRpeInput(el) {
   document.getElementById('rpe-val').textContent = v;
   const hints = { 6: 'Дуже легко (4+ повт у запасі)', 6.5: 'Легко', 7: 'Легко (3 повт у запасі)', 7.5: 'Помірно', 8: '2 повтори в запасі', 8.5: '1–2 повтори в запасі', 9: '1 повтор у запасі', 9.5: 'Майже відмова', 10: 'Відмова — більше ані разу' };
   document.getElementById('rpe-hint').textContent = hints[v] || '';
+  document.querySelectorAll('#rpe-pick button').forEach(b => b.classList.toggle('active', Number(b.dataset.rpe) === Math.round(v)));
 }
 
 function renderRestChecklist() {
@@ -2706,7 +2825,7 @@ function finishWorkout() {
     // Подвійна прогресія: у всіх запланованих підходах закрито ВЕРХ діапазону при RPE ≤ 8.5.
     // Для фіксованої цілі (напр. «20», «45 сек») — треба закрити 2 тренування поспіль.
     const rr = parseRepRange(v.targetReps);
-    const full = doneList.length >= ex.sets && doneList.every(s => s.r >= rr.hi) && rpe <= 8.5;
+    const full = doneList.length >= plannedSets(ex) && doneList.every(s => s.r >= rr.hi) && rpe <= 8.5;
     let ready = full;
     if (rr.fixed) {
       const streak = full ? (state.overloadStreak[vKey] || 0) + 1 : 0;
@@ -2740,7 +2859,8 @@ function finishWorkout() {
   document.getElementById('wk-note').value = '';
   rpeTouched = false;
   document.getElementById('rpe-val').textContent = '—';
-  document.getElementById('rpe-hint').textContent = 'Посунь повзунок: 7 = легко, 9 = 1 повтор у запасі, 10 = відмова';
+  document.getElementById('rpe-hint').textContent = 'Обери, як почувався в останніх підходах — від цього залежить, коли додавати вагу.';
+  document.querySelectorAll('#rpe-pick button').forEach(b => b.classList.remove('active'));
   stopTimer();
 
   beep(1046, 0.25);
