@@ -980,7 +980,7 @@
       <!-- 14-DAY HEATMAP -->
       <div class="card">
         <h3 class="card-title">🔥 Календар режиму (14 днів)</h3>
-        <div class="card-sub">Помаранчевий = тренування • Зелений = відновлення • Крапка = ккал<br>💡 Натисни на будь-який сірий день, щоб відмітити відпочинок (✓)</div>
+        <div class="card-sub">Помаранчевий = тренування • Зелений ✓ = відпочинок (після тренування ставиться сам!) • Крапка = ккал<br>💡 Якщо взяв 2-й вихідний — можеш відмітити його натисканням</div>
         <div class="heatmap" id="activity-heatmap"></div>
       </div>
 
@@ -2022,7 +2022,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.28-c';
+const APP_VERSION = '2026.12.28-d';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -2283,9 +2283,31 @@ function latestWeight(s = state) {
   const ws = sortedWeights(s);
   return ws.length ? Number(ws[ws.length - 1].weight) : Number(s.goals.startWeight) || 68.0;
 }
+// Плановий день відпочинку (день одразу після тренування при графіку через день)
+function isAutoRest(key) {
+  if ((state.history || []).some(h => h.date === key)) return false;
+  const prev = shiftDateStr(key, -1);
+  return (state.history || []).some(h => h.date === prev);
+}
+function calendarStreak() {
+  const t = todayStr(), y = shiftDateStr(t, -1);
+  const active = new Set();
+  (state.history || []).forEach(h => {
+    if (!h.date) return;
+    active.add(h.date);
+    const next = shiftDateStr(h.date, 1);
+    if (next <= t) active.add(next); // плановий день відновлення після тренування
+  });
+  (state.restDaysDone || []).forEach(d => { if (d && d <= t) active.add(d); });
+  Object.keys(state.nutrition || {}).forEach(d => { if (d <= t && (state.nutrition[d].meals || []).length) active.add(d); });
+  let cur = active.has(t) ? t : (active.has(y) ? y : null);
+  let cnt = 0;
+  while (cur && active.has(cur)) { cnt++; cur = shiftDateStr(cur, -1); }
+  return cnt;
+}
 function displayStreak() {
-  if (!state.lastActiveDate) return 0;
-  return daysBetween(state.lastActiveDate, todayStr()) > 1 ? 0 : state.streak;
+  const stored = (!state.lastActiveDate || daysBetween(state.lastActiveDate, todayStr()) > 1) ? 0 : state.streak;
+  return Math.max(stored, calendarStreak());
 }
 
 function touchActivity() {
@@ -2293,9 +2315,12 @@ function touchActivity() {
   if (state.lastActiveDate === t) return;
   if (state.lastActiveDate) {
     const diff = Math.round((new Date(t + 'T00:00:00') - new Date(state.lastActiveDate + 'T00:00:00')) / 86400000);
-    if (diff === 1) state.streak += 1; else if (diff > 1) state.streak = 1;
+    if (diff === 1) state.streak += 1;
+    else if (diff === 2 && isAutoRest(shiftDateStr(t, -1))) state.streak += 2;
+    else if (diff > 1) state.streak = 1;
   } else { state.streak = 1; }
   state.lastActiveDate = t;
+  state.streak = Math.max(state.streak, calendarStreak());
 }
 
 function addXP(amount, msg) { state.xp += amount; touchActivity(); saveState(); renderHeader(); showToast(msg || `+${amount} XP!`); }
@@ -4034,19 +4059,11 @@ function deleteHistory(i) {
 }
 
 function recalcStreakFromCalendar() {
-  const active = new Set();
-  (state.history || []).forEach(h => { if (h.date) active.add(h.date); });
-  (state.restDaysDone || []).forEach(d => { if (d) active.add(d); });
-  Object.keys(state.nutrition || {}).forEach(d => { if ((state.nutrition[d].meals || []).length) active.add(d); });
-  if (state.lastActiveDate) active.add(state.lastActiveDate);
-  const t = todayStr(), y = shiftDateStr(t, -1);
-  let cur = active.has(t) ? t : (active.has(y) ? y : null);
-  let cnt = 0;
-  while (cur && active.has(cur)) { cnt++; cur = shiftDateStr(cur, -1); }
+  const cnt = calendarStreak();
   if (cnt > 0) {
-    state.streak = Math.max(cnt, active.has(t) ? cnt : 0);
-    if (active.has(t)) state.lastActiveDate = t;
-    else if (!state.lastActiveDate || state.lastActiveDate < y) state.lastActiveDate = y;
+    state.streak = cnt;
+    const t = todayStr(), y = shiftDateStr(t, -1);
+    if (!state.lastActiveDate || state.lastActiveDate < y) state.lastActiveDate = t;
   }
 }
 
@@ -4056,17 +4073,21 @@ function toggleCalendarDay(key) {
     showToast(`🏋️ ${key}: ${wk.short || wk.day} (RPE ${wk.rpe})`, '#ff5722');
     return;
   }
+  if (isAutoRest(key)) {
+    showToast(`🔋 ${key}: плановий день відновлення після тренування ✓`);
+    return;
+  }
   const idx = state.restDaysDone.indexOf(key);
   if (idx >= 0) {
     state.restDaysDone.splice(idx, 1);
     recalcStreakFromCalendar();
     saveState(); renderHeader(); renderProgress();
-    showToast(`Відмітку відпочинку за ${key} знято`, '#f59e0b');
+    showToast(`Відмітку додаткового вихідного за ${key} знято`, '#f59e0b');
   } else {
     state.restDaysDone.push(key);
     recalcStreakFromCalendar();
     saveState(); renderHeader(); renderProgress();
-    showToast(`🔋 ${key} — день відновлення ✓ (серія 🔥 ${displayStreak()})`);
+    showToast(`🔋 ${key} — додатковий вихідний ✓ (серія 🔥 ${displayStreak()})`);
   }
 }
 
@@ -4076,7 +4097,7 @@ function renderHeatmap() {
     const d = new Date(now); d.setDate(now.getDate() - i);
     const key = fmtDate(d);
     const wk = state.history.find(h => h.date === key);
-    const rest = state.restDaysDone.includes(key);
+    const rest = !wk && (state.restDaysDone.includes(key) || isAutoRest(key));
     const nutr = state.nutrition[key];
     const kcalOk = nutr && sumDay(nutr).kcal >= state.goals.kcal - 250;
     const cls = ['hm-cell', wk ? 'wk' : (rest ? 'rest' : ''), i === 0 ? 'today' : ''].join(' ');
