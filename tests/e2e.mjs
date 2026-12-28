@@ -604,6 +604,30 @@ try {
     const allReadySafe = MEAL_TEMPLATES.filter(m => m.cat === 'Готові прийоми').every(m => m.f <= MEAL_FAT_LIMIT);
     return { fish, autoK, cr, allReadySafe, dbCount: FOOD_DB.length }`);
   check('авто-підтягування ккал по грамах (сом 150г → 225 ккал, 13.5г Ж + попередження), авто-ккал з БЖВ, креатин', s.fish.kcal === 225 && s.fish.f === 13.5 && s.fish.warn === 'block' && s.autoK === 365 && s.cr === true && s.allReadySafe && s.dbCount >= 24, JSON.stringify(s));
+
+  section('29. Особиста нотатка вправи + Збір тарілки (жир всього прийому)');
+  await js(fresh + `selectDay('LA');`);
+  s = await js(`window.prompt = () => 'Стопа <b>на край</b> килимка'; editExNote('la1');
+    const pin = document.querySelectorAll('.ex-card')[0].querySelector('.ex-pin');
+    const rawHtml = pin ? pin.querySelectorAll('b').length : -1;
+    const txt = pin ? pin.textContent : '';
+    window.prompt = () => ''; editExNote('la1');
+    const gone = !document.querySelectorAll('.ex-card')[0].querySelector('.ex-pin');
+    return { txt, rawHtml, gone }`);
+  check('📌 нотатка зберігається на картці, екранується й видаляється при порожньому вводі', s.txt.includes('Стопа <b>на край</b> килимка') && s.rawHtml === 0 && s.gone, JSON.stringify(s));
+  s = await js(`nutrDate = todayStr(); switchTab('nutrition'); clearPlate();
+    const sel = document.getElementById('pl-preset');
+    sel.value = 'rice'; onPlatePresetSelect(); addPlateItem();
+    sel.value = 'drumsticks'; onPlatePresetSelect(); addPlateItem();
+    const sum1 = document.getElementById('plate-summary').textContent;
+    const warn1 = document.getElementById('plate-fat-warn').style.display;
+    document.getElementById('pl-save-fav').checked = true;
+    const beforeMeals = getDayNutr().meals.length;
+    commitPlate();
+    const afterMeals = getDayNutr().meals.length;
+    const savedFav = state.customMeals.some(m => m.name.includes('Рис') && m.name.includes('Гомілки'));
+    return { sum1, warn1, diff: afterMeals - beforeMeals, savedFav, plateCleared: plateItems.length === 0 }`);
+  check('🍽️ тарілка сумує продукти, ловить >10г жиру всього прийому, зберігає в ⭐ Мої й пише як 1 прийом', s.sum1.includes('11.2г') && s.warn1 === 'block' && s.diff === 1 && s.savedFav && s.plateCleared, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }

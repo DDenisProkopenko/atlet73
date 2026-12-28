@@ -236,6 +236,19 @@
     .howto li { margin-bottom: 3px; }
     .howto > div { margin-bottom: 4px; }
     .howto-video { display: inline-block; margin-top: 4px; padding: 5px 10px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 700; text-decoration: none; }
+    .ex-pin {
+      margin-top: 7px; padding: 6px 9px; border-radius: 9px;
+      background: rgba(167, 139, 250, 0.12); border: 1px solid rgba(167, 139, 250, 0.3);
+      color: #ede9fe; font-size: 11.5px; font-weight: 700; line-height: 1.4; cursor: pointer;
+    }
+    .plate-summary {
+      margin-top: 9px; padding: 9px 11px; border-radius: 11px;
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.32);
+      font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    }
+    .plate-summary.fat-over {
+      background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fecaca;
+    }
 
     .sets-header {
       display: grid; grid-template-columns: 32px 1fr 1fr 44px; gap: 7px;
@@ -826,6 +839,41 @@
         <div class="card-sub" style="margin-bottom:10px">Зібрано суто з твого раціону + Sportera Ізолят і збережені страви</div>
         <div class="meal-cats" id="meal-cats"></div>
         <div id="meal-templates"></div>
+      </div>
+
+      <!-- PLATE BUILDER (MULTI-ITEM MEAL WITH WHOLE-PLATE FAT CHECK) -->
+      <div class="card" style="border-color:rgba(16,185,129,0.28)">
+        <div class="flex-between">
+          <div>
+            <h3 class="card-title">🍽️ Зібрати тарілку</h3>
+            <div class="card-sub">Збери 2–4 продукти в один прийом — перевіримо сумарний жир (≤10 г) ще до їжі</div>
+          </div>
+          <span class="tag green" id="plate-cnt">0 поз.</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 80px auto;gap:6px;margin-top:10px;align-items:end">
+          <div class="field">
+            <label>Продукт</label>
+            <select id="pl-preset" onchange="onPlatePresetSelect()"></select>
+          </div>
+          <div class="field">
+            <label id="pl-qty-lbl">г</label>
+            <input type="number" id="pl-qty" placeholder="200" />
+          </div>
+          <button class="btn btn-sm btn-secondary" style="height:40px;padding:0 12px" onclick="addPlateItem()">+</button>
+        </div>
+        <div id="plate-items-list" class="mt-8"></div>
+        <div id="plate-summary-box" style="display:none">
+          <div class="plate-summary" id="plate-summary"></div>
+          <div id="plate-fat-warn" class="overload-banner warn-red" style="display:none"></div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer">
+            <input type="checkbox" id="pl-save-fav" style="width:16px;height:16px;accent-color:var(--accent)" />
+            ⭐ Зберегти цю тарілку в «Мої страви»
+          </label>
+          <div style="display:flex;gap:6px;margin-top:8px">
+            <button class="btn btn-sm btn-green" style="flex:1" onclick="commitPlate()">✅ Записати тарілку в раціон</button>
+            <button class="btn btn-sm btn-danger" onclick="clearPlate()">Очистити</button>
+          </div>
+        </div>
       </div>
 
       <!-- CUSTOM MEAL WITH AUTO-CALORIE CALCULATOR & PERMANENT SAVE -->
@@ -1974,7 +2022,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.28-a';
+const APP_VERSION = '2026.12.28-b';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -2077,7 +2125,8 @@ function defaultState() {
     lowSleepIgnoreDate: null, // «все одно повний обсяг» на цю дату
     wodAnywayDate: null,      // «все одно показати WOD» на цю дату
     intensity: {},
-    exLog: {},                // exId_mode_vX -> [{ d, w: [..], r: [..], light }] — динаміка по кожній вправі            // exId_mode_vX -> рівень ускладнення (індекс у драбині + 1)
+    exNotes: {},              // exId_mode_vX -> особиста нотатка-памʼятка на картці вправи
+    exLog: {},                // exId_mode_vX -> [{ d, w: [..], r: [..], light }] — динаміка по кожній вправі
     kcalLog: [],              // [{date, from, to}] — історія підняття калорій
     reminders: { train: '18:00', weigh: '07:30', evening: '21:30', report: '20:00', addedAt: null }, // час нагадувань у календарі
     kcalSnoozeUntil: null
@@ -2097,7 +2146,7 @@ function migrateState(m, fromSchema) {
   if (m.season !== 'home' && m.season !== 'street') m.season = 'street';
   ['history', 'customMeals', 'restDaysDone', 'weights'].forEach(k => { if (!Array.isArray(m[k])) m[k] = []; });
   if (!Array.isArray(m.prs) || !m.prs.length) m.prs = def.prs;
-  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition', 'sleepLog', 'intensity', 'exLog'].forEach(k => {
+  ['variantChoice', 'overloadFlags', 'overloadStreak', 'activeSession', 'lastPerformed', 'lastSets', 'nutrition', 'sleepLog', 'intensity', 'exNotes', 'exLog'].forEach(k => {
     if (!m[k] || typeof m[k] !== 'object' || Array.isArray(m[k])) m[k] = {};
   });
   if (!(m.blockId >= 0 && m.blockId < BLOCKS.length)) m.blockId = 0;
@@ -2590,14 +2639,7 @@ function selectBlock(id) {
     showToast(id === next ? `🔒 ${BLOCKS[id].short} відкриється, коли пройдеш ${BLOCKS[state.blockId].short}: ${blockLockText()}` : `🔒 Етапи йдуть по черзі: спершу ${BLOCKS[state.blockId].short}, потім ${BLOCKS[next].short}`, '#7c3aed');
     return;
   }
-  goNextBlock(); return;
-  if (!confirmDiscard('Зміна блоку')) return;
-  state.blockId = id;
-  state.variantChoice = {}; // sync all exercises to new block's curated variations
-  clearWorkoutSessions();
-  saveState();
-  showToast(`🎯 Активовано ${BLOCKS[id].short}: ${BLOCKS[id].name}`, '#7c3aed');
-  renderWorkout();
+  goNextBlock();
 }
 
 function ensureSession(dayCode) {
@@ -2997,6 +3039,7 @@ function renderWorkout() {
     const doneN = sets.filter(s => s.done).length;
     const myo = /myo/i.test(v.name + ' ' + v.targetReps);
     const dR = timed ? 5 : 1;
+    const exNote = (state.exNotes && state.exNotes[vKey]) || '';
     return `
       <div class="ex-card ${allDone ? 'all-done' : ''} ${overloadReady ? 'overload-ready' : ''}">
         <div class="ex-head">
@@ -3007,6 +3050,7 @@ function renderWorkout() {
           </div>
           <button class="tip-toggle" onclick="toggleTip('${ex.id}')" title="Як виконувати">📖 Як</button>
         </div>
+        ${exNote ? `<div class="ex-pin" onclick="editExNote('${ex.id}')" title="Натисни, щоб змінити пам'ятку">📌 ${esc(exNote)}</div>` : ''}
         <div class="ex-target"><span><b>${sets.length} ${plural(sets.length, 'підхід', 'підходи', 'підходів')}</b></span><span class="dot">·</span><span><b>${loadText(v, w0)}</b></span>${doneN && !allDone ? `<span class="ex-done-n">${doneN}/${sets.length} ✓</span>` : ''}</div>
         ${overloadReady ? progressionBannerHtml(ex, v) : (allDone ? '' : coachHtml(ex, v, sets.length))}
         <div class="ex-tip" id="tip-${ex.id}">${loadAdviceHtml(ex, v)}💡 ${v.tip}${intens ? `<br><b>⚡ Твоє ускладнення:</b> ${esc(intens.label)} — ${esc(intens.hint)}` : ''}${howtoHtml(v)}</div>
@@ -3028,6 +3072,7 @@ function renderWorkout() {
         <div class="ex-foot">
           <button class="btn btn-xs btn-ghost btn-swap" onclick="swapVariant('${ex.id}')" title="Інша вправа на ту саму групу м'язів">🔄 Інша вправа ${v.vIdx + 1}/${v.poolLen}</button>
           ${loadKind(v) === 'weight' ? `<button class="btn btn-xs btn-ghost" onclick="toggleNoWeight('${ex.id}')" title="Перемкнути на роботу без ваги (0 кг) або повернути гантелі">${w0 > 0 ? '🧍 Без ваги' : '🏋️ З вагою'}</button>` : ''}
+          <button class="btn btn-xs btn-ghost" onclick="editExNote('${ex.id}')" title="Особиста пам'ятка до цієї вправи">📌 ${exNote ? 'Змінити' : 'Нотатка'}</button>
           ${myo ? `<button class="btn btn-xs btn-ghost" onclick="startRestTimer(15, 'MYO-REPS ПАУЗА')">⏱ 15 с</button>` : ''}
           <button class="btn btn-xs btn-ghost" onclick="addExtraSet('${ex.id}')">+ Підхід</button>
         </div>
@@ -3082,6 +3127,19 @@ function renderWorkout() {
 }
 
 function toggleTip(exId) { document.getElementById('tip-' + exId).classList.toggle('open'); }
+function editExNote(exId) {
+  const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
+  const v = getActiveVariant(ex), k = varKey(ex, v);
+  if (!state.exNotes) state.exNotes = {};
+  const cur = state.exNotes[k] || '';
+  const val = prompt(`Особиста пам'ятка для «${exTitleParts(v).title}»\n(порожньо — видалити нотатку)`, cur);
+  if (val === null) return;
+  const trimmed = val.trim();
+  if (trimmed) state.exNotes[k] = trimmed; else delete state.exNotes[k];
+  saveState();
+  showToast(trimmed ? '📌 Памʼятку збережено!' : 'Памʼятку видалено', '#7c3aed');
+  renderWorkout();
+}
 function weightLabel(v, w) {
   if (!(w > 0)) return 'б/в';
   return weightPlan(v).impl === 'db2' ? `2×${fmtKg(w / 2)}<span class="input-unit">кг</span>` : `${fmtKg(w)}<span class="input-unit">кг</span>`;
@@ -3202,10 +3260,11 @@ function finishWorkout() {
     const log = state.exLog[vKey] = (state.exLog[vKey] || []).filter(x => x.d !== logDate);
     log.push({ d: logDate, w: doneList.map(s => s.w), r: doneList.map(s => s.r), light: reduced ? 1 : 0 });
     if (log.length > 40) log.splice(0, log.length - 40);
-    exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${top.w ? ' (' + top.w + 'кг)' : ''}${intens ? ' [' + intens.label + ']' : ''}`);
+    const wTag = top.w ? ' (' + top.w + 'кг)' : (loadKind(v) === 'weight' ? ' (б/в)' : '');
+    exSummary.push(`${v.name.split('(')[0].trim()}: ${doneList.length}×${top.r}${wTag}${intens ? ' [' + intens.label + ']' : ''}`);
     // Полегшене тренування (deload / мало сну) не переписує «робочі» цифри і не впливає на прогресію
     if (reduced) return;
-    state.lastPerformed[vKey] = `${top.w ? top.w + ' кг × ' : ''}${top.r} (${doneList.length} сет.)`;
+    state.lastPerformed[vKey] = `${top.w ? top.w + ' кг × ' : (loadKind(v) === 'weight' ? 'б/в × ' : '')}${top.r} (${doneList.length} сет.)`;
     state.lastSets[vKey] = doneList.map(s => ({ w: s.w, r: s.r }));
 
     // Подвійна прогресія: у всіх запланованих підходах закрито ВЕРХ діапазону і тренування не «на межі» (RPE ≤ 9).
@@ -3600,6 +3659,8 @@ function renderNutrition() {
   document.getElementById('gi-bad').className = 'gi-btn' + (n.gi === 'bad' ? ' active-bad' : '');
 
   initFoodPresets();
+  initPlatePresets();
+  renderPlate();
 
   const cats = ['Готові прийоми', 'Гарніри і Суп', 'Мʼясо / Риба', 'До чаю / Сир', '⭐ Мої'];
   if (!cats.includes(selectedMealCat)) selectedMealCat = cats[0];
@@ -3666,6 +3727,91 @@ function initFoodPresets() {
   sel.innerHTML = `<option value="">— Своя нова страва —</option>` + FOOD_DB.map(f =>
     `<option value="${f.id}">${esc(f.name)} (${f.kcal} ккал/${f.base}${f.unit})</option>`
   ).join('');
+}
+
+// ======================== ЗІБРАТИ ТАРІЛКУ (перевірка сумарного жиру ≤10 г за 1 прийом) ========================
+let plateItems = [];
+function initPlatePresets() {
+  const sel = document.getElementById('pl-preset');
+  if (!sel || sel.dataset.ready) return;
+  sel.dataset.ready = '1';
+  sel.innerHTML = FOOD_DB.map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  onPlatePresetSelect();
+}
+function onPlatePresetSelect() {
+  const sel = document.getElementById('pl-preset'); if (!sel) return;
+  const f = FOOD_DB.find(x => x.id === sel.value); if (!f) return;
+  document.getElementById('pl-qty-lbl').textContent = f.unit;
+  document.getElementById('pl-qty').value = f.def;
+}
+function addPlateItem() {
+  const id = document.getElementById('pl-preset').value;
+  const f = FOOD_DB.find(x => x.id === id); if (!f) return;
+  const q = Math.max(0, Number(document.getElementById('pl-qty').value) || 0);
+  if (!(q > 0)) { showToast('Вкажи кількість!', '#ef4444'); return; }
+  const k = q / f.base, r1 = x => Math.round(x * 10) / 10;
+  plateItems.push({
+    short: `${f.name.split('(')[0].trim()} ${q}${f.unit}`,
+    kcal: Math.round(f.kcal * k),
+    p: r1(f.p * k), f: r1(f.f * k), c: r1(f.c * k)
+  });
+  renderPlate();
+}
+function removePlateItem(idx) { plateItems.splice(idx, 1); renderPlate(); }
+function clearPlate() { plateItems = []; renderPlate(); }
+function renderPlate() {
+  const cntEl = document.getElementById('plate-cnt');
+  const listEl = document.getElementById('plate-items-list');
+  const boxEl = document.getElementById('plate-summary-box');
+  if (!cntEl || !listEl || !boxEl) return;
+  cntEl.textContent = `${plateItems.length} поз.`;
+  if (!plateItems.length) {
+    listEl.innerHTML = '';
+    boxEl.style.display = 'none';
+    return;
+  }
+  listEl.innerHTML = plateItems.map((it, idx) => `
+    <div class="meal-item" style="padding:8px 10px">
+      <div><div class="meal-name">${esc(it.short)}</div><div class="meal-macros">${it.kcal} ккал • Б ${it.p}г • Ж ${it.f}г • В ${it.c}г</div></div>
+      <button class="btn btn-xs btn-danger" onclick="removePlateItem(${idx})">✕</button>
+    </div>
+  `).join('');
+  const tot = plateItems.reduce((a, b) => ({
+    kcal: a.kcal + b.kcal,
+    p: Math.round((a.p + b.p) * 10) / 10,
+    f: Math.round((a.f + b.f) * 10) / 10,
+    c: Math.round((a.c + b.c) * 10) / 10
+  }), { kcal: 0, p: 0, f: 0, c: 0 });
+  boxEl.style.display = 'block';
+  const sumEl = document.getElementById('plate-summary');
+  const over = tot.f > MEAL_FAT_LIMIT;
+  sumEl.className = 'plate-summary' + (over ? ' fat-over' : '');
+  sumEl.innerHTML = `🍽️ Разом на тарілці: <b>${tot.kcal} ккал</b> • Б ${tot.p}г • <b>Ж ${tot.f}г</b> • В ${tot.c}г`;
+  const warnEl = document.getElementById('plate-fat-warn');
+  if (over) {
+    warnEl.style.display = 'block';
+    warnEl.textContent = `⚠️ На цій тарілці ${tot.f} г жиру — більше ${MEAL_FAT_LIMIT} г за 1 прийом! Для підшлункової краще зменшити жирний продукт або перенести частину на інший прийом.`;
+  } else {
+    warnEl.style.display = 'none';
+  }
+}
+function commitPlate() {
+  if (!plateItems.length) return;
+  const tot = plateItems.reduce((a, b) => ({
+    kcal: a.kcal + b.kcal,
+    p: Math.round((a.p + b.p) * 10) / 10,
+    f: Math.round((a.f + b.f) * 10) / 10,
+    c: Math.round((a.c + b.c) * 10) / 10
+  }), { kcal: 0, p: 0, f: 0, c: 0 });
+  const name = plateItems.map(x => x.short).join(' + ');
+  const meal = { name, ...tot };
+  if (document.getElementById('pl-save-fav').checked) {
+    const i = state.customMeals.findIndex(x => x.name === name);
+    if (i >= 0) state.customMeals[i] = meal; else state.customMeals.push(meal);
+    document.getElementById('pl-save-fav').checked = false;
+  }
+  plateItems = [];
+  pushMeal(meal, `🍽️ Тарілку (+${meal.kcal} ккал) записано!`);
 }
 function onPresetSelect() {
   const id = document.getElementById('cm-preset').value;
