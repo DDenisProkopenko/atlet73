@@ -980,7 +980,7 @@
       <!-- 14-DAY HEATMAP -->
       <div class="card">
         <h3 class="card-title">🔥 Календар режиму (14 днів)</h3>
-        <div class="card-sub">Помаранчевий = тренування • Зелений = відновлення • Крапка = ккал</div>
+        <div class="card-sub">Помаранчевий = тренування • Зелений = відновлення • Крапка = ккал<br>💡 Натисни на будь-який сірий день, щоб відмітити відпочинок (✓)</div>
         <div class="heatmap" id="activity-heatmap"></div>
       </div>
 
@@ -2022,7 +2022,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.28-b';
+const APP_VERSION = '2026.12.28-c';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -4033,6 +4033,43 @@ function deleteHistory(i) {
   saveState(); renderProgress();
 }
 
+function recalcStreakFromCalendar() {
+  const active = new Set();
+  (state.history || []).forEach(h => { if (h.date) active.add(h.date); });
+  (state.restDaysDone || []).forEach(d => { if (d) active.add(d); });
+  Object.keys(state.nutrition || {}).forEach(d => { if ((state.nutrition[d].meals || []).length) active.add(d); });
+  if (state.lastActiveDate) active.add(state.lastActiveDate);
+  const t = todayStr(), y = shiftDateStr(t, -1);
+  let cur = active.has(t) ? t : (active.has(y) ? y : null);
+  let cnt = 0;
+  while (cur && active.has(cur)) { cnt++; cur = shiftDateStr(cur, -1); }
+  if (cnt > 0) {
+    state.streak = Math.max(cnt, active.has(t) ? cnt : 0);
+    if (active.has(t)) state.lastActiveDate = t;
+    else if (!state.lastActiveDate || state.lastActiveDate < y) state.lastActiveDate = y;
+  }
+}
+
+function toggleCalendarDay(key) {
+  const wk = state.history.find(h => h.date === key);
+  if (wk) {
+    showToast(`🏋️ ${key}: ${wk.short || wk.day} (RPE ${wk.rpe})`, '#ff5722');
+    return;
+  }
+  const idx = state.restDaysDone.indexOf(key);
+  if (idx >= 0) {
+    state.restDaysDone.splice(idx, 1);
+    recalcStreakFromCalendar();
+    saveState(); renderHeader(); renderProgress();
+    showToast(`Відмітку відпочинку за ${key} знято`, '#f59e0b');
+  } else {
+    state.restDaysDone.push(key);
+    recalcStreakFromCalendar();
+    saveState(); renderHeader(); renderProgress();
+    showToast(`🔋 ${key} — день відновлення ✓ (серія 🔥 ${displayStreak()})`);
+  }
+}
+
 function renderHeatmap() {
   const cells = [], now = new Date();
   for (let i = 13; i >= 0; i--) {
@@ -4044,7 +4081,7 @@ function renderHeatmap() {
     const kcalOk = nutr && sumDay(nutr).kcal >= state.goals.kcal - 250;
     const cls = ['hm-cell', wk ? 'wk' : (rest ? 'rest' : ''), i === 0 ? 'today' : ''].join(' ');
     const lbl = wk ? (wk.short ? wk.short.replace('Верх ','В').replace('Низ ','Н') : wk.day) : (rest ? '✓' : d.getDate());
-    cells.push(`<div class="${cls}" title="${key}"><span>${lbl}</span>${kcalOk ? '<span class="hm-dot"></span>' : ''}</div>`);
+    cells.push(`<button type="button" class="${cls}" style="cursor:pointer;font-family:inherit" onclick="toggleCalendarDay('${key}')" title="${key}"><span>${lbl}</span>${kcalOk ? '<span class="hm-dot"></span>' : ''}</button>`);
   }
   document.getElementById('activity-heatmap').innerHTML = cells.join('');
 }

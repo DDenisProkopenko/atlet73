@@ -628,6 +628,17 @@ try {
     const savedFav = state.customMeals.some(m => m.name.includes('Рис') && m.name.includes('Гомілки'));
     return { sum1, warn1, diff: afterMeals - beforeMeals, savedFav, plateCleared: plateItems.length === 0 }`);
   check('🍽️ тарілка сумує продукти, ловить >10г жиру всього прийому, зберігає в ⭐ Мої й пише як 1 прийом', s.sum1.includes('11.2г') && s.warn1 === 'block' && s.diff === 1 && s.savedFav && s.plateCleared, JSON.stringify(s));
+  s = await js(`const t = todayStr(), y = shiftDateStr(t, -1), d2 = shiftDateStr(t, -2);
+    state.history = [{ date: t, day: 'LA', short: 'Низ A', rpe: 8 }, { date: d2, day: 'UA', short: 'Верх A', rpe: 8 }];
+    state.restDaysDone = []; state.streak = 1; state.lastActiveDate = t;
+    switchTab('progress');
+    toggleCalendarDay(y);
+    const hasRest = state.restDaysDone.includes(y), st3 = displayStreak();
+    const greenCells = document.querySelectorAll('#activity-heatmap .hm-cell.rest').length;
+    toggleCalendarDay(y);
+    const removed = !state.restDaysDone.includes(y);
+    return { hasRest, st3, greenCells, removed }`);
+  check('клік по сірому дню в календарі відмічає відпочинок (зелений ✓) і відновлює серію 🔥 3', s.hasRest && s.st3 === 3 && s.greenCells === 1 && s.removed, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
