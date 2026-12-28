@@ -763,7 +763,7 @@
 
           <div style="flex:1">
             <button class="btn btn-sm btn-isolate" style="margin-bottom:7px" onclick="quickAddIsolate()">
-              ⚡ +1 скуп Sportetra Ізолят (26г Б)
+              ⚡ +1 скуп Sportera Ізолят (26г Б)
             </button>
             <button class="btn btn-xs btn-secondary" style="width:100%;margin-bottom:8px" onclick="copyYesterdayMeals()">
               📋 Повторити вчорашній раціон
@@ -778,9 +778,10 @@
             </div>
             <div class="mini-bar" style="height:6px;margin-bottom:8px"><div class="mini-fill" id="water-fill" style="width:0%;background:linear-gradient(90deg,#0284c7,#38bdf8)"></div></div>
 
-            <div style="display:flex;gap:5px">
-              <button class="btn btn-xs btn-secondary" id="btn-vitd" style="flex:1" onclick="toggleSupp('vitd')">☀️ D3+C</button>
-              <button class="btn btn-xs btn-secondary" id="btn-mag" style="flex:1" onclick="toggleSupp('mag')">🌙 Магній</button>
+            <div style="display:flex;gap:4px">
+              <button class="btn btn-xs btn-secondary" id="btn-creatine" style="flex:1;padding:5px 4px" onclick="toggleSupp('creatine')">⚡ Креатин</button>
+              <button class="btn btn-xs btn-secondary" id="btn-vitd" style="flex:1;padding:5px 4px" onclick="toggleSupp('vitd')">☀️ D3+C</button>
+              <button class="btn btn-xs btn-secondary" id="btn-mag" style="flex:1;padding:5px 4px" onclick="toggleSupp('mag')">🌙 Магній</button>
             </div>
           </div>
         </div>
@@ -821,26 +822,37 @@
 
       <!-- MEAL CONSTRUCTOR -->
       <div class="card">
-        <h3 class="card-title">⚡ Конструктор страв (1 клік)</h3>
-        <div class="card-sub" style="margin-bottom:10px">Sportetra на воді, з молочки тільки сир + твої збережені страви</div>
+        <h3 class="card-title">⚡ Твої продукти й готові прийоми (1 клік)</h3>
+        <div class="card-sub" style="margin-bottom:10px">Зібрано суто з твого раціону + Sportera Ізолят і збережені страви</div>
         <div class="meal-cats" id="meal-cats"></div>
         <div id="meal-templates"></div>
       </div>
 
-      <!-- CUSTOM MEAL WITH PERMANENT SAVE -->
+      <!-- CUSTOM MEAL WITH AUTO-CALORIE CALCULATOR & PERMANENT SAVE -->
       <div class="card">
-        <h3 class="card-title">➕ Додати свою страву</h3>
+        <h3 class="card-title">🧮 Порахувати по грамах / Додати свою страву</h3>
+        <div class="card-sub" style="margin-bottom:8px">Обери свій продукт і вкажи грами/штуки — калорії й БЖВ підтягнуться самі! Або введи Б/Ж/В для нової страви — ккал порахуються автоматично.</div>
+        <div style="display:grid;grid-template-columns:1fr 94px;gap:8px;margin-bottom:8px">
+          <div class="field">
+            <label>🔍 Швидкий вибір із твоїх продуктів</label>
+            <select id="cm-preset" onchange="onPresetSelect()"></select>
+          </div>
+          <div class="field">
+            <label id="cm-qty-lbl">К-сть (г)</label>
+            <input type="number" id="cm-qty" placeholder="200" oninput="onPresetQty()" />
+          </div>
+        </div>
         <div class="field mt-8">
           <label>Назва</label>
-          <input type="text" id="cm-name" placeholder="напр. Рис + індичка + сир" />
+          <input type="text" id="cm-name" placeholder="напр. Рис + філе індички" />
         </div>
         <div class="form-grid mt-8" style="grid-template-columns:repeat(4,1fr)">
-          <div class="field"><label>Ккал</label><input type="number" id="cm-kcal" placeholder="450" /></div>
-          <div class="field"><label>Білок</label><input type="number" id="cm-p" placeholder="32" /></div>
-          <div class="field"><label>Жири</label><input type="number" id="cm-f" placeholder="6" oninput="checkCustomFat()" /></div>
-          <div class="field"><label>Вугл.</label><input type="number" id="cm-c" placeholder="52" /></div>
+          <div class="field"><label>Ккал (авто)</label><input type="number" id="cm-kcal" placeholder="450" oninput="cmKcalManual=true" /></div>
+          <div class="field"><label>Білок</label><input type="number" step="0.5" id="cm-p" placeholder="32" oninput="autoCalcKcal()" /></div>
+          <div class="field"><label>Жири</label><input type="number" step="0.5" id="cm-f" placeholder="6" oninput="checkCustomFat();autoCalcKcal()" /></div>
+          <div class="field"><label>Вугл.</label><input type="number" step="0.5" id="cm-c" placeholder="52" oninput="autoCalcKcal()" /></div>
         </div>
-        <div id="cm-fat-warn" class="overload-banner warn-red" style="display:none">⚠️ Більше 10 г жиру за один прийом — для підшлункової краще розділити порцію або замінити жирний компонент.</div>
+        <div id="cm-fat-warn" class="overload-banner warn-red" style="display:none">⚠️ Більше 10 г жиру за один прийом — для підшлункової краще розділити порцію або зменшити вагу продукту.</div>
         <label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;font-weight:700;color:var(--text-2);cursor:pointer">
           <input type="checkbox" id="cm-save-fav" checked style="width:16px;height:16px;accent-color:var(--accent)" />
           ⭐ Зберегти в «Мої страви» назавжди
@@ -1138,9 +1150,9 @@ const WORKOUTS = {
       {
         id: 'la1', sets: 4, capReps: 12,
         variants: [
-          { name: 'Болгарські спліт-присідання (+петля під стопою)', equip: '2×15 кг + Петля', targetReps: '10–12/н', defaultWeight: 30, tip: 'Задня нога на дивані. Петля під передньою стопою й через плечі додає опору вгорі.' },
-          { name: 'Болгарські 1.5-повторення (вбивця квадрів)', equip: '2×15 кг', targetReps: '8–10/н', defaultWeight: 30, tip: 'Вниз глибоко → до середини → знову вниз → встав повністю = 1 повтор. Ноги горять уже з легкою вагою.' },
-          { name: 'Дефіцитні випади (передня нога на опорі)', equip: '2×15 кг', targetReps: '10–12/н', defaultWeight: 30, tip: 'Стопа на невисокій стабільній підставці дає екстремально глибокий розтяг сідниць і стегна.' }
+          { name: 'Болгарські спліт-присідання (+петля під стопою)', equip: '2×15 кг + Петля', targetReps: '8–12/н', defaultWeight: 30, tip: 'Задня нога на дивані. Починай із 8 повторів (можна навіть без ваги) і поступово доводь до 12. Петля під передньою стопою додає опору вгорі.' },
+          { name: 'Болгарські 1.5-повторення (вбивця квадрів)', equip: '2×15 кг', targetReps: '8–10/н', defaultWeight: 30, tip: 'Вниз глибоко → до середини → знову вниз → встав повністю = 1 повтор. Ноги горять уже з легкою вагою або без неї.' },
+          { name: 'Дефіцитні випади (передня нога на опорі)', equip: '2×15 кг', targetReps: '8–12/н', defaultWeight: 30, tip: 'Стопа на невисокій стабільній підставці дає екстремально глибокий розтяг сідниць і стегна.' }
         ]
       },
       {
@@ -1729,6 +1741,124 @@ function howtoHtml(v) {
   </div>`;
 }
 
+// ===== Техніка виконання фінішерів і WOD (кнопка «📖 Як» на кожному фінішері) =====
+const FINISHER_HOWTO = {
+  'Силовий фінішер (без кардіо): Трапеція + Хват + Кор': {
+    fmt: '3 кола без поспіху, відпочинок 60–90 с між колами. Пульс помірний — це силова добивка, а не кардіо.',
+    m: [
+      'Шраги (15 повт): руки прямі вздовж тіла, підніми плечі вертикально до вух (не крути по колу!), затримай на 2 с угорі, плавно опусти.',
+      'Прогулянка фермера (40 с): тримай гантелі з боків, груди розкриті, плечі опущені й відведені назад, прес напружений — ходи рівним кроком без розгойдування.',
+      'Планка на ліктях (30 с): лікті строго під плечима, таз підкручений (не провисає поперек), сідниці й прес затиснуті.',
+      'Дихання після 3 кіл (2 хв): ляж на спину, 4 с спокійний вдих носом у живіт → 6 с довгий видих — перемикає організм у режим відновлення.'
+    ],
+    b: 'На шрагах видих угорі, у фермері та планці — рівне дихання без затримки.',
+    e: 'Крутіння плечима на шрагах, провисання попереку в планці, сутулість у прогулянці фермера.',
+    q: 'dumbbell shrugs farmers walk forearm plank proper form'
+  },
+  'Фінішер здоровʼя плечей і ЦНС (без кардіо)': {
+    fmt: '3 легких кола в спокійному темпі (відпочинок 45–60 с). Тут не потрібна відмова — головне відчути задні дельти й ротатори.',
+    m: [
+      'Face Pulls від батареї (20 повт): тримай петлю на рівні обличчя, тягни до чола/вух, розводячи кисті в сторони так, щоб лікті дивились трохи вище запʼясть; пауза 1 с.',
+      'Зовнішня ротація плеча (12/руку): стань боком до батареї, лікоть робочої руки притиснутий до ребер під 90°, плавно розвертай передпліччя назовні, не відриваючи лікоть від боку.',
+      'Дихання 4–6 (2 хв): лежачи на спині — 4 с вдих носом → 6 с повільний видих. Знижує кортизол і покращує сон.'
+    ],
+    b: 'Видих на тязі та розвороті, вдих на плавному поверненні.',
+    e: 'Занадто тугий натяг петлі з ривком попереком, лікоть відривається від корпуса на ротації.',
+    q: 'band face pull external rotation shoulder form'
+  },
+  'WOD #1: EMOM 8 хв (Вибух)': {
+    fmt: 'EMOM = «кожної хвилини на початку хвилини». Запускаєш таймер: на початку 1-ї хв робиш 16 махів, залишок хвилини відпочиваєш. На початку 2-ї хв — 8 берпі без стрибка, залишок відпочиваєш. І так 8 хв (4+4 раунди).',
+    m: [
+      'Махи (непарні хв): ноги трохи ширше плечей, легкий нахил у тазостегновому (спина пряма!), різкий поштовх тазом уперед — гантель/гиря злітає до рівня грудей за рахунок сідниць, а не рук.',
+      'Берпі без стрибка (парні хв): долоні на підлогу → крок назад у планку → груди до підлоги (або без віджимання, якщо важко) → крок уперед → випрямився вгору.'
+    ],
+    b: 'На махах — короткий різкий видих у верхній точці; на берпі — дихай ритмічно, не затримуй.',
+    e: 'Присідання замість нахилу тазом на махах, округлення попереку, занадто швидкий старт у перші 2 хв.',
+    q: 'kettlebell swing step back burpee proper form'
+  },
+  'WOD #1: Табата 4 хв (Ноги+Дихалка)': {
+    fmt: 'Табата = 8 інтервалів по 20 с роботи / 10 с відпочинку (рівно 4 хв). Таймер сам перемикає фази звуком.',
+    m: [
+      'Присідання з вистрибуванням (непарні): присідай до паралелі, мʼяко вистрибуй угору й приземляйся на передню частину стопи одразу в амортизацію (якщо колінам некомфортно — роби швидкі звичайні присідання).',
+      'Скелелази (парні): упор лежачи, долоні під плечима, по черзі швидко тягни коліна до грудей, не підкидаючи таз угору.'
+    ],
+    b: 'Частий ритмічний видих на кожному стрибку та підтягуванні коліна.',
+    e: 'Жорстке приземлення на прямі ноги, прогин попереку в скелелазах.',
+    q: 'jump squats mountain climbers proper form'
+  },
+  'WOD #1: AMRAP 6 хв (Трастери)': {
+    fmt: 'AMRAP = максимум повних кіл за 6 хв у рівному робочому темпі (75–80%, не «вмирати» на першій хвилині). Натискай «+1 Раунд» на таймері після кожного кола.',
+    m: [
+      'Трастери (6 повт): гантелі на плечах → глибокий присід → потужним вставанням одразу виштовхни гантелі над головою в один плавний рух.',
+      'Берпі без стрибка (8 повт): крок у планку → крок назад → встав рівно.',
+      'V-складки (10 повт): лежачи на спині, одночасно піднімай прямі (або трохи зігнуті) ноги й корпус, тягнучись руками до стоп; поперек притиснутий у нижній точці.'
+    ],
+    b: 'Видих при виштовхуванні гантелей угору й на підйомі у V-складці.',
+    e: 'Розбивати трастер на окремий присід і окремий жим; ривок шиєю у V-складках.',
+    q: 'dumbbell thruster v ups proper form'
+  },
+  'WOD #2: AMRAP 8 хв (Кросфіт-драйв)': {
+    fmt: 'AMRAP 8 хв: виконуй коло за колом у рівному темпі, натискаючи «+1 Раунд» після кожного повного кола.',
+    m: [
+      'Взяти-і-штовхнути гантель (4 правою + 4 лівою): гантель між стоп → вибухове розгинання таза, кладеш гантель на плече → короткий підсід і штовхаєш над головою на пряму руку.',
+      'Глибокі присідання (10 повт): спина рівна, коліна за носками, таз нижче паралелі.',
+      'Віджимання від підлоги (10 повт): тіло в одну лінію, груди до підлоги, лікті під 45°.'
+    ],
+    b: 'Різкий видих при штовханні вгору, видих на вставанні та віджиманні.',
+    e: 'Тягнути гантель спиною замість ніг, неповне випрямлення вгорі.',
+    q: 'single arm dumbbell clean and jerk proper form'
+  },
+  'WOD #2: Mini-Cindy 8 хв (Турнік!)': {
+    fmt: 'Класичний кросфіт-формат AMRAP 8 хв: тримай стабільний ритм без закислення на перших 2 колах.',
+    m: [
+      'Підтягування (5 повт): повний вис → підборіддя вище перекладини (краще чисті суворі або легкий кіпінг без ривків плечима).',
+      'Віджимання / Бруси (10 відж. або 6 на брусах): повна амплітуда, корпус рівний.',
+      'Повітряні присідання (15 повт): швидкий рівний темп, пʼяти притиснуті до підлоги.'
+    ],
+    b: 'Видих на підйомі у кожній із трьох вправ.',
+    e: 'Неповна амплітуда у віджиманнях і присіданнях, «задишка» через надто швидкий старт.',
+    q: 'crossfit cindy workout standards form'
+  },
+  'WOD #2: Домашня Cindy 8 хв': {
+    fmt: 'Домашній варіант AMRAP 8 хв без турніка: рівний темп коло за колом.',
+    m: [
+      'Тяга петлі від батареї (8 повт): лежачи або сидячи, тягни лікті до боків зі зведенням лопаток.',
+      'Віджимання від підлоги (10 повт): корпус прямий, груди торкаються підлоги.',
+      'Присідання (15 повт): глибоко, коліна не завалюються всередину.'
+    ],
+    b: 'Видих на зусиллі, рівний ритм без затримки дихання.',
+    e: 'Слабкий натяг петлі на тязі, округлення спини в присіданнях.',
+    q: 'resistance band row push ups air squats form'
+  },
+  'WOD #2: Табата 4 хв (Фініш)': {
+    fmt: '8 інтервалів по 20 с роботи / 10 с відпочинку (4 хв). Працюй технічно до останнього сигналу.',
+    m: [
+      'Махи гантеллю/гирею (непарні): потужний поштовх тазом, спина пряма, руки не згинай.',
+      'Берпі або присідання з вистрибуванням (парні): рівний швидкий темп без зупинок протягом 20 с.'
+    ],
+    b: 'Короткий різкий видих на піку кожного маху й на підйомі в берпі.',
+    e: 'Втрата рівної спини на махах через втому на останніх раундах.',
+    q: 'dumbbell swing burpee tabata form'
+  }
+};
+function finisherHowtoHtml(title) {
+  const h = FINISHER_HOWTO[title];
+  const yt = 'https://www.youtube.com/results?search_query=' + encodeURIComponent((h && h.q) || title);
+  if (!h) return `<div class="howto"><a class="howto-video" href="${yt}" target="_blank" rel="noopener">🎬 Відео техніки (YouTube)</a></div>`;
+  return `<div class="howto">
+    <div class="howto-h">📖 Як виконувати фінішер</div>
+    <div><b>Формат:</b> ${esc(h.fmt)}</div>
+    <ol>${h.m.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+    <div><b>🫁 Дихання:</b> ${esc(h.b)}</div>
+    <div><b>⚠️ Помилки:</b> ${esc(h.e)}</div>
+    <a class="howto-video" href="${yt}" target="_blank" rel="noopener">🎬 Відео техніки (YouTube)</a>
+  </div>`;
+}
+function toggleFinisherTip() {
+  const el = document.getElementById('finisher-tip');
+  if (el) el.classList.toggle('open');
+}
+
 const DAY_FOCUS = { UA: 'Спина · груди · плечі', LA: 'Ноги · сідниці · прес', UB: 'Спина · плечі · руки', LB: 'Ноги · гиря · витривалість' };
 const REST_STEPS = [
   { id: 'r1', text: 'Прогулянка 7 000 – 10 000 кроків (компенсація сидячої роботи)' },
@@ -1737,24 +1867,77 @@ const REST_STEPS = [
   { id: 'r4', text: '2 хв дихання 4-6 перед сном + Магній (бережемо сон)' }
 ];
 
-// СТІЛ №5п ДЛЯ АТЛЕТА: без жирного, гострого, смаженого, червоної риби, масла. У кожній страві ≤ 8 г жиру!
+// ПЕРСОНАЛЬНА БАЗА ПРОДУКТІВ (суто те, що реально їсть атлет; КБЖВ на 100 г готового або на 1 шт/скуп)
+const FOOD_DB = [
+  { id: 'potato', name: 'Картопля (відварна/печена)', unit: 'г', base: 100, def: 250, kcal: 82, p: 2, f: 0.4, c: 17 },
+  { id: 'rice', name: 'Рис відварний', unit: 'г', base: 100, def: 220, kcal: 130, p: 2.7, f: 0.3, c: 28 },
+  { id: 'buckwheat', name: 'Гречка відварна', unit: 'г', base: 100, def: 220, kcal: 110, p: 4.2, f: 1.1, c: 21 },
+  { id: 'oats', name: 'Вівсянка на воді (готова)', unit: 'г', base: 100, def: 250, kcal: 88, p: 3, f: 1.7, c: 15 },
+  { id: 'barley', name: 'Ячка (ячна каша варена)', unit: 'г', base: 100, def: 220, kcal: 105, p: 3, f: 0.6, c: 22 },
+  { id: 'soup_buck', name: 'Суп гречаний (легкий)', unit: 'г', base: 100, def: 350, kcal: 55, p: 2.5, f: 1.5, c: 8 },
+  { id: 'turkey_fillet', name: 'Філе індички (варене/на парі)', unit: 'г', base: 100, def: 150, kcal: 135, p: 28, f: 2.2, c: 0 },
+  { id: 'turkey_meatballs', name: 'Тюфтелі з індички (тушковані/парові)', unit: 'г', base: 100, def: 180, kcal: 145, p: 16, f: 4.5, c: 10 },
+  { id: 'drumsticks', name: 'Гомілки без шкіри (печені/варені)', unit: 'г', base: 100, def: 140, kcal: 160, p: 23, f: 7.5, c: 0 },
+  { id: 'chicken_chops', name: 'Відбивні курячі (мінімум олії)', unit: 'г', base: 100, def: 130, kcal: 175, p: 24, f: 6.5, c: 5 },
+  { id: 'landaryky', name: 'Ландарики курячі (рублені, мін. олії)', unit: 'г', base: 100, def: 140, kcal: 165, p: 20, f: 6, c: 7 },
+  { id: 'catfish', name: 'Філе сома (печене/парове, ≤110г!)', unit: 'г', base: 100, def: 110, kcal: 150, p: 17, f: 9, c: 0 },
+  { id: 'egg', name: 'Варене яйце', unit: 'шт', base: 1, def: 1, kcal: 78, p: 6.5, f: 5.3, c: 0.6 },
+  { id: 'casserole', name: 'Запіканка творожна', unit: 'г', base: 100, def: 180, kcal: 165, p: 15, f: 4.5, c: 16 },
+  { id: 'cheese', name: 'Сир (твердий/легкий, не творог)', unit: 'г', base: 100, def: 30, kcal: 280, p: 26, f: 19, c: 0 },
+  { id: 'sauerkraut', name: 'Квашена капуста (невелика порція)', unit: 'г', base: 100, def: 70, kcal: 23, p: 1.8, f: 0.1, c: 4.4 },
+  { id: 'banana', name: 'Банан (середній)', unit: 'шт', base: 1, def: 1, kcal: 108, p: 1.3, f: 0.4, c: 27 },
+  { id: 'baked_apple', name: 'Печене яблуко (велике)', unit: 'шт', base: 1, def: 1, kcal: 115, p: 0.7, f: 0.4, c: 27 },
+  { id: 'white_bread', name: 'Хліб білий (підсушений)', unit: 'г', base: 100, def: 70, kcal: 250, p: 8, f: 2.5, c: 49 },
+  { id: 'rusks', name: 'Сухарі до чаю', unit: 'г', base: 100, def: 40, kcal: 350, p: 10, f: 4, c: 68 },
+  { id: 'galette', name: 'Галетне печиво', unit: 'г', base: 100, def: 40, kcal: 410, p: 8, f: 9, c: 74 },
+  { id: 'bublyky', name: 'Бублики', unit: 'г', base: 100, def: 50, kcal: 335, p: 10, f: 3, c: 67 },
+  { id: 'tea_sugar', name: 'Чай з 1 ч.л. цукру', unit: 'чаш', base: 1, def: 1, kcal: 20, p: 0, f: 0, c: 5 },
+  { id: 'tea', name: 'Чай без цукру', unit: 'чаш', base: 1, def: 1, kcal: 0, p: 0, f: 0, c: 0 },
+  { id: 'isolate', name: 'Протеїн ізолят Sportera (на воді)', unit: 'скуп', base: 1, def: 1, kcal: 115, p: 26, f: 0.5, c: 1.5 }
+];
+
+// Готові прийоми та окремі продукти з реального раціону атлета (усі безпечні по жиру ≤10 г за порцію!)
 const MEAL_TEMPLATES = [
-  { cat: 'Сніданок', name: 'Розварена вівсянка на воді (80г) + стиглий банан + 1 скуп Sportetra', kcal: 480, p: 35, f: 5, c: 74 },
-  { cat: 'Сніданок', name: 'Паровий омлет (1 яйце + 4 білки) + 2 підсушені тости + банан', kcal: 450, p: 28, f: 7, c: 68 },
-  { cat: 'Сніданок', name: 'Нежирний сир 0–2% (200г) + запечене яблуко/банан + 2 рисові хлібці', kcal: 440, p: 38, f: 4, c: 63 },
-  { cat: 'Обід', name: 'Розварений рис (100г сух.) + філе індички на парі (160г) + кабачок + 1 ч.л. олії', kcal: 550, p: 44, f: 8, c: 78 },
-  { cat: 'Обід', name: 'Картопляне пюре на воді (320г) + парові курячі/індичі котлети (160г) + морква', kcal: 520, p: 41, f: 8, c: 71 },
-  { cat: 'Обід', name: 'Макарони відварні (100г сух.) + філе курки/телятини (150г) + 15г легкого сиру', kcal: 560, p: 45, f: 8, c: 76 },
-  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (30г на теплій воді) + банан + 2 рисові хлібці', kcal: 310, p: 28, f: 1.5, c: 47 },
-  { cat: 'Шейк / Перекус', name: '⚡ Sportetra Ізолят (1 скуп 30г на воді кімнатної темп.)', kcal: 115, p: 26, f: 0.5, c: 1.5 },
-  { cat: 'Шейк / Перекус', name: '2 підсушені тости/лаваш + відварна індичка (110г) + 20г легкого сиру + печ. яблуко', kcal: 410, p: 34, f: 6, c: 54 },
-  { cat: 'Шейк / Перекус', name: 'Рисова каша-розмазня на воді (75г сух.) + стиглий банан', kcal: 380, p: 7, f: 1, c: 85 },
-  { cat: 'Шейк / Перекус', name: 'Галетне печиво «Марія» (50г) + нежирний сир 0–2% (150г) + банан', kcal: 420, p: 30, f: 5, c: 64 },
-  { cat: 'Вечеря', name: 'Білий рис (90г сух.) + хек / мінтай / судак на парі (170г) + кабачок + 1 ч.л. олії', kcal: 510, p: 39, f: 7, c: 72 },
-  { cat: 'Вечеря', name: 'Розварена гречка (90г сух.) + філе індички на парі (160г) + 1 ч.л. олії', kcal: 530, p: 44, f: 8, c: 70 },
-  { cat: 'Вечеря', name: 'Відварна картопля (300г) + хек / тріска на парі (170г) + 2 яєчні білки', kcal: 480, p: 42, f: 4, c: 66 },
-  { cat: 'Добивка', name: 'Стиглий банан + 2 рисові хлібці (0.5г жиру)', kcal: 200, p: 3, f: 0.5, c: 46 },
-  { cat: 'Добивка', name: 'Запечене яблуко + 3 галетних печива (без жиру)', kcal: 195, p: 3, f: 2, c: 41 }
+  // ГОТОВІ ПРИЙОМИ (з твоїх продуктів)
+  { cat: 'Готові прийоми', name: 'Вівсянка на воді (250г) + банан + Sportera Ізолят', kcal: 443, p: 35, f: 5.2, c: 66 },
+  { cat: 'Готові прийоми', name: 'Рис відварний (250г) + філе індички (160г) + квашена капуста (70г)', kcal: 557, p: 53, f: 4.3, c: 73 },
+  { cat: 'Готові прийоми', name: 'Картопля (280г) + тюфтелі з індички (180г) + хліб білий (35г)', kcal: 578, p: 37, f: 10.0, c: 83 },
+  { cat: 'Готові прийоми', name: 'Гречка (250г) + ландарики курячі (110г) + печене яблуко', kcal: 572, p: 33, f: 9.7, c: 88 },
+  { cat: 'Готові прийоми', name: 'Ячка варена (250г) + філе індички (150г) + сир (25г)', kcal: 535, p: 56, f: 9.6, c: 55 },
+  { cat: 'Готові прийоми', name: 'Суп гречаний (350г) + філе індички (100г) + 2 шм. білого хліба', kcal: 503, p: 42, f: 9.3, c: 62 },
+  { cat: 'Готові прийоми', name: 'Запіканка творожна (200г) + печене яблуко + чай', kcal: 445, p: 31, f: 9.4, c: 59 },
+  { cat: 'Готові прийоми', name: '⚡ Sportera Ізолят (1 скуп) + банан + бублики (40г)', kcal: 357, p: 31, f: 2.1, c: 55 },
+
+  // ГАРНІРИ І СУП
+  { cat: 'Гарніри і Суп', name: 'Картопля відварна/печена (250г)', kcal: 205, p: 5, f: 1.0, c: 43 },
+  { cat: 'Гарніри і Суп', name: 'Рис відварний (220г)', kcal: 286, p: 6, f: 0.7, c: 62 },
+  { cat: 'Гарніри і Суп', name: 'Гречка відварна (220г)', kcal: 242, p: 9, f: 2.4, c: 46 },
+  { cat: 'Гарніри і Суп', name: 'Вівсянка на воді (250г)', kcal: 220, p: 7.5, f: 4.3, c: 38 },
+  { cat: 'Гарніри і Суп', name: 'Ячка варена (220г)', kcal: 231, p: 6.6, f: 1.3, c: 48 },
+  { cat: 'Гарніри і Суп', name: 'Суп гречаний (350г)', kcal: 193, p: 8.8, f: 5.3, c: 28 },
+  { cat: 'Гарніри і Суп', name: 'Квашена капуста (70г)', kcal: 16, p: 1.3, f: 0.1, c: 3 },
+
+  // М'ЯСО / РИБА / ЯЙЦЯ
+  { cat: 'Мʼясо / Риба', name: 'Філе індички варене/парове (150г)', kcal: 203, p: 42, f: 3.3, c: 0 },
+  { cat: 'Мʼясо / Риба', name: 'Тюфтелі з індички (180г)', kcal: 261, p: 29, f: 8.1, c: 18 },
+  { cat: 'Мʼясо / Риба', name: 'Гомілки без шкіри (130г мʼяса)', kcal: 208, p: 30, f: 9.8, c: 0 },
+  { cat: 'Мʼясо / Риба', name: 'Відбивні курячі, мінімум олії (130г)', kcal: 228, p: 31, f: 8.5, c: 6.5 },
+  { cat: 'Мʼясо / Риба', name: 'Ландарики курячі (140г)', kcal: 231, p: 28, f: 8.4, c: 9.8 },
+  { cat: 'Мʼясо / Риба', name: 'Філе сома печене/парове (110г — безпечна порція!)', kcal: 165, p: 19, f: 9.9, c: 0 },
+  { cat: 'Мʼясо / Риба', name: 'Варене яйце (1 шт)', kcal: 78, p: 6.5, f: 5.3, c: 0.6 },
+  { cat: 'Мʼясо / Риба', name: 'Варені яйця (2 шт — межа жиру за раз)', kcal: 156, p: 13, f: 10.6, c: 1.2 },
+
+  // ДО ЧАЮ / ФРУКТИ / СИР / СПОРТПІТ
+  { cat: 'До чаю / Сир', name: '⚡ Протеїн ізолят Sportera (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 },
+  { cat: 'До чаю / Сир', name: 'Запіканка творожна (180г)', kcal: 297, p: 27, f: 8.1, c: 29 },
+  { cat: 'До чаю / Сир', name: 'Сир твердий/легкий, не творог (30г)', kcal: 84, p: 7.8, f: 5.7, c: 0 },
+  { cat: 'До чаю / Сир', name: 'Банан (1 середній)', kcal: 108, p: 1.3, f: 0.4, c: 27 },
+  { cat: 'До чаю / Сир', name: 'Печене яблуко (1 велике)', kcal: 115, p: 0.7, f: 0.4, c: 27 },
+  { cat: 'До чаю / Сир', name: 'Хліб білий підсушений (2 шм., 70г)', kcal: 175, p: 5.6, f: 1.8, c: 34 },
+  { cat: 'До чаю / Сир', name: 'Сухарі до чаю (40г)', kcal: 140, p: 4, f: 1.6, c: 27 },
+  { cat: 'До чаю / Сир', name: 'Галетне печиво (40г, ~5 шт)', kcal: 164, p: 3.2, f: 3.6, c: 30 },
+  { cat: 'До чаю / Сир', name: 'Бублики (50г)', kcal: 168, p: 5, f: 1.5, c: 34 },
+  { cat: 'До чаю / Сир', name: 'Чай з 1 ч.л. цукру', kcal: 20, p: 0, f: 0, c: 5 }
 ];
 
 const RANKS = [
@@ -1791,7 +1974,7 @@ const OLD_PR_VALS = { pr1: '2×15 кг', pr2: '31 кг', pr3: '10 повт', pr4
 const STORE_KEY = 'atlet73_state_pro_v5'; // НЕ змінювати — інакше пропадуть дані користувача
 const SCHEMA = 13;
 const DB_START = 12.5, DB_MAX = 15, DB_STEP = 2.5; // гантелі: старт, стеля, крок (кг на одну гантель; найменші млинці — 2,5)
-const APP_VERSION = '2026.12.25-p';
+const APP_VERSION = '2026.12.28-a';
 const BLOCK_WEEKS = 3;        // кожен блок — 3 тижні
 const BLOCK_MIN_WORKOUTS = 8; // мінімум тренувань (2 повні цикли), щоб відкрити наступний етап
 const DELOAD_EVERY = 4;      // кожен 4-й цикл (Верх A → Низ B) — розвантажувальний
@@ -2028,7 +2211,8 @@ function migrateState(m, fromSchema) {
 }
 
 let state = loadState();
-let selectedMealCat = 'Сніданок';
+let selectedMealCat = 'Готові прийоми';
+let cmKcalManual = false;
 let nutrDate = todayStr();
 let rpeTouched = false;
 
@@ -2173,7 +2357,7 @@ function coachPlan(ex, v) {
   let mode = 'bump';
   if (last[0].hold) mode = 'reset';
   else if (rr.fixed || exerciseKind(v) === 'timed' || reduced) mode = 'hold';
-  const reps = base.map(x => mode === 'bump' ? Math.min(rr.hi, Math.max(rr.lo, x.r + 1)) : x.r);
+  const reps = base.map(x => mode === 'bump' ? Math.min(rr.hi, x.r + 1) : x.r);
   return { mode, rr, reps, w: base[0].w, ws: base.map(x => x.w), last, reduced };
 }
 // Сети для варіації: вага з минулого разу (або за планом), повтори — ціль тренера на сьогодні
@@ -2210,7 +2394,7 @@ function exTitleParts(v, w) {
   title = clean(title); note = clean(note);
   JARGON.forEach(([re, t]) => { title = title.replace(re, t); note = note.replace(re, t); });
   const wp = weightPlan(v);
-  if (wp.impl === 'kb' && w != null && w < wp.cap) title = title.replace(/гирею/g, 'гантеллю').replace(/гирі/g, 'гантелі').replace(/гирю/g, 'гантель').replace(/Гиря/g, 'Гантель');
+  if (wp.impl === 'kb' && w != null && w > 0 && w < wp.cap) title = title.replace(/гирею/g, 'гантеллю').replace(/гирі/g, 'гантелі').replace(/гирю/g, 'гантель').replace(/Гиря/g, 'Гантель');
   return { title, note };
 }
 // Коротко: чим працюємо сьогодні
@@ -2218,12 +2402,14 @@ function loadText(v, w) {
   const lk = loadKind(v), wp = weightPlan(v);
   if (lk === 'band') return '🟣 петля';
   if (lk === 'body') return '🧍 власна вага';
+  if (!(w > 0)) return '🧍 без ваги';
   if (wp.impl === 'db2') return `🏋️ 2×${fmtKg(w / 2)} кг`;
   if (wp.impl === 'kb') return w < wp.cap ? `🏋️ гантель ${fmtKg(w)} кг` : `🏋️ гиря ${fmtKg(w)} кг`;
   return `🏋️ ${fmtKg(w)} кг`;
 }
 function weightStepText(v, w) {
   const wp = weightPlan(v), nw = Math.min(wp.cap, w + wp.step);
+  if (!(w > 0)) return wp.impl === 'db2' ? `взяти 2×${fmtKg(nw / 2)} кг` : `взяти ${fmtKg(nw)} кг`;
   if (wp.impl === 'db2') return `+${fmtKg(wp.step / 2)} кг у руку`;
   if (wp.impl === 'kb' && nw >= wp.cap && wp.cap > DB_MAX) return `гиря ${fmtKg(wp.cap)} кг`;
   return `+${fmtKg(nw - w)} кг`;
@@ -2239,8 +2425,8 @@ function pathHtml(ex, v, p) {
   if (rr.fixed || timed) {
     return `<div class="path-line">Що далі: 2 тренування поспіль по ${rr.lo}${timed ? ' с' : ''} → <b>${esc(goal)}</b></div>`;
   }
-  const now = Math.min(...p.reps), chips = [];
-  for (let r = rr.lo; r <= rr.hi; r++) chips.push(`<span class="pchip ${r < now ? 'past' : r === now ? 'now' : ''}">${r}</span>`);
+  const now = Math.min(...p.reps), startR = Math.min(rr.lo, now), chips = [];
+  for (let r = startR; r <= rr.hi; r++) chips.push(`<span class="pchip ${r < now ? 'past' : r === now ? 'now' : ''}">${r}</span>`);
   return `<div class="path"><span class="path-lbl">Шлях:</span>${chips.join('<i>›</i>')}<i>›</i><span class="pchip goal">${esc(goal)}</span></div>`;
 }
 function coachGoalText(v, p) {
@@ -2260,8 +2446,8 @@ function coachHtml(ex, v, n) {
   if (n) { p.reps = p.reps.slice(0, n); while (p.reps.length < n) p.reps.push(p.reps[p.reps.length - 1]); }
   const rr = p.rr, lk = loadKind(v), timed = exerciseKind(v) === 'timed';
   let warn = '';
-  if (lk === 'weight' && p.last && !rr.fixed && !timed && !p.reduced && p.last.some(x => x.r < rr.lo) && p.mode !== 'reset')
-    warn = `<div class="coach-warn">⚠️ Минулого разу менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.max(DB_START / 2, Math.round(p.w * 0.85)))} кг (натисни на вагу).</div>`;
+  if (lk === 'weight' && p.w > 0 && p.last && !rr.fixed && !timed && !p.reduced && p.last.some(x => x.r < rr.lo) && p.mode !== 'reset')
+    warn = `<div class="coach-warn">⚠️ Минулого разу менше ${rr.lo} повторів — вага поки важкувата. Можна зменшити до ~${fmtKg(Math.max(DB_START / 2, Math.round(p.w * 0.85)))} кг або працювати без ваги (натисни «🧍 Без ваги»).</div>`;
   return `<div class="coach-box"><div>${coachGoalText(v, p)}</div>${pathHtml(ex, v, p)}${warn}</div>`;
 }
 // Деталі для панелі 📖: як підібрати опір / вагу
@@ -2280,6 +2466,7 @@ function loadAdviceHtml(ex, v) {
   let t;
   if (lk === 'band') t = '🟣 <b>Опір дає петля.</b> Натяг такий, щоб останні 2 повтори давались важко. Легко → більше натягу (далі від батареї або петля вдвоє), не виходить → менше.';
   else if (lk === 'body') t = '🧍 <b>Власна вага</b> — нічого брати не треба.';
+  else if (!(p.w > 0)) t = '🧍 <b>Без навантаження (0 кг).</b> Спокійно відпрацьовуй до верху діапазону, а коли стане легко — натисни «🏋️ З вагою» або на «б/в».';
   else if (wp.impl === 'db2') t = `🏋️ <b>Дві гантелі по ${fmtKg(p.w / 2)} кг.</b> Нарощуємо до ${fmtKg(wp.cap / 2)} кг у руці кроком +${fmtKg(wp.step / 2)} кг.`;
   else if (wp.impl === 'kb') t = p.w < wp.cap ? `🏋️ <b>Поки гантель ${fmtKg(p.w)} кг замість гирі.</b> Кроком +${fmtKg(wp.step)} кг дійдемо до 15, потім — гиря ${fmtKg(wp.cap)} кг.<br>🔁 ${esc(dbSwapNote(v))}` : `🏋️ <b>Гиря ${fmtKg(p.w)} кг.</b>`;
   else t = `🏋️ <b>${fmtKg(p.w)} кг</b> (${esc(eq)}).`;
@@ -2840,6 +3027,7 @@ function renderWorkout() {
         </div>
         <div class="ex-foot">
           <button class="btn btn-xs btn-ghost btn-swap" onclick="swapVariant('${ex.id}')" title="Інша вправа на ту саму групу м'язів">🔄 Інша вправа ${v.vIdx + 1}/${v.poolLen}</button>
+          ${loadKind(v) === 'weight' ? `<button class="btn btn-xs btn-ghost" onclick="toggleNoWeight('${ex.id}')" title="Перемкнути на роботу без ваги (0 кг) або повернути гантелі">${w0 > 0 ? '🧍 Без ваги' : '🏋️ З вагою'}</button>` : ''}
           ${myo ? `<button class="btn btn-xs btn-ghost" onclick="startRestTimer(15, 'MYO-REPS ПАУЗА')">⏱ 15 с</button>` : ''}
           <button class="btn btn-xs btn-ghost" onclick="addExtraSet('${ex.id}')">+ Підхід</button>
         </div>
@@ -2868,9 +3056,13 @@ function renderWorkout() {
       <div class="wod-card">
         <div class="flex-between">
           <div style="font-size:15px;font-weight:900;color:#ff9466">🔥 ${wod.title}</div>
-          <button class="btn-swap" onclick="swapWod('${wk.code}')">🔄 WOD ${wIdx + 1}/${fin.variants.length}</button>
+          <div style="display:flex;gap:5px;flex-shrink:0">
+            <button class="tip-toggle" onclick="toggleFinisherTip()" title="Як виконувати">📖 Як</button>
+            <button class="btn-swap" onclick="swapWod('${wk.code}')">🔄 WOD ${wIdx + 1}/${fin.variants.length}</button>
+          </div>
         </div>
         <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${wod.desc}</div>
+        <div class="ex-tip" id="finisher-tip">${finisherHowtoHtml(wod.title)}</div>
         ${isDeload() ? `<div class="overload-banner" style="background:rgba(56,189,248,0.1);border-color:rgba(56,189,248,0.35);color:#bae6fd">🧘 Розвантаження: роби WOD у легкому темпі (~70%), без «вмирання».</div>` : ''}
         <div style="margin-top:11px">${timerBtn}</div>
       </div>
@@ -2880,9 +3072,10 @@ function renderWorkout() {
       <div class="spec-card">
         <div class="flex-between">
           <div style="font-size:15px;font-weight:900;color:var(--green-2)">🛡️ ${fin.title}</div>
-          <span class="tag green">фінішер</span>
+          <button class="tip-toggle" onclick="toggleFinisherTip()" title="Як виконувати">📖 Як</button>
         </div>
         <div style="font-size:13px;line-height:1.52;margin-top:8px;white-space:pre-line;color:var(--text-2)">${fin.desc}</div>
+        <div class="ex-tip" id="finisher-tip">${finisherHowtoHtml(fin.title)}</div>
       </div>
     `;
   }
@@ -2890,17 +3083,31 @@ function renderWorkout() {
 
 function toggleTip(exId) { document.getElementById('tip-' + exId).classList.toggle('open'); }
 function weightLabel(v, w) {
+  if (!(w > 0)) return 'б/в';
   return weightPlan(v).impl === 'db2' ? `2×${fmtKg(w / 2)}<span class="input-unit">кг</span>` : `${fmtKg(w)}<span class="input-unit">кг</span>`;
 }
-// Змінити вагу підходу (і всіх наступних невідмічених). Для двох гантелей питаємо вагу ОДНІЄЇ гантелі.
+// Швидкий перемикач «Без навантаження (0 кг)» ↔ «З вагою» для будь-якої силової вправи
+function toggleNoWeight(exId) {
+  const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
+  const v = getActiveVariant(ex), arr = ensureSession(state.selectedDay).ex[exId];
+  const w0 = (arr.find(s => !s.done) || arr[0] || { w: 0 }).w;
+  const targetW = w0 > 0 ? 0 : weightPlan(v).start;
+  arr.forEach(st => { if (!st.done) st.w = targetW; });
+  if (arr.every(st => st.done)) arr.forEach(st => { st.w = targetW; });
+  saveState();
+  showToast(targetW === 0 ? '🧍 Без навантаження (0 кг)' : `🏋️ Повернуто вагу: ${loadText(v, targetW)}`, targetW === 0 ? '#0284c7' : '#10b981');
+  renderWorkout();
+}
+// Змінити вагу підходу (і всіх наступних невідмічених). 0 = без навантаження.
 function editWeight(exId, setIdx) {
   const ex = WORKOUTS[state.selectedDay].exercises.find(e => e.id === exId); if (!ex) return;
   const v = getActiveVariant(ex), arr = ensureSession(state.selectedDay).ex[exId], cur = arr[setIdx].w;
   const db2 = weightPlan(v).impl === 'db2';
-  const val = prompt(db2 ? `Скільки кг у КОЖНІЙ руці?\n(тренер радить ${fmtKg(cur / 2)} кг)` : `Вага, кг\n(тренер радить ${fmtKg(cur)} кг)`, fmtKg(db2 ? cur / 2 : cur));
+  const val = prompt(db2 ? `Скільки кг у КОЖНІЙ руці?\n(0 = без навантаження, зараз ${cur > 0 ? fmtKg(cur / 2) + ' кг' : 'без ваги'})` : `Вага, кг\n(0 = без навантаження, зараз ${cur > 0 ? fmtKg(cur) + ' кг' : 'без ваги'})`, cur > 0 ? fmtKg(db2 ? cur / 2 : cur) : '0');
   if (val === null) return;
-  const n = Number(String(val).replace(',', '.'));
-  if (!(n > 0) || n > 100) { showToast('Некоректна вага', '#ef4444'); return; }
+  const trimmed = String(val).trim();
+  const n = trimmed === '' ? 0 : Number(trimmed.replace(',', '.'));
+  if (Number.isNaN(n) || n < 0 || n > 100) { showToast('Некоректна вага', '#ef4444'); return; }
   const w = db2 ? n * 2 : n;
   arr.forEach((st, i) => { if (i === setIdx || (i > setIdx && !st.done)) st.w = w; });
   saveState(); renderWorkout();
@@ -3374,6 +3581,12 @@ function renderNutrition() {
   document.getElementById('water-val').textContent = n.water.toFixed(2);
   document.getElementById('water-fill').style.width = Math.min(100, Math.round((n.water / 3.0) * 100)) + '%';
 
+  const bc = document.getElementById('btn-creatine');
+  if (bc) {
+    bc.style.background = n.creatine ? 'rgba(16,185,129,0.22)' : ''; bc.style.borderColor = n.creatine ? '#10b981' : '';
+    bc.textContent = n.creatine ? '✅ Креатин' : '⚡ Креатин';
+  }
+
   const bv = document.getElementById('btn-vitd');
   bv.style.background = n.vitd ? 'rgba(245,158,11,0.2)' : ''; bv.style.borderColor = n.vitd ? '#f59e0b' : '';
   bv.textContent = n.vitd ? '✅ D3+C' : '☀️ D3+C';
@@ -3386,7 +3599,10 @@ function renderNutrition() {
   document.getElementById('gi-mid').className = 'gi-btn' + (n.gi === 'mid' ? ' active-mid' : '');
   document.getElementById('gi-bad').className = 'gi-btn' + (n.gi === 'bad' ? ' active-bad' : '');
 
-  const cats = ['Сніданок', 'Обід', 'Шейк / Перекус', 'Вечеря', 'Добивка', '⭐ Мої'];
+  initFoodPresets();
+
+  const cats = ['Готові прийоми', 'Гарніри і Суп', 'Мʼясо / Риба', 'До чаю / Сир', '⭐ Мої'];
+  if (!cats.includes(selectedMealCat)) selectedMealCat = cats[0];
   document.getElementById('meal-cats').innerHTML = cats.map(c => `
     <button class="cat-pill ${selectedMealCat === c ? 'active' : ''}" onclick="selectedMealCat='${c}';renderNutrition()">${c}</button>
   `).join('');
@@ -3406,7 +3622,7 @@ function renderNutrition() {
     const list = MEAL_TEMPLATES.filter(m => m.cat === selectedMealCat);
     document.getElementById('meal-templates').innerHTML = list.map((m, idx) => `
       <div class="meal-item">
-        <div><div class="meal-name">${m.name}</div><div class="meal-macros"><b style="color:var(--text-2)">${m.kcal} ккал</b> • Б ${m.p}г • Ж ${m.f}г • В ${m.c}г</div></div>
+        <div><div class="meal-name">${m.name}</div><div class="meal-macros"><b style="color:var(--text-2)">${m.kcal} ккал</b> • Б ${m.p}г • Ж ${m.f}г${m.f > MEAL_FAT_LIMIT ? ' ⚠️' : ''} • В ${m.c}г</div></div>
         <button class="meal-add-btn" onclick="addTemplateMeal('${selectedMealCat}', ${idx})">+</button>
       </div>
     `).join('');
@@ -3441,7 +3657,48 @@ function pushMeal(meal, msg) {
 }
 function quickAddIsolate() {
   beep(820, 0.08);
-  pushMeal({ name: '⚡ Sportetra Ізолят (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 }, '⚡ +26г білка (Sportetra Ізолят)!');
+  pushMeal({ name: '⚡ Протеїн ізолят Sportera (1 скуп 30г на воді)', kcal: 115, p: 26, f: 0.5, c: 1.5 }, '⚡ +26г білка (Sportera Ізолят)!');
+}
+function initFoodPresets() {
+  const sel = document.getElementById('cm-preset');
+  if (!sel || sel.dataset.ready) return;
+  sel.dataset.ready = '1';
+  sel.innerHTML = `<option value="">— Своя нова страва —</option>` + FOOD_DB.map(f =>
+    `<option value="${f.id}">${esc(f.name)} (${f.kcal} ккал/${f.base}${f.unit})</option>`
+  ).join('');
+}
+function onPresetSelect() {
+  const id = document.getElementById('cm-preset').value;
+  const f = FOOD_DB.find(x => x.id === id);
+  if (!f) { document.getElementById('cm-qty-lbl').textContent = 'К-сть (г)'; return; }
+  document.getElementById('cm-qty-lbl').textContent = `К-сть (${f.unit})`;
+  document.getElementById('cm-qty').value = f.def;
+  cmKcalManual = false;
+  onPresetQty();
+}
+function onPresetQty() {
+  const id = document.getElementById('cm-preset').value;
+  const f = FOOD_DB.find(x => x.id === id);
+  if (!f) return;
+  const q = Math.max(0, Number(document.getElementById('cm-qty').value) || 0);
+  const k = q / f.base;
+  const r1 = x => Math.round(x * 10) / 10;
+  document.getElementById('cm-name').value = `${f.name} (${q} ${f.unit})`;
+  document.getElementById('cm-kcal').value = Math.round(f.kcal * k);
+  document.getElementById('cm-p').value = r1(f.p * k);
+  document.getElementById('cm-f').value = r1(f.f * k);
+  document.getElementById('cm-c').value = r1(f.c * k);
+  cmKcalManual = false;
+  checkCustomFat();
+}
+function autoCalcKcal() {
+  if (cmKcalManual && Number(document.getElementById('cm-kcal').value) > 0) return;
+  const p = Math.max(0, Number(document.getElementById('cm-p').value) || 0);
+  const f = Math.max(0, Number(document.getElementById('cm-f').value) || 0);
+  const c = Math.max(0, Number(document.getElementById('cm-c').value) || 0);
+  if (p + f + c > 0) {
+    document.getElementById('cm-kcal').value = Math.round(p * 4 + f * 9 + c * 4);
+  }
 }
 function addTemplateMeal(cat, idx) {
   const item = MEAL_TEMPLATES.filter(m => m.cat === cat)[idx];
@@ -3463,14 +3720,17 @@ function deleteFavMeal(idx) {
 function addCustomMeal() {
   const name = document.getElementById('cm-name').value.trim() || 'Моя страва';
   const num = id => Math.max(0, Number(document.getElementById(id).value) || 0);
-  const kcal = num('cm-kcal'), p = num('cm-p'), f = num('cm-f'), c = num('cm-c');
-  if (kcal <= 0) { showToast('Вкажи калорії!', '#ef4444'); return; }
+  const p = num('cm-p'), f = num('cm-f'), c = num('cm-c');
+  const kcal = num('cm-kcal') || Math.round(p * 4 + f * 9 + c * 4);
+  if (kcal <= 0) { showToast('Вкажи калорії або БЖВ!', '#ef4444'); return; }
   const meal = { name, kcal, p, f, c };
   if (document.getElementById('cm-save-fav').checked) {
     const i = state.customMeals.findIndex(x => x.name === name);
     if (i >= 0) state.customMeals[i] = meal; else state.customMeals.push(meal);
   }
-  ['cm-name','cm-kcal','cm-p','cm-f','cm-c'].forEach(id => document.getElementById(id).value = '');
+  ['cm-name','cm-kcal','cm-p','cm-f','cm-c','cm-qty'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const ps = document.getElementById('cm-preset'); if (ps) ps.value = '';
+  cmKcalManual = false;
   checkCustomFat();
   pushMeal(meal, `+${kcal} ккал додано!`);
 }
@@ -3481,7 +3741,12 @@ function addWater(liters) {
 }
 function toggleSupp(key) {
   const n = getDayNutr(); n[key] = !n[key];
-  if (n[key] && !n[key + 'Xp']) { n[key + 'Xp'] = true; addXP(10, key === 'mag' ? '🌙 Магній гліцинат для сну! +10 XP' : '☀️ Вітаміни D3+C! +10 XP'); }
+  const msgs = {
+    creatine: '⚡ Креатин Sportera (3–5г після теплої їжі + вода)! +10 XP',
+    mag: '🌙 Магній гліцинат для сну! +10 XP',
+    vitd: '☀️ Вітаміни D3+C! +10 XP'
+  };
+  if (n[key] && !n[key + 'Xp']) { n[key + 'Xp'] = true; addXP(10, msgs[key] || '+10 XP'); }
   else saveState();
   renderNutrition();
 }

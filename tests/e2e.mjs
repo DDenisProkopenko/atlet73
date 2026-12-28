@@ -564,6 +564,46 @@ try {
   check('3 тренувальні дні під 🔒; клік не перемикає; відпочинок і наступний — можна', s.n === 3 && s.afterLocked === 'UA' && s.afterRest === 'REST' && s.back === 'UA', JSON.stringify(s));
   s = await js(`state.activeSession.LB = { ex: { lb1: [{ w: 12.5, r: 5, done: true }] } }; renderWorkout(); return dayAllowed('LB')`);
   check('розпочатий день можна відкрити, щоб завершити', s === true);
+
+  section('28. Фідбек користувача: 8 повт болгарських, б/в, «Як» на фінішери, персональне харчування');
+  await js(fresh + `selectDay('LA');`);
+  s = await js(`const ex = WORKOUTS.LA.exercises[0], v = getActiveVariant(ex), k = varKey(ex, v);
+    state.lastSets[k] = [8, 8, 8, 8].map(r => ({ w: 25, r })); delete state.activeSession.LA;
+    const sess = ensureSession('LA');
+    const ex2 = WORKOUTS.LA.exercises[1], v2 = getActiveVariant(ex2), k2 = varKey(ex2, v2);
+    state.lastSets[k2] = [8, 8, 8, 8].map(r => ({ w: 25, r })); delete state.activeSession.LA;
+    const sess2 = ensureSession('LA');
+    return { la1Range: v.targetReps, la1Next: sess.ex.la1.map(x => x.r).join(','), la2Next: sess2.ex.la2.map(x => x.r).join(',') }`);
+  check('болгарські 8–12: після 8 повторів веде на 9 (і на 10–12 вправах теж 8 → 9, без стрибка на 10)', s.la1Range === '8–12/н' && s.la1Next === '9,9,9,9' && s.la2Next === '9,9,9,9', JSON.stringify(s));
+  s = await js(`toggleNoWeight('la1'); const wAfter = state.activeSession.LA.ex.la1[0].w;
+    const cardTxt = document.querySelectorAll('.ex-card')[0].textContent;
+    window.prompt = () => '0'; editWeight('la2', 0); const wZero = state.activeSession.LA.ex.la2[0].w;
+    toggleNoWeight('la1'); const wBack = state.activeSession.LA.ex.la1[0].w;
+    return { wAfter, hasBv: cardTxt.includes('б/в') && cardTxt.includes('без ваги'), wZero, wBack }`);
+  check('«Без ваги» ставить 0 (б/в), editWeight приймає 0, повторний клік повертає вагу', s.wAfter === 0 && s.hasBv && s.wZero === 0 && s.wBack === 25, JSON.stringify(s));
+  s = await js(`const titles = []; Object.values(WORKOUTS).forEach(w => {
+      if (!w.finisher.isWod) titles.push(w.finisher.title);
+      else w.finisher.variants.forEach(v => { titles.push(v.title); if (v.home) titles.push(v.home.title); });
+    });
+    const missing = titles.filter(t => !FINISHER_HOWTO[t]);
+    const tipBefore = getComputedStyle(document.getElementById('finisher-tip')).display;
+    toggleFinisherTip();
+    const tipAfter = getComputedStyle(document.getElementById('finisher-tip')).display;
+    const steps = document.querySelectorAll('#finisher-tip li').length;
+    selectDay('UA'); const uaBtn = !!document.querySelector('#finisher-container .tip-toggle');
+    return { n: titles.length, missing, tipBefore, tipAfter, steps, uaBtn }`);
+  check(`кнопка «📖 Як» і повний опис для всіх ${s.n} фінішерів і WOD`, s.n >= 9 && s.missing.length === 0 && s.tipBefore === 'none' && s.tipAfter === 'block' && s.steps >= 2 && s.uaBtn, JSON.stringify(s));
+  s = await js(`nutrDate = todayStr(); switchTab('nutrition');
+    const sel = document.getElementById('cm-preset'); sel.value = 'catfish'; onPresetSelect();
+    document.getElementById('cm-qty').value = 150; onPresetQty();
+    const fish = { name: document.getElementById('cm-name').value, kcal: Number(document.getElementById('cm-kcal').value), f: Number(document.getElementById('cm-f').value), warn: document.getElementById('cm-fat-warn').style.display };
+    sel.value = ''; cmKcalManual = false; document.getElementById('cm-kcal').value = '';
+    document.getElementById('cm-p').value = 30; document.getElementById('cm-f').value = 5; document.getElementById('cm-c').value = 50; autoCalcKcal();
+    const autoK = Number(document.getElementById('cm-kcal').value);
+    toggleSupp('creatine'); const cr = getDayNutr().creatine;
+    const allReadySafe = MEAL_TEMPLATES.filter(m => m.cat === 'Готові прийоми').every(m => m.f <= MEAL_FAT_LIMIT);
+    return { fish, autoK, cr, allReadySafe, dbCount: FOOD_DB.length }`);
+  check('авто-підтягування ккал по грамах (сом 150г → 225 ккал, 13.5г Ж + попередження), авто-ккал з БЖВ, креатин', s.fish.kcal === 225 && s.fish.f === 13.5 && s.fish.warn === 'block' && s.autoK === 365 && s.cr === true && s.allReadySafe && s.dbCount >= 24, JSON.stringify(s));
 } catch (e) {
   fail++; console.log('  ✗ ВИНЯТОК:', e.message);
 }
